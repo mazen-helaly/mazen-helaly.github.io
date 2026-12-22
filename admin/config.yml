@@ -217,6 +217,7 @@ collections:
                   - { label: 'Bed: test results table', value: tests }
                   - { label: 'Rocket: launch pictures and video', value: tumble }
                   - { label: 'Rocket: drag calculator', value: rocket }
+                  - { label: 'Rocket: predicted and real distances', value: launches }
               - { name: caption, label: Words underneath, widget: text, required: false }
           - name: note
             label: Note to self

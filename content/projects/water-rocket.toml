@@ -3,7 +3,7 @@ title = "Water rocket"
 hidden = false
 cover = "/media/projects/covers/water-rocket.webp"
 line = "We predicted 52 metres and it flew 29. I worked backwards from the data to show it was tumbling, and the video backs it up."
-summary = "A water rocket, a wind tunnel test and a flight simulation that got the answer very wrong. The useful part was working out why. It was the group lab project for engineering mechanics at UWA."
+summary = "We turned a drink bottle into a rocket, predicted how far it would fly, and got it very wrong. The interesting part was working out why. It was the group lab project for engineering mechanics at UWA."
 pdf_pictures = [ "/media/projects/water-rocket/strobe.jpg", "/media/projects/water-rocket/tunnel.jpg" ]
 pdf_skip = []
 
@@ -26,7 +26,22 @@ name = "tumble"
 
 [[blocks]]
 type = "text"
-text = "## Goal\n\nPredict how far a water rocket will fly, launch it three ways, and explain the difference.\n\n## What we did\n\nWe measured what the model needed. The drag came from a wind tunnel, with the real rocket on a force gauge. Gravity came from timing a swinging bar, and that result was 6% low, so we knew it was one source of error.\n\nI built the simulation in two parts. The first covers the hundredth of a second when water is blasting out, and the rocket gets lighter as the pressure drops. The second covers the flight. Each one works out the forces, steps forward a tiny amount and repeats."
+text = """
+## How it works
+
+It's a 600 mL plastic bottle with a bit of water in it, sitting upside down on a launcher. You pump air in until it's squashed tight. When you let go, the air shoves the water out the bottom, and pushing the water down pushes the rocket up.
+
+It's over really quickly. At 50 psi with 100 mL of water, the simulation says all the water is gone in about a hundredth of a second, and by then the rocket is doing about 130 km/h. After that it's just an empty bottle coasting through the air.
+
+The water is there for its weight. Air on its own weighs almost nothing, so throwing it out the back doesn't push you very hard. 100 mL of water weighs more than our whole rocket did, which was 77 g.
+
+## Working out how far it should go
+
+**How much the air slows it down.** We put the real rocket in a wind tunnel, with a gauge measuring how hard the air pushed on it. That gives you a drag coefficient, which is a number for how much a shape fights the air. Lower is better, and ours was 0.63.
+
+**Gravity.** We measured it ourselves by swinging a bar from ten different holes and timing the swings. We got 9.19 when it should be 9.79, so we were 6% off. That sounds bad, but it only moves the prediction by about a metre.
+
+**The simulation.** I did this in Excel, starting from the unit's spreadsheet. The forces keep changing as the rocket speeds up and slows down, so you can't work it out in one go. Instead you work out the forces right now, pretend they stay the same for a tiny moment, move the rocket a little, and repeat. That's called Euler's method. While the water was coming out, each step was a ten-thousandth of a second."""
 
 [[blocks]]
 type = "photos"
@@ -46,7 +61,28 @@ caption = "On the launcher at James Oval"
 
 [[blocks]]
 type = "text"
-text = "## What happened\n\nIt landed far too early both times we used water. At 50 psi with 100 mL, the simulation said 52 m and it flew 29.2 m. At 40 psi with 150 mL, it said 50 m and flew 24.5 m.\n\nSo I ran the problem backwards. I kept everything else the same and raised the drag until the simulation landed where the rocket did."
+text = """
+## What happened"""
+
+[[blocks]]
+type = "built_in"
+caption = "All three launches. The pale bar is what the simulation said and the red bar is where it landed."
+name = "launches"
+
+[[blocks]]
+type = "text"
+text = """
+The launch with no water was slow, and we were only a few metres out. The two with water were fast, and they went about half as far as we said.
+
+That was the first clue. Drag goes up with the square of your speed, so going twice as fast means four times the drag. If we had the drag wrong, the fast launches would miss by the most, and they did.
+
+## What went wrong
+
+The same fin broke on all three launches. Fins do the same job as the feathers on a dart, which is keeping the pointy end at the front. Ours were 3D printed and taped on, and they weren't strong enough. You can see in the video that it starts flipping almost straight away.
+
+A bottle flying sideways catches a lot more air than one flying nose first. In the wind tunnel it was held perfectly straight, so 0.63 was the right number for a flight we never got.
+
+To check that, I ran the simulation backwards. I left everything else alone and turned the drag up until the prediction landed where the rocket did."""
 
 [[blocks]]
 type = "built_in"
@@ -55,4 +91,11 @@ name = "rocket"
 
 [[blocks]]
 type = "text"
-text = "## Result\n\nIt takes a drag coefficient of 1.59 for the first launch and 1.98 for the second. That's two and a half to three times what we measured in the tunnel, and far too high for a rocket flying straight. Published figures for a cylinder tumbling through the air are about 1.9.\n\nA fin broke on every launch, which fits. If I did it again I'd fix the fins before touching the maths."
+text = """
+It took 1.59 for one launch and 1.98 for the other, which is two and a half to three times what we measured. The published number for a cylinder tumbling through the air is about 1.9, so it fits.
+
+## What I'd do differently
+
+The maths was fine, and the spreadsheet matched the worked example UWA gave us. The mistake was assuming the rocket would always point forwards. Nothing in the simulation lets it spin.
+
+Next time I'd make the fins stronger, and do a test launch before trusting any of the numbers."""
