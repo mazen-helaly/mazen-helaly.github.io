@@ -139,7 +139,7 @@ def attached(block):
                 import pypdfium2
                 pdf = pypdfium2.PdfDocument(src)
                 (OUT / "photos/files").mkdir(parents=True, exist_ok=True)
-                for n in range(min(len(pdf), 20)):
+                for n in range(min(len(pdf), 40)):
                     im = pdf[n].render(scale=1800 / max(pdf[n].get_size())).to_pil().convert("RGB")
                     out = f"photos/files/{src.stem}-{n + 1}.webp"
                     im.save(OUT / out, quality=84, method=4)
@@ -147,7 +147,7 @@ def attached(block):
             except Exception as e:
                 print(f"  Couldn't show the pages of {path}, so it's a link: {e}")
     words = f"<span>{name}</span>" if name else ""
-    return f'<figure class="doc">{"".join(show)}{f"<figcaption>{words}{chr(32).join(links)}</figcaption>" if words or links else ""}</figure>' if show or links else ""
+    return f'<figure class="doc{" long" if len(show) > 3 else ""}">{"".join(show)}{f"<figcaption>{words}{chr(32).join(links)}</figcaption>" if words or links else ""}</figure>' if show or links else ""
 
 
 @functools.cache
@@ -274,7 +274,7 @@ def substack(site, words):
         if any(tail(h) in p["url"] for h in hide):
             continue
         sub = next((x["line"] for x in lines if tail(x["post"]) in p["url"]), p["subtitle"])
-        out.append(p | {"date": dt.date.fromisoformat(p["date"]), "here": False, "poem": any(tail(x) in p["url"] for x in poems), "subtitle": sub})
+        out.append(p | {"date": dt.date.fromisoformat(p["date"]), "here": False, "kind": "Poem" if any(tail(x) in p["url"] for x in poems) else "Essay", "subtitle": sub})
     return out
 
 
@@ -293,7 +293,7 @@ def own_writing(check=False):
             continue
         poem, new = head.get("kind") == "Poem", parts[2].lstrip().startswith("<")
         body = re.sub(r"(?<=\S)[ \t]*\n(?=\S)", "  \n", parts[2]) if poem else parts[2]
-        out.append({"title": head.get("title") or f.stem, "subtitle": head.get("line") or "", "date": day(head.get("date")) or dt.date.today(), "slug": f.stem, "url": f"writing/{f.stem}/", "here": True, "poem": poem, "typed": new, "html": typed(parts[2]) if new else md(body)})
+        out.append({"title": head.get("title") or f.stem, "subtitle": head.get("line") or "", "date": day(head.get("date")) or dt.date.today(), "slug": f.stem, "url": f"writing/{f.stem}/", "here": True, "kind": head.get("kind") or "Essay", "poem": poem, "typed": new, "html": typed(parts[2]) if new else md(body)})
     return out
 
 
@@ -361,7 +361,7 @@ def build(preview=False, serve=False):
     pages = [("", "home.html", {"title": site["name"], "desc": site["description"], "nav": "home"})]
     for i, p in enumerate(projects):
         pages.append((p["url"], "project.html", {"title": p["title"], "desc": p["summary"], "p": p, "next": projects[(i + 1) % len(projects)], "nav": "projects"}))
-    for u, t, d in (("writing", "Writing", "Essays and poems by Mazen Helaly."), ("photos", "Photos", "Photographs by Mazen Helaly."), ("about", "About", site["description"]), ("resume", "Resume", "Resume of Mazen Helaly, automation and robotics engineering student at the University of Western Australia.")):
+    for u, t, d in (("writing", "Writing", "Essays, poems and research by Mazen Helaly."), ("photos", "Photos", "Photographs by Mazen Helaly."), ("about", "About", site["description"]), ("resume", "Resume", "Resume of Mazen Helaly, automation and robotics engineering student at the University of Western Australia.")):
         pages.append((u + "/", u + ".html", {"title": t, "desc": d, "nav": u}))
     pages.append(("contact/", "contact-page.html", {"title": "Contact", "desc": "How to reach Mazen Helaly.", "nav": "contact"}))
     for p in own:

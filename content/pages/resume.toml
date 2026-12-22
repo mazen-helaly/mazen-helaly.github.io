@@ -64,7 +64,7 @@ points = ["Building a battery-powered 13.3-inch e-ink wall display: an ESP32 tha
 
 [[sections.entries]]
 title = "Perth Housing Affordability Review"
-link = ""
+link = "/writing/perth-housing-affordability-review/"
 when = "Feb - May 2025"
 role = "Bachelor of Philosophy research project (team of 5)"
 where = "UWA"
