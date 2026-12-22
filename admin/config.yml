@@ -70,6 +70,7 @@ collections:
       - { name: place, label: Where, widget: string, required: false, hint: 'For example: Perth. Leave it empty if the title already says.' }
       - { name: date, label: When, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}', hint: Only the month and year show. The date sets the order. }
       - { name: hidden, label: Hide it for now, widget: boolean, default: false, required: false }
+      - { name: front, label: Pick it for the front page, widget: boolean, default: false, required: false, hint: 'Only counts when Front page and email > Photos on the front page is set to Ones I pick.' }
 
   - name: writing
     label: Writing
@@ -242,6 +243,22 @@ singletons:
       - { name: where, label: Where you are and when, widget: text }
       - { name: email, label: Email, widget: string }
       - { name: portrait, label: Your photo, widget: image }
+      - name: front_writing
+        label: Writing on the front page
+        label_singular: Piece
+        widget: list
+        required: false
+        hint: 'These show first, in this order. If you pick fewer than four, the newest ones fill the rest. A new piece joins the list a few minutes after you publish it, once you reload the editor.'
+        field: { name: piece, label: Which one, widget: select, options: ['filled in by build.py'] }
+      - name: front_photos
+        label: Photos on the front page
+        widget: select
+        default: random
+        options:
+          - { label: 'Four random photos, different every visit', value: random }
+          - { label: 'Ones I pick', value: picked }
+          - { label: 'The newest four', value: newest }
+        hint: 'To pick, open a photo under Photos and turn on Pick it for the front page. Pick more than four and they take turns. Pick fewer and the newest fill the gaps.'
   - name: about
     label: About page
     icon: person

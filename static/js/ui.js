@@ -136,7 +136,9 @@ const jump = doc => {
     links[now]?.removeAttribute('aria-current'); links[now = i].setAttribute('aria-current', 'true'); at.textContent = links[i].textContent;
   };
   const away = e => { if (!box.contains(e.target)) open(false); }, esc = e => { if (e.key === 'Escape' && box.classList.contains('open')) { open(false); b.focus(); } };
-  b.onclick = () => open(!box.classList.contains('open')); list.onclick = e => { if (e.target.closest('a')) open(false); };
+  // The other references and the appendix start folded away. Going to one from the contents opens it.
+  const unfold = h => { const d = h && document.getElementById(h.slice(1))?.closest('details'); if (d) d.open = true; };
+  b.onclick = () => open(!box.classList.contains('open')); list.onclick = e => { const a = e.target.closest('a'); if (a) { unfold(a.hash); open(false); } }; toc.addEventListener('click', e => unfold(e.target.closest('a')?.hash)); unfold(location.hash);
   addEventListener('scroll', look, { passive: true }); addEventListener('pointerdown', away); addEventListener('keydown', esc); look();
 };
 

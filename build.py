@@ -354,14 +354,21 @@ def build(preview=False, serve=False):
         paths = [paths] if isinstance(paths, str) else paths
         title, taken = d.get("title") or "", f.stem if re.match(r"\d{4}-\d\d-\d\d-", f.stem) else ""
         for x in [] if d.get("hidden") else filter(None, map(picture, paths)):
-            gallery.append(x | {"id": f.stem if len(paths) == 1 else f"{f.stem}-{x['stem']}", "title": title, "taken": taken, "date": when or dt.date.min, "caption": ", ".join(t for t in (title, d.get("place"), f"{when:%B %Y}" if when else "") if t)})
+            gallery.append(x | {"id": f.stem if len(paths) == 1 else f"{f.stem}-{x['stem']}", "title": title, "front": bool(d.get("front")), "taken": taken, "date": when or dt.date.min, "caption": ", ".join(t for t in (title, d.get("place"), f"{when:%B %Y}" if when else "") if t)})
     gallery.sort(key=lambda x: (x["date"], x["taken"]), reverse=True)
 
     own = own_writing()
     writing = sorted(own + substack(site, words), key=lambda p: p["date"], reverse=True)
+    # What the front page shows: the writing picked in the editor first, then the newest, four in all.
+    key = lambda w: w.get("slug") or w["url"].rstrip("/").split("/")[-1]
+    picked = [w for k in home.get("front_writing") or [] for w in writing if key(w) == k]
+    picked = list({key(w): w for w in picked}.values())
+    how, chosen = home.get("front_photos") or "random", [x for x in gallery if x["front"]]
+    shown = gallery if how != "picked" else chosen if len(chosen) > 3 else (chosen + [x for x in gallery if x not in chosen])[:4]
+    front = dict(writing=(picked + [w for w in writing if w not in picked])[:max(4, len(picked))], mix=how != "newest", photos=shown)
     films = [x | {"id": youtube(x.get("link"))} for x in page("films").get("films") or [] if youtube(x.get("link"))]
     portrait = picture(site.get("portrait"))
-    ctx = dict(site=site, projects=projects, writing=writing, words=words, gallery=gallery, films=films, portrait=portrait, about=page("about").get("sections") or [],
+    ctx = dict(site=site, projects=projects, writing=writing, front=front, words=words, gallery=gallery, films=films, portrait=portrait, about=page("about").get("sections") or [],
                serve=serve, resume=page("resume"), reach=page("contact"),
                pdf=(ROOT / "static/Mazen_Helaly_Portfolio.pdf").exists() and not preview, cv=(ROOT / "static/Mazen_Helaly_Resume.pdf").exists())
     pages = [("", "home.html", {"title": site["name"], "desc": site["description"], "nav": "home"})]
@@ -385,6 +392,9 @@ def build(preview=False, serve=False):
     write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /resume-print.html\nDisallow: /admin/\nSitemap: {site['url']}/sitemap.xml\n")
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{site['url']}/{u}</loc></url>" for u, *_ in pages) + "</urlset>\n")
     shutil.copytree(ROOT / "admin", OUT / "admin")
+    # The editor's list of writing for the front page, Substack posts included.
+    cfg = OUT / "admin" / "config.yml"
+    cfg.write_text(cfg.read_text("utf-8").replace("['filled in by build.py']", json.dumps([{"label": w["title"], "value": key(w)} for w in writing], ensure_ascii=False)), "utf-8")
     print(f"Built {len(pages)} pages, {len(gallery)} photos and {len(writing)} pieces of writing.")
 
 
