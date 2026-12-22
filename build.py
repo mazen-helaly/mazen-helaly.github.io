@@ -54,6 +54,26 @@ def day(value):
 def md(text):
     """Plain writing to HTML. @@ stands for the top of the site and is filled in by each page."""
     out = markdown.markdown(str(text or "").strip(), extensions=["smarty", "footnotes", "fenced_code", "tables", "sane_lists"], extension_configs={"smarty": {"smart_dashes": False}})
+    return finish(out)
+
+
+def typed(text):
+    """Writing the editor has already saved as HTML. Every space and blank line stays, and straight quotes become curly."""
+    out, before = [], " "
+    for bit in re.split(r"(<[^>]*>)", text.strip()):
+        if bit.startswith("<"):
+            before = before if re.match(r"</?(strong|em|b|i|u|s|a|del|code|span)\b", bit) else " "
+            out.append(bit)
+            continue
+        for c in bit.replace("&quot;", '"').replace("&#39;", "'").replace("&nbsp;", "\xa0"):
+            opens = before.isspace() or before in "([{\u2014\u2013-\u201c\u2018"
+            c = {'"': "\u201c" if opens else "\u201d", "'": "\u2018" if opens else "\u2019"}.get(c, c)
+            out.append(c)
+            before = c
+    return finish("".join(out))
+
+
+def finish(out):
     out = re.sub(r'<img ([^>]*?)src="(/media/[^"]+)"', lambda m: f'<img {m[1]}src="@@{(picture(m[2]) or {"small": ""})["small"]}" loading="lazy"', out)
     return Markup(re.sub(r'(href|src)="/(?!/)', r'\1="@@', out))
 
@@ -227,9 +247,9 @@ def own_writing(check=False):
             raise Problem(f"{f.name} can't be read: {e}")
         if check or head.get("hidden"):
             continue
-        poem = head.get("kind") == "Poem"
+        poem, new = head.get("kind") == "Poem", parts[2].lstrip().startswith("<")
         body = re.sub(r"(?<=\S)[ \t]*\n(?=\S)", "  \n", parts[2]) if poem else parts[2]
-        out.append({"title": head.get("title") or f.stem, "subtitle": head.get("line") or "", "date": day(head.get("date")) or dt.date.today(), "slug": f.stem, "url": f"writing/{f.stem}/", "here": True, "poem": poem, "html": md(body)})
+        out.append({"title": head.get("title") or f.stem, "subtitle": head.get("line") or "", "date": day(head.get("date")) or dt.date.today(), "slug": f.stem, "url": f"writing/{f.stem}/", "here": True, "poem": poem, "typed": new, "html": typed(parts[2]) if new else md(body)})
     return out
 
 

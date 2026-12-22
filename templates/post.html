@@ -1,2 +1,2 @@
 {% extends "base.html" %}{% block bodyclass %}plain post{% endblock %}
-{% block main %}<h1>{{ p.title }}</h1><p class="st">{{ p.date | nice }}</p>{% if p.subtitle %}<p class="sum">{{ p.subtitle }}</p>{% endif %}<div class="{{ 'poem' if p.poem else 'essay' }}">{{ p.html | root(root) }}</div><p class="end"><a class="go" href="{{ root }}writing/">All writing</a></p>{% endblock %}
+{% block main %}<h1>{{ p.title }}</h1><p class="st">{{ p.date | nice }}</p>{% if p.subtitle %}<p class="sum">{{ p.subtitle }}</p>{% endif %}<div class="{{ 'poem' if p.poem else 'essay' }}{% if p.typed %} typed{% endif %}">{{ p.html | root(root) }}</div><p class="end"><a class="go" href="{{ root }}writing/">All writing</a></p>{% endblock %}

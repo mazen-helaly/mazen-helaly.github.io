@@ -88,11 +88,11 @@ collections:
     public_folder: /media/writing
     fields:
       - { name: title, label: Title, widget: string }
-      - { name: kind, label: What is it, widget: select, options: [Essay, Poem], default: Essay, hint: Poems keep every line break exactly as you type it. }
+      - { name: kind, label: What is it, widget: select, options: [Essay, Poem], default: Essay, hint: 'In a poem, Enter starts the next line and a second Enter leaves a blank one. In an essay, Enter starts a new paragraph.' }
       - { name: line, label: One line under the title, widget: string, required: false }
       - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}' }
       - { name: hidden, label: Hide it for now, widget: boolean, default: false, required: false, hint: Turn this on to save a draft without anyone seeing it. }
-      - { name: body, label: The writing, widget: richtext }
+      - { name: body, label: The writing, widget: richtext, format: html, buttons: [bold, italic, underline, strikethrough, link, heading-two, heading-three, quote, align, bulleted-list, numbered-list], editor_components: [image] }
 
   - name: projects
     label: Projects
