@@ -36,7 +36,7 @@ link = "/work/sumobot/"
 when = "Jul - Oct 2026"
 role = "Mechanical lead, Embedded Systems unit (team of 4)"
 where = "UWA"
-points = ["Led mechanical design of a fully autonomous sumo robot inside a 25 cm cube, 1 kg mass limit and $50 parts budget", "Modelled the chassis, wheels and plough in Fusion 360 over eight versions, fixing wheel slip, tyre rub, loose screws and an over-steep ramp", "Lowered and tilted three time-of-flight sensors, so the tallest robot they could miss up close went from 57 mm to 29 mm", "Traced an unpowered sensor rail with a multimeter the night before competition, then tuned the code until the robot pushed a 700 g object out of the ring"]
+points = ["Led mechanical design of a fully autonomous sumo robot inside a 25 cm cube and a 1 kg mass limit", "Modelled the chassis, wheels and plough in Fusion 360 over eight versions, fixing wheel slip, tyre rub, loose screws and an over-steep ramp", "Lowered and tilted three time-of-flight sensors, so the tallest robot they could miss up close went from 57 mm to 29 mm", "Traced an unpowered sensor rail with a multimeter the night before competition, then tuned the code until the robot pushed a 700 g object out of the ring"]
 
 [[sections.entries]]
 title = "The Bomb, Robolympics hackathon: tied 1st on points"

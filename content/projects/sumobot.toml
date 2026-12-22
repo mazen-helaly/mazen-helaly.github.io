@@ -166,7 +166,9 @@ type = "text"
 text = """
 ## The code
 
-A teammate took the lead on the final code, and my part was the sensor calibration. It's one loop that never stops to wait, so it's still checking for the edge while it does everything else.
+A teammate took the lead on the final code. I helped with parts of it, mostly the sensor calibration.
+
+The whole program is one loop that never stops to wait, so it's still checking for the edge while it does everything else.
 
 Before a match you press the button and it sits still for five seconds, reading the white mat. That gives each line sensor its own idea of what white looks like, which cancels out the lighting and any small differences in height. Once it's started, it does one of three things:
 
@@ -178,7 +180,9 @@ At first it would sometimes run all the way up to another robot, then back off w
 
 ## Result
 
-The night before the competition we traced a dead sensor rail with a multimeter, then tuned the code until the robot could find a 700 g object and push it out. The next day it did the same to other robots. We were never told the final placings, so the videos are the best record I have."""
+The night before the competition we traced a dead sensor rail with a multimeter, then tuned the code until the robot could find a 700 g object and push it out. The next day it did the same to other robots, until a wire came loose and we were knocked out.
+
+After the competition we fixed the wire and took on the three robots that made the podium. We beat all of them."""
 
 [[blocks]]
 type = "photos"
@@ -213,6 +217,7 @@ type = "text"
 text = """
 ## What we'd do differently
 
+- **Our own circuit board.** This is the main one. We competed on breadboards, and one loose wire ended our run. On a custom PCB most of those wires become part of the board, so there's a lot less to shake loose.
 - **A better motor driver.** The L298N loses about 2 V as heat, so the motors never got the full battery. A MOSFET driver would give most of that back as speed and pushing force.
 - **Use the encoders.** The motors have them built in, but we never wired them up. With them it could drive perfectly straight and turn by an exact angle.
 - **One battery.** A small regulator could run the ESP32 off the LiPo. We'd save the weight of the power bank and use it for ballast instead."""
