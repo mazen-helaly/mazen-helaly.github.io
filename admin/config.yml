@@ -202,6 +202,7 @@ collections:
                   - { label: 'SumoBot: competition clips', value: clips }
                   - { label: 'SumoBot: what the sensors see', value: cone }
                   - { label: 'SumoBot: CAD and photo slider', value: compare }
+                  - { label: 'SumoBot: what it cost', value: budget }
                   - { label: 'The Bomb: rack and pinion', value: lift }
                   - { label: 'The Bomb: battery fault', value: brownout }
                   - { label: 'Arcade: the games', value: cart }
