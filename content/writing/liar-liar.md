@@ -1,6 +1,7 @@
 +++
 title = "liar, Liar."
 kind = "Poem"
+line = "A poem on the childhood lies that grow alongside us, inspired by \"If\" by Rudyard Kipling"
 date = "2026-12-22"
 hidden = false
 +++
