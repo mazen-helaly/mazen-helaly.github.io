@@ -1,0 +1,10 @@
+tagline = "An anthology of things I don't want to lose: poems never shared, ideas never explored, and essays on the art of the human condition."
+intro = """
+Mazen's Archive is where I put the things I don't want to lose: poems that I could never share, ideas that once evoked something in me, and essays about art, time, and the slow work of becoming a better and more educated person.
+
+I write only about what I want to remember. I believe we all encounter hundreds of life-shaping thoughts that slip past unnoticed in our life, lost to distraction, lack of effort, or general hastiness of living. Writing them down is my way of looking inward, of listening to what the subconscious (shadow) is trying to say before it disappears along with its wisdom."""
+hide = []
+
+[[lines]]
+post = "todays-icarus"
+line = "On Sky King and found freedom."

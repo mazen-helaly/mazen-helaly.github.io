@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block bodyclass %}plain about{% endblock %}
+{% block main %}
+{% from "bits.html" import elsewhere with context %}
+{% if portrait %}<img class="face" src="{{ root }}{{ portrait.small }}" width="{{ portrait.w }}" height="{{ portrait.h }}" alt="{{ site.name }}">{% endif %}
+<h1>About</h1>
+<p>{{ site.intro }}</p>
+<p>{{ site.looking }} {{ site.where }}</p>
+{% for s in about %}<h2>{{ s.heading }}</h2>
+{% if s.text %}{{ s.text | md | root(root) }}{% endif %}
+{% if s.rows %}<table class="facts">{% for r in s.rows %}<tr><th>{{ r.label }}</th><td>{{ r.text }}</td></tr>{% endfor %}</table>{% endif %}
+{% endfor %}
+<h2>Elsewhere</h2>
+{{ elsewhere() }}
+{% endblock %}

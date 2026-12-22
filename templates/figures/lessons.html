@@ -1,0 +1,1 @@
+<div class="less">{% for r in rows %}<div><a data-photo data-caption="{{ r.heading }}" href="@@{{ r.pic.large }}"><img loading="lazy" src="@@{{ r.pic.small }}" width="{{ r.pic.w }}" height="{{ r.pic.h }}" alt="{{ r.heading }}"></a><div><h3>{{ r.heading }}</h3><p>{{ r.text }}</p></div></div>{% endfor %}</div>

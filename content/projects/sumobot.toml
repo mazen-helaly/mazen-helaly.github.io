@@ -1,0 +1,119 @@
+title = "SumoBot"
+stage = ""
+order = 1
+hidden = false
+line = "A robot that finds another robot and pushes it out of the ring. I did the mechanical design, over eight versions."
+summary = "An autonomous robot that finds another robot and pushes it out of the ring. Four of us built it for Embedded Systems at UWA."
+cover = "/media/projects/covers/sumobot.webp"
+pdf_pictures = ["/static/img/robot-photo.webp", "/static/img/sumobot.webp", "/static/video/bout-1.webp"]
+pdf_skip = []
+
+[[facts]]
+label = "When"
+text = "July to October 2026"
+
+[[facts]]
+label = "Team"
+text = "Four people"
+
+[[facts]]
+label = "What I did"
+text = "Mechanical design, CAD, 3D printing, choosing the sensors, soldering, calibration code"
+
+[[facts]]
+label = "Used"
+text = "Fusion 360, ESP32, VL53L0X distance sensors, L298N motor driver, C++"
+
+[[blocks]]
+type = "built_in"
+name = "model"
+caption = "The CAD model. Drag to turn it, or pull it apart with the slider."
+
+[[blocks]]
+type = "built_in"
+name = "clips"
+caption = "The tall clip is testing at uni. The other three are from competition day, and we're number 24. Click a clip to pause it."
+
+[[blocks]]
+type = "text"
+text = """
+## Goal
+
+It had to find the other robot on its own and push it out of the ring. The limits were a 25 cm cube, 1 kg and a $50 parts budget.
+
+## Challenges
+
+Nearly every print had a problem I hadn't seen in CAD. The wheels slipped on the motor shafts, the tyres rubbed on the arches, screws worked loose in the plastic, and the plough was too steep to get under anyone.
+
+The sensors had a blind spot as well. They sat 68 mm up and looked straight ahead, so once another robot was touching our plough we couldn't see it unless it was taller than about 57 mm."""
+
+[[blocks]]
+type = "built_in"
+name = "cone"
+caption = "Change the height and distance of the other robot to see which version could spot it. Drawn to scale from the real sensor heights and angles."
+
+[[blocks]]
+type = "text"
+text = """
+## What I changed
+
+- **Wheels and body.** I made press-fit hubs with a flat for the motor shaft, widened the arches, and used tapered holes with captive nuts for the screws.
+- **Sensors.** I moved them down to 32 mm and tilted them up 10 degrees, behind openings in the plough. They can now see anything taller than about 29 mm right up to contact.
+- **Plough.** I laid it back from 60 degrees to 48, with a 12 degree lip, so other robots ride up it.
+- **Power.** The motors run off a LiPo battery and the ESP32 runs off its own power bank, so the motors can't reset it in the middle of a match."""
+
+[[blocks]]
+type = "drawings"
+caption = "The final robot, and the wheel that stopped it slipping. Press a sheet to zoom in."
+
+[[blocks.items]]
+name = "Assembly"
+image = "/media/projects/sumobot/drawings/sumobot-assembly.webp"
+pdf = "/media/projects/sumobot/drawings/sumobot-assembly.pdf"
+
+[[blocks.items]]
+name = "Drive wheel"
+image = "/media/projects/sumobot/drawings/drive-wheel.webp"
+pdf = "/media/projects/sumobot/drawings/drive-wheel.pdf"
+
+[[blocks]]
+type = "built_in"
+name = "compare"
+caption = "Drag across to compare my CAD with the robot we took to the competition."
+
+[[blocks]]
+type = "text"
+text = """
+The blue ultrasonic sensor on top is only there for looks. The plan was to use it as a transmitter to throw off the other robots' ultrasonic sensors, and the foil tape on the plough was meant to help with that too. We ran out of time and spare connections, and never got to making our own circuit board, so it stayed on as decoration.
+
+## Result
+
+The night before the competition we traced a dead sensor rail with a multimeter, then tuned the code until the robot could find a 700 g object and push it out. The next day it did the same to other robots. We were never told the final placings, so the videos are the best record I have."""
+
+[[blocks]]
+type = "photos"
+caption = "The robot the night before the competition."
+
+[[blocks.items]]
+image = "/media/projects/sumobot/front.jpg"
+caption = "The finished robot, the night before the competition"
+
+[[blocks.items]]
+image = "/media/projects/sumobot/three-quarter.jpg"
+caption = "The three openings in the front are where the distance sensors look out"
+
+[[blocks.items]]
+image = "/media/projects/sumobot/side.jpg"
+caption = "The white power bank runs the ESP32"
+
+[[blocks]]
+type = "photos"
+caption = "The wiring, and the sensors behind their openings in the plough."
+
+[[blocks.items]]
+image = "/media/projects/sumobot/wiring.jpg"
+caption = "Controller and breadboards"
+
+[[blocks.items]]
+image = "/media/projects/sumobot/window.jpg"
+caption = "One of the distance sensors behind its opening"

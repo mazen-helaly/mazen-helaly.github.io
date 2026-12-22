@@ -1,0 +1,96 @@
+title = "The Bomb"
+stage = ""
+order = 2
+hidden = false
+line = "A robot for six timed events, built in two days at a hackathon. We tied for first on points and came second on the tiebreak."
+summary = "A robot for six timed events, designed and built in two days at Robolympics, a hackathon run by the Curtin and UWA robotics clubs. We tied for first on points and came second on the tiebreak, by two seconds."
+cover = "/media/projects/covers/the-bomb.webp"
+pdf_pictures = ["/media/projects/the-bomb/award.jpg", "/media/videos/gate.webp", "/media/projects/the-bomb/bench.jpg"]
+pdf_skip = []
+
+[[facts]]
+label = "When"
+text = "26 and 27 September 2026"
+
+[[facts]]
+label = "Team"
+text = "Three people"
+
+[[facts]]
+label = "What I did"
+text = "Mechanical build, wiring and soldering"
+
+[[facts]]
+label = "Used"
+text = "ESP32, mecanum wheels, rack and pinion, LEGO Technic, PS3 controller"
+
+[[blocks]]
+type = "photos"
+caption = "Me with the robot after the results, and the robot winding a gate open and driving through it."
+
+[[blocks.items]]
+image = "/media/projects/the-bomb/award.jpg"
+caption = "Me with The Bomb and our second place certificate, September 2026"
+
+[[blocks.items]]
+video = "/media/videos/gate.mp4"
+caption = "The robot winding a gate open and driving through it"
+
+[[blocks]]
+type = "text"
+text = """
+## Goal
+
+One robot had to handle six timed events, including opening a gate and hanging the Olympic rings. Industry engineers judged it on theme, creativity and whether it worked.
+
+We had two days, so we built it from LEGO Technic, small gearmotors and a breadboard. Four mecanum wheels let it slide sideways as well as drive, so we could line it up without turning around.
+
+## The lift
+
+To hang the rings, the robot had to raise an arm well above its own height, stop at the right spot and hold there with a ring on the end. All of that had to fit inside the frame.
+
+I used a rack and pinion. The motor turns a small gear, the gear walks along a toothed rail, and the arm goes straight up between two guides. It only moves as far as the gear rolls, so the height is easy to judge from the controller.
+
+The idea came quickly. The hard part was finding parts that would limit how far it travelled, hold the motor steady under load, and still fit inside the frame."""
+
+[[blocks]]
+type = "built_in"
+name = "lift"
+caption = "The real lift, out of the robot, and a drawing of how it works. The rail moves exactly as far as the edge of the gear turns."
+
+[[blocks]]
+type = "text"
+text = """
+## The gate
+
+The gate hung from a cord wound around a wheel on its post. I put a motor on the front of the robot with a coupling that locks into that wheel. The robot drives up, spins the wheel to wind the gate up, backs off and goes through.
+
+## The fault
+
+Near the end, the robot started losing its controller connection, but only when the motors were working hardest.
+
+Because it only happened at full load, we looked at the power before the code. The motors were pulling the voltage down and the ESP32 was browning out. We added a fourth 9 V battery just for the ESP32, and it held for the rest of the competition."""
+
+[[blocks]]
+type = "built_in"
+name = "brownout"
+caption = "Push the motors up and see what happens to the ESP32, then give it its own battery. This shows the idea. It isn't logged data."
+
+[[blocks]]
+type = "text"
+text = """
+## Result
+
+Tied for first on points, and second overall by two seconds. It was my first hackathon."""
+
+[[blocks]]
+type = "photos"
+caption = "Halfway through wiring, and on the table with one of the event props."
+
+[[blocks.items]]
+image = "/media/projects/the-bomb/bench.jpg"
+caption = "Halfway through wiring"
+
+[[blocks.items]]
+image = "/media/projects/the-bomb/table.jpg"
+caption = "The Bomb on the table with one of the event props"

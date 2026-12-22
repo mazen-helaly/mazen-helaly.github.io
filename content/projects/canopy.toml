@@ -1,0 +1,43 @@
+title = "Jarrah canopy"
+stage = "On the bench"
+order = 7
+hidden = true
+line = ""
+summary = ""
+cover = ""
+pdf_pictures = []
+pdf_skip = []
+
+[[facts]]
+label = "What"
+text = "Personal build, part of my bedroom renovation"
+
+[[facts]]
+label = "Status"
+text = "Cut plan and wall map done, building next"
+
+[[facts]]
+label = "Tools"
+text = "Salvaged jarrah, M16 steel pins, cut planning"
+
+[[blocks]]
+type = "built_in"
+name = "cutplan"
+caption = "Every board, to scale, and what gets cut from it. Pick a tier to see where it comes from."
+
+[[blocks]]
+type = "text"
+text = """
+## Goal
+
+Three shelves that wrap the corner above my bed, with a soft wavy front edge and no visible brackets, made only from the salvaged boards I already had.
+
+## Challenges
+
+No two boards are the same length and they run from 50 to 56 mm thick. The shelves need 21 strips. Cut them in the wrong order and the last tier comes up short, with no more timber to go and buy.
+
+## Solution so far
+
+Each tier is glued up two strips wide, with a corner block three strips wide so there's enough wood to shape a rounded nose. Working out which strip comes from which board uses all but three per cent of the length.
+
+Every part hangs on its own steel pins set in the brick, so the glued joints between parts carry no load. Holes are measured down from the top face, so the tops line up whatever each board's thickness."""

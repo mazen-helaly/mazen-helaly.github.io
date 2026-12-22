@@ -1,0 +1,55 @@
+
+
+[[beams]]
+name = "I-beam"
+hand_drop = 1.26
+hand_twist = 12.1
+fea_drop = 1.297
+fea_twist = 12.539
+test_drop = ""
+test_twist = ""
+
+[[beams]]
+name = "Tall box"
+hand_drop = 1.59
+hand_twist = 0.6
+fea_drop = 1.598
+fea_twist = 0.558
+test_drop = ""
+test_twist = ""
+
+[[beams]]
+name = "Round tube"
+hand_drop = 2.34
+hand_twist = 0.4
+fea_drop = 2.36
+fea_twist = 0.399
+test_drop = ""
+test_twist = ""
+
+[[beams]]
+name = "Tall blade"
+hand_drop = 2.39
+hand_twist = 5.8
+fea_drop = 2.398
+fea_twist = 5.533
+test_drop = ""
+test_twist = ""
+
+[[beams]]
+name = "Square box"
+hand_drop = 3.07
+hand_twist = 0.7
+fea_drop = 3.085
+fea_twist = 0.659
+test_drop = ""
+test_twist = ""
+
+[[beams]]
+name = "Solid square"
+hand_drop = 11.96
+hand_twist = 2.4
+fea_drop = 11.911
+fea_twist = 2.405
+test_drop = ""
+test_twist = ""

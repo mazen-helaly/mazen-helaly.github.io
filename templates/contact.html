@@ -1,0 +1,2 @@
+{% from "bits.html" import mail, icons, pdfbtn with context %}
+<footer>{% if nav != "contact" %}<div class="reach"><p>{{ site.looking }} {{ site.where }}</p><div>{{ mail() }}{% if nav not in ("home", "about") %}{{ icons() }}{% endif %}{% if pdf and nav != "home" %}{{ pdfbtn(root) }}{% elif nav not in ("home", "resume") %}<a class="btn main" href="{{ root }}resume/">Resume</a>{% endif %}</div></div>{% endif %}</footer>

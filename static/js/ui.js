@@ -1,0 +1,131 @@
+// The small touches that sit on top of the pages. The interactive figures are in figures.js.
+import { calm, mouse, buzz, say, pulse } from './motion.js';
+import { initSheets } from './sheet.js';
+const $ = (r, s) => r.querySelector(s), $$ = (r, s) => [...r.querySelectorAll(s)];
+const once = e => e.dataset.ui ? false : (e.dataset.ui = 1);
+
+// A switch with several choices: the white pill slides to the one you pick.
+const glide = seg => {
+  const pill = document.createElement('span'); pill.className = 'pill'; seg.prepend(pill); seg.classList.add('glide');
+  const put = quick => { const b = $(seg, '[aria-pressed=true]'); if (!b || !b.offsetWidth) return; if (quick) pill.style.transition = 'none'; Object.assign(pill.style, { width: b.offsetWidth + 'px', height: b.offsetHeight + 'px', transform: `translate(${b.offsetLeft}px,${b.offsetTop}px)` }); if (quick) { pill.offsetWidth; pill.style.transition = ''; } };
+  new MutationObserver(() => put()).observe(seg, { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] }); new ResizeObserver(() => put(true)).observe(seg); put(true);
+};
+
+// Icons lean towards the pointer.
+const magnet = a => {
+  const i = $(a, 'i');
+  a.addEventListener('pointermove', e => { const r = i.getBoundingClientRect(), lim = v => Math.max(-6, Math.min(6, v * .26)); i.style.transition = 'transform .08s,color .2s,background .2s,border-color .2s'; i.style.transform = `translate(${lim(e.clientX - r.left - r.width / 2)}px,${lim(e.clientY - r.top - r.height / 2)}px)`; });
+  a.addEventListener('pointerleave', () => { i.style.transition = i.style.transform = ''; });
+};
+
+const copy = b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); } catch { const t = document.createElement('textarea'); t.value = b.dataset.copy; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); if (!ok) return; }
+  b.dataset.done = 1; pulse(b); clearTimeout(b.t); b.t = setTimeout(() => delete b.dataset.done, 1700);
+});
+
+// The PDF button fills with the real download, then ticks. If anything goes wrong it's an ordinary link.
+const pdf = a => {
+  const t = $(a, '.say'), label = t.textContent; t.dataset.say = label;
+  a.addEventListener('click', async e => {
+    e.preventDefault(); if (a.dataset.busy || a.dataset.done) return; a.dataset.busy = 1; a.style.setProperty('--p', 0);
+    try {
+      const r = await fetch(a.href); if (!r.ok) throw r.status; const all = +r.headers.get('content-length'), rd = r.body.getReader(), bits = []; let got = 0;
+      for (;;) { const { done, value } = await rd.read(); if (done) break; bits.push(value); got += value.length; if (all) a.style.setProperty('--p', Math.min(1, got / all)); }
+      const l = document.createElement('a'), u = URL.createObjectURL(new Blob(bits, { type: 'application/pdf' })); l.href = u; l.download = a.href.split('/').pop(); l.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+      delete a.dataset.busy; a.dataset.done = 1; say(t, 'Downloaded'); pulse(a, '#8b1d2a'); setTimeout(() => { delete a.dataset.done; a.style.setProperty('--p', 0); say(t, label); }, 2400);
+    } catch { delete a.dataset.busy; location.href = a.href; }
+  });
+};
+
+// The contact form. It sends through Web3Forms once there's a key. Without one, or if sending fails, it opens the visitor's own email app instead.
+const form = f => {
+  const b = $(f, 'button'), t = $(b, '.say'), told = $(f, '.told'), label = t.textContent; t.dataset.say = label; const val = n => f.elements[n].value.trim(), tell = s => { told.textContent = s; };
+  const good = i => i.name === 'website' || i.value.trim() && i.checkValidity(), boxes = $$(f, '[required]'); boxes.forEach(i => i.addEventListener('input', () => good(i) && i.classList.remove('bad')));
+  const byMail = () => { location.href = `mailto:${f.dataset.to}?subject=${encodeURIComponent('From ' + val('name') + ', through your website')}&body=${encodeURIComponent(val('message') + '\n\n' + val('name') + '\n' + val('email'))}`; };
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); if (f.dataset.busy || b.dataset.done) return; const wrong = boxes.filter(i => !good(i)); boxes.forEach(i => i.classList.toggle('bad', wrong.includes(i)));
+    if (wrong.length) { tell(wrong[0].name === 'email' && val('email') ? 'That email address doesn\'t look right.' : 'Fill in the marked ' + (wrong.length > 1 ? 'boxes.' : 'box.')); wrong[0].focus(); return; }
+    if (f.elements.website.value) return; if (!f.dataset.key) { byMail(); tell(`If nothing opened, write to ${f.dataset.to}.`); return; }
+    f.dataset.busy = 1; tell(''); say(t, 'Sending');
+    try {
+      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: f.dataset.key, subject: 'Website message from ' + val('name'), name: val('name'), email: val('email'), message: val('message') }) }); if (!r.ok || !(await r.json()).success) throw r.status;
+      delete f.dataset.busy; b.dataset.done = 1; say(t, 'Sent'); pulse(b); tell('It\'s in my inbox. I\'ll reply to the address you gave.'); f.reset(); setTimeout(() => { delete b.dataset.done; say(t, label); }, 5000);
+    } catch { delete f.dataset.busy; say(t, label); tell('That didn\'t send, so your email app should open with the message in it.'); byMail(); }
+  });
+};
+
+// Likes stay in the visitor's own browser. Nothing is counted or sent.
+const liked = () => { try { return JSON.parse(localStorage.getItem('liked') || '[]'); } catch { return []; } };
+const heart = b => {
+  const id = b.dataset.id, show = on => b.setAttribute('aria-pressed', on); show(liked().includes(id));
+  b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; show(on); b.classList.toggle('now', on); if (on) buzz(); try { localStorage.setItem('liked', JSON.stringify(on ? [...liked(), id] : liked().filter(x => x !== id))); } catch { /* private window */ } });
+};
+
+// The plus opens the rest of the profiles in place.
+const more = b => { const rest = b.previousElementSibling; $$(rest, '.soc').forEach((e, i) => e.style.setProperty('--n', i)); b.addEventListener('click', () => { const on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Show fewer profiles' : 'Show my other profiles'); rest.classList.toggle('open', on); }); };
+
+// Pictures wipe in over a cream block, so the page never jumps.
+const settle = im => { if (im.complete) return; im.classList.add('wait'); const go = () => { im.classList.remove('wait'); im.classList.add('in'); }; im.addEventListener('load', go, { once: true }); im.addEventListener('error', go, { once: true }); };
+
+// Start fetching a page as soon as someone looks like they'll open it, for browsers that don't do it themselves.
+const early = new Set();
+const fetchEarly = e => { const a = e.target.closest?.('a[href]'); if (!a || HTMLScriptElement.supports?.('speculationrules') || a.origin !== location.origin || a.pathname === location.pathname || a.dataset.photo !== undefined || a.dataset.sheet !== undefined || a.hasAttribute('download') || early.has(a.href)) return; early.add(a.href); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.append(l); };
+addEventListener('pointerover', fetchEarly, { passive: true }); addEventListener('touchstart', fetchEarly, { passive: true });
+
+// The top bar: away while reading down, back when scrolling up. On the front page my name joins it once the big one has gone.
+let last = 0; const bar = () => {
+  const t = $(document, '.top'); if (!t) return; const y = Math.max(0, scrollY), h = $(document, '.home h1'); t.classList.toggle('stuck', y > 8);
+  if (Math.abs(y - last) > 6) { t.classList.toggle('away', y > last && y > 180); last = y; } if (y < 80) t.classList.remove('away'); if (h) t.classList.toggle('named', h.getBoundingClientRect().bottom < 64);
+};
+addEventListener('scroll', bar, { passive: true });
+
+// On a phone the pages sit behind one button.
+const menu = b => {
+  const t = b.closest('.top'), set = on => { b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Close the menu' : 'Menu'); t.classList.toggle('open', on); }, open = () => t.classList.contains('open');
+  b.addEventListener('click', () => { buzz(); set(!open()); }); $$(t, 'nav a').forEach(a => a.addEventListener('click', () => set(false))); addEventListener('scroll', () => open() && Math.abs(scrollY - b.y) > 40 && set(false), { passive: true }); b.addEventListener('click', () => { b.y = scrollY; });
+  document.addEventListener('pointerdown', e => open() && !t.contains(e.target) && set(false)); document.addEventListener('keydown', e => { if (e.key === 'Escape' && open()) { set(false); b.focus(); } });
+};
+
+// Photos grow out of the one you pressed and shrink back into it. On a phone: swipe sideways for the next, or down to close.
+const morph = fn => document.startViewTransition && !calm ? document.startViewTransition(fn) : (fn(), null);
+let list = [], at = 0, busy = false; const dlg = () => $(document, '#photo'), pic = () => $(dlg(), 'img');
+const load = async n => { const a = list[(n + list.length) % list.length], i = new Image(); i.src = a.href; await i.decode().catch(() => {}); return a; };
+const put = a => { at = list.indexOf(a); const im = pic(); im.src = a.href; im.alt = $(a, 'img').alt; im.style.transform = im.style.opacity = ''; $(dlg(), 'p').textContent = a.dataset.caption || ''; for (const b of $$(dlg(), '.nx')) b.hidden = list.length < 2; if (list.length > 1) { load(at + 1); load(at - 1); } };
+const open = async a => {
+  if (busy) return; busy = true; const box = a.closest('.photos,.strip,.fig') || document; list = $$(box, 'a[data-photo]'); put(await load(list.indexOf(a))); const d = dlg(), im = pic(), th = $(a, 'img'); d.style.setProperty('--dim', 1);
+  th.style.viewTransitionName = 'photo'; const t = morph(() => { th.style.viewTransitionName = ''; im.style.viewTransitionName = 'photo'; d.showModal(); }); await t?.finished.catch(() => {}); im.style.viewTransitionName = ''; busy = false;
+};
+const shut = async () => {
+  const d = dlg(); if (busy || !d.open) return; busy = true; const im = pic(), th = list[at] && $(list[at], 'img'), r = th?.getBoundingClientRect(), seen = r && r.bottom > 0 && r.top < innerHeight;
+  if (seen) im.style.viewTransitionName = 'photo'; const t = morph(() => { im.style.viewTransitionName = ''; if (seen) th.style.viewTransitionName = 'photo'; d.close(); }); await t?.finished.catch(() => {}); if (th) th.style.viewTransitionName = ''; im.style.transform = ''; busy = false; list[at]?.focus({ preventScroll: true });
+};
+const step = async (n, from = 0) => {
+  if (busy || list.length < 2) return; busy = true; const im = pic(), w = calm ? 0 : from ? innerWidth : 46, k = { duration: calm ? 1 : from ? 210 : 150, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' }, next = load(at + n);
+  const out = im.animate([{ transform: `translateX(${from}px)`, opacity: 1 }, { transform: `translateX(${-n * w}px)`, opacity: from ? 1 : 0, filter: from ? 'none' : 'blur(6px)' }], k); await out.finished; put(await next); out.cancel();
+  await im.animate([{ transform: `translateX(${n * w}px)`, opacity: from ? 1 : 0, filter: from ? 'none' : 'blur(6px)' }, { transform: 'none', opacity: 1, filter: 'none' }], { ...k, duration: k.duration + 70, fill: 'none' }).finished; busy = false;
+};
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a[data-photo]'), d = dlg(); if (a) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); open(a); return; } if (!d?.open) return;
+  const s = e.target.closest?.('[data-step]'); if (s) step(+s.dataset.step); else if (e.target.closest?.('[data-close]') || (e.target.closest?.('.pic') && !drag.moved && mouse)) shut();
+});
+document.addEventListener('keydown', e => { if (!dlg()?.open) return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); if (e.key === 'Escape') { e.preventDefault(); shut(); } });
+const drag = {};
+const swipe = d => {
+  const p = $(d, '.pic'), im = $(d, 'img');
+  p.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || busy || !e.isPrimary) return; Object.assign(drag, { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, axis: '', moved: false, dx: 0, dy: 0 }); });
+  p.addEventListener('pointermove', e => {
+    if (e.pointerId !== drag.id || visualViewport.scale > 1.05) return; drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y; if (!drag.axis) { if (Math.hypot(drag.dx, drag.dy) < 9) return; drag.axis = Math.abs(drag.dx) > Math.abs(drag.dy) ? 'x' : 'y'; drag.moved = true; p.setPointerCapture(e.pointerId); }
+    if (drag.axis === 'x') im.style.transform = `translateX(${list.length > 1 ? drag.dx : drag.dx * .25}px)`; else { const k = Math.min(1, Math.abs(drag.dy) / 420); im.style.transform = `translateY(${drag.dy}px) scale(${1 - k * .16})`; d.style.setProperty('--dim', 1 - k * .75); }
+  });
+  const end = e => { if (e.pointerId !== drag.id) return; const { dx, dy, axis } = drag, v = (axis === 'x' ? dx : dy) / Math.max(1, e.timeStamp - drag.t); drag.id = null;
+    if (e.type === 'pointerup' && axis === 'x' && list.length > 1 && (Math.abs(dx) > 70 || Math.abs(v) > .45)) { im.style.transform = ''; step(dx < 0 ? 1 : -1, dx); } else if (e.type === 'pointerup' && axis === 'y' && (Math.abs(dy) > 90 || Math.abs(v) > .5)) { d.style.setProperty('--dim', 1); shut(); } else if (axis) { im.animate([{ transform: im.style.transform }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.3,1.5,.45,1)' }); im.style.transform = ''; d.style.setProperty('--dim', 1); } };
+  p.addEventListener('pointerup', end); p.addEventListener('pointercancel', end); d.addEventListener('cancel', e => { e.preventDefault(); shut(); });
+};
+
+export const initUI = (r = document) => {
+  const each = (s, f) => $$(r, s).forEach(e => once(e) && f(e));
+  each('.seg', glide); each('.copy', copy); each('.getpdf', pdf); each('.heart', heart); each('.more', more); each('.menu', menu); each('.note-form', form); each('#photo', swipe); each('.th img,.strip img,.photos img,.pics img,.duo img,.less img', settle); if (mouse && !calm) each('.soc', magnet);
+  initSheets(r); last = scrollY; bar();
+  // The name and photo reveal themselves once per visit, not on every return to the front page.
+  if ($(r, '.intro') && !calm) try { if (!sessionStorage.getItem('seen')) { sessionStorage.setItem('seen', 1); document.body.classList.add('fresh'); setTimeout(() => document.body.classList.remove('fresh'), 1300); } } catch { /* private window */ }
+};

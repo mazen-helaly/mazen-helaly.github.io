@@ -1,0 +1,377 @@
+#!/usr/bin/env python3
+"""Turns the words and pictures in this folder into the website, in _site.
+
+    python build.py            build it once
+    python build.py --serve    build it, open it, and rebuild whenever something changes
+
+You never need to edit this file. Use the editor at /admin instead.
+"""
+import datetime as dt, email.utils, functools, html, json, re, shutil, subprocess, sys, tomllib, urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+import markdown
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import Markup
+from PIL import Image, ImageOps
+
+ROOT = Path(__file__).parent
+OUT = ROOT / "_site"
+env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape(["html"]), trim_blocks=True, lstrip_blocks=True)
+
+
+class Problem(Exception):
+    """Something in the content that stops the site being built."""
+
+
+def load(path):
+    try:
+        return tomllib.loads(path.read_text("utf-8"))
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
+        raise Problem(f"{path.relative_to(ROOT)} can't be read: {e}")
+
+
+def page(name):
+    f = ROOT / "content" / "pages" / f"{name}.toml"
+    return load(f) if f.exists() else {}
+
+
+def folder(name):
+    return [(f, load(f)) for f in sorted((ROOT / "content" / name).glob("*.toml"))]
+
+
+def day(value):
+    """Dates arrive as dates, times or text, depending on who wrote them."""
+    if isinstance(value, dt.datetime):
+        return value.date()
+    if isinstance(value, dt.date):
+        return value
+    try:
+        return dt.date.fromisoformat(str(value or "")[:10])
+    except ValueError:
+        return None
+
+
+def md(text):
+    """Plain writing to HTML. @@ stands for the top of the site and is filled in by each page."""
+    out = markdown.markdown(str(text or "").strip(), extensions=["smarty", "footnotes", "fenced_code", "tables", "sane_lists"], extension_configs={"smarty": {"smart_dashes": False}})
+    out = re.sub(r'<img ([^>]*?)src="(/media/[^"]+)"', lambda m: f'<img {m[1]}src="@@{(picture(m[2]) or {"small": ""})["small"]}" loading="lazy"', out)
+    return Markup(re.sub(r'(href|src)="/(?!/)', r'\1="@@', out))
+
+
+@functools.cache
+def picture(path, sizes=(900, 1800)):
+    """Shrink a photo, strip its hidden data (including where it was taken) and save it as webp."""
+    src = ROOT / str(path).lstrip("/")
+    if not path or not src.is_file():
+        if path:
+            print(f"  Missing picture, left out: {path}")
+        return None
+    try:
+        im = ImageOps.exif_transpose(Image.open(src))
+        im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
+    except Exception as e:
+        print(f"  Couldn't open {path}, left out: {e}")
+        return None
+    if src.suffix == ".webp" and path.startswith("/static/"):
+        u = str(path).lstrip("/")
+        return {"small": u, "large": u, "w": im.width, "h": im.height, "ratio": round(im.width / im.height, 4), "stem": src.stem, "src": path}
+    where = Path("photos") / src.relative_to(ROOT).parent.relative_to(Path("media") if path.startswith("/media") else Path("."))
+    (OUT / where).mkdir(parents=True, exist_ok=True)
+    made = []
+    for s in sizes:
+        c = im.copy()
+        c.thumbnail((s, s), Image.LANCZOS)
+        name = f"{re.sub(r'[^a-z0-9]+', '-', src.stem.lower()).strip('-')}-{s}.webp"
+        c.save(OUT / where / name, quality=82, method=4)
+        made.append(((where / name).as_posix(), c.width, c.height))
+    return {"small": made[0][0], "large": made[-1][0], "w": made[0][1], "h": made[0][2], "ratio": round(im.width / im.height, 4), "stem": src.stem, "src": path}
+
+
+@functools.cache
+def video(path):
+    """Make a small silent copy of a clip and take a still from it. Uses ffmpeg if it's there."""
+    src = ROOT / str(path).lstrip("/")
+    if not path or not src.is_file():
+        if path:
+            print(f"  Missing video, left out: {path}")
+        return None
+    out = OUT / "photos" / "videos"
+    out.mkdir(parents=True, exist_ok=True)
+    name = re.sub(r"[^a-z0-9]+", "-", src.stem.lower()).strip("-")
+    clip, still = out / f"{name}.mp4", next((src.with_suffix(x) for x in (".webp", ".jpg", ".png") if src.with_suffix(x).exists()), None)
+    ready = src.suffix == ".mp4" and still and src.stat().st_size < 4e6
+    if ready or not shutil.which("ffmpeg"):
+        if not ready:
+            print(f"  Using {path} as it is. (With ffmpeg installed it would be made smaller.)")
+        shutil.copy(src, out / (name + src.suffix.lower()))
+        clip = out / (name + src.suffix.lower())
+    else:
+        run = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
+        run("-i", str(src), "-an", "-map_metadata", "-1", "-vf", "scale='min(1100,iw)':-2", "-c:v", "libx264", "-crf", "25", "-preset", "fast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(clip))
+        run("-ss", "0.4", "-i", str(clip), "-frames:v", "1", str(out / f"{name}.jpg"))
+        still = out / f"{name}.jpg"
+    w, h = (800, 500)
+    if still:
+        im = Image.open(still).convert("RGB")
+        w, h = im.size
+        im.save(out / f"{name}.webp", quality=80)
+        (out / f"{name}.jpg").unlink(missing_ok=True)
+    rel = lambda f: f.relative_to(OUT).as_posix()
+    return {"src": rel(clip), "poster": rel(out / f"{name}.webp") if still else "", "w": w, "h": h, "ratio": round(w / h, 4)}
+
+
+def sheet(i):
+    """An engineering drawing: a picture for the page, a PDF to download and, if there's an SVG beside the picture, that for sharp zooming."""
+    pic = picture(i.get("image") or "", (1200, 2400))
+    if not pic:
+        return None
+    src, out = ROOT / str(i["image"]).lstrip("/"), OUT / "photos/drawings"
+    out.mkdir(parents=True, exist_ok=True)
+    keep = lambda f: (shutil.copy(f, out / f.name), f"photos/drawings/{f.name}")[1] if f.is_file() else ""
+    return pic | {"name": i.get("name") or "Drawing", "svg": keep(src.with_suffix(".svg")) or pic["large"], "pdf": keep(ROOT / str(i.get("pdf") or "none").lstrip("/"))}
+
+
+def blocks(items, project):
+    """Each block of a project page: writing, photos and videos, lessons, drawings, or one of the built-in interactive figures."""
+    out = []
+    for b in items:
+        kind, cap = b.get("type"), str(b.get("caption") or "").strip()
+        if kind == "text" and str(b.get("text") or "").strip():
+            out.append(md(b["text"]))
+        elif kind == "photos":
+            shots = []
+            for i in b.get("items") or []:
+                v, p = video(i.get("video") or ""), picture(i.get("image") or "")
+                if v or p:
+                    shots.append((v or p) | {"video": bool(v), "caption": i.get("caption") or cap or project["title"]})
+            if shots:
+                out.append(figure("photos", cap, project, shots=shots))
+        elif kind == "lessons":
+            rows = [x for i in b.get("items") or [] if (x := {"pic": picture(i.get("image") or ""), "heading": i.get("heading") or "", "text": i.get("text") or ""})["pic"] and x["heading"]]
+            if rows:
+                out.append(figure("lessons", cap, project, rows=rows))
+        elif kind == "drawings":
+            rows = [x for i in b.get("items") or [] if (x := sheet(i))]
+            if rows:
+                out.append(figure("drawings", cap, project, rows=rows))
+        elif kind == "built_in" and (ROOT / "templates" / "figures" / f"{b.get('name')}.html").exists():
+            out.append(figure(b["name"], cap, project, arg=project["slug"]))
+        elif kind == "note" and env.globals["preview"]:
+            out.append(figure("note", "", project, note=b.get("text")))
+    return out
+
+
+def figure(name, caption, project, **more):
+    inner = Markup(env.get_template(f"figures/{name}.html").render(p=project, cap=caption, **more))
+    return Markup(env.get_template("figures/_wrap.html").render(inner=inner, caption=caption, name=name))
+
+
+def for_pdf(items, skip):
+    """The PDF uses the same words as the page, without the figures."""
+    taught = lambda b: "\n".join(f"- **{i.get('heading')}.** {i.get('text')}" for i in b.get("items") or [])
+    text = "\n\n".join(taught(b) if b.get("type") == "lessons" else b.get("text") or "" for b in items if b.get("type") in ("text", "lessons"))
+    parts = re.split(r"^(?=## )", text, flags=re.M)
+    return md("\n\n".join(p for p in parts if p.strip() and p.split("\n")[0].lstrip("# ").strip() not in skip))
+
+
+def small(path):
+    """A smaller JPEG for the PDF, so it stays easy to email."""
+    path = str(path).lstrip("/")
+    f = next((d / path for d in (OUT, ROOT) if (d / path).is_file()), None)
+    if not f:
+        return ""
+    im = ImageOps.exif_transpose(Image.open(f)).convert("RGBA")
+    flat = Image.new("RGB", im.size, "white")
+    flat.paste(im, mask=im.getchannel("A"))
+    flat.thumbnail((1100, 1100))
+    o = OUT / "static/img/print" / (re.sub(r"\W+", "-", path.rsplit(".", 1)[0]) + ".jpg")
+    o.parent.mkdir(parents=True, exist_ok=True)
+    flat.save(o, quality=84)
+    return o.relative_to(OUT).as_posix()
+
+
+def substack(site, words):
+    """Fetch the latest posts. If Substack can't be reached, reuse the last good copy."""
+    cache = ROOT / "content" / "substack.json"
+    try:
+        req = urllib.request.Request(site["substack"] + "/feed", headers={"User-Agent": "Mozilla/5.0 (personal site build)"})
+        chan = ET.fromstring(urllib.request.urlopen(req, timeout=20).read()).find("channel")
+        posts = [{"title": html.unescape(i.findtext("title") or "").strip().rstrip("*,"), "subtitle": html.unescape(i.findtext("description") or "").strip(), "url": i.findtext("link"),
+                  "date": email.utils.parsedate_to_datetime(i.findtext("pubDate")).date().isoformat()} for i in chan.findall("item")]
+        if posts:
+            cache.write_text(json.dumps(posts, indent=1, ensure_ascii=False), "utf-8")
+    except Exception as e:
+        print("  Substack can't be reached, using the saved list:", e)
+    posts = json.loads(cache.read_text("utf-8")) if cache.exists() else []
+    hide, lines = [h for h in words.get("hide") or [] if h], [x for x in words.get("lines") or [] if x.get("post")]
+    tail = lambda x: str(x).rstrip("/").split("/")[-1]
+    out = []
+    for p in posts:
+        if any(tail(h) in p["url"] for h in hide):
+            continue
+        sub = next((x["line"] for x in lines if tail(x["post"]) in p["url"]), p["subtitle"])
+        out.append(p | {"date": dt.date.fromisoformat(p["date"]), "here": False, "subtitle": sub})
+    return out
+
+
+def own_writing(check=False):
+    """Essays and poems written in the editor."""
+    out = []
+    for f in sorted((ROOT / "content" / "writing").glob("*.md")):
+        parts = f.read_text("utf-8").split("+++", 2)
+        if len(parts) < 3:
+            raise Problem(f"{f.name} is missing its settings at the top.")
+        try:
+            head = tomllib.loads(parts[1])
+        except tomllib.TOMLDecodeError as e:
+            raise Problem(f"{f.name} can't be read: {e}")
+        if check or head.get("hidden"):
+            continue
+        poem = head.get("kind") == "Poem"
+        body = re.sub(r"(?<=\S)[ \t]*\n(?=\S)", "  \n", parts[2]) if poem else parts[2]
+        out.append({"title": head.get("title") or f.stem, "subtitle": head.get("line") or "", "date": day(head.get("date")) or dt.date.today(), "slug": f.stem, "url": f"writing/{f.stem}/", "here": True, "poem": poem, "html": md(body)})
+    return out
+
+
+def youtube(link):
+    m = re.search(r"(?:v=|youtu\.be/|shorts/|embed/)([\w-]{11})", str(link or ""))
+    return m[1] if m else None
+
+
+def build(preview=False, serve=False):
+    for f in (picture, video):
+        f.cache_clear()
+    site = load(ROOT / "site.toml")
+    home, words = page("home"), page("writing")
+    site |= {k: v for k, v in home.items() if v}
+    site["url"] = f"https://{site['domain']}"
+    site["social"] = [s for s in page("links").get("links") or [] if s.get("show", True) and s.get("url")]
+    site["youtube"] = next((s["url"] for s in site["social"] if s.get("icon") == "youtube"), "")
+    site["linkedin"] = next((s["url"] for s in site["social"] if s.get("icon") == "linkedin"), "")
+    env.globals |= {"preview": preview, "study": page("beam-tests").get("beams") or [], "small": small,
+                    "icon": lambda n: Markup((ROOT / "templates" / "icons" / f"{n}.svg").read_text("utf-8")) if (ROOT / "templates" / "icons" / f"{n}.svg").exists() else Markup((ROOT / "templates/icons/link.svg").read_text("utf-8"))}
+    env.filters |= {"nice": lambda d: f"{d.day} {d:%B %Y}", "month": lambda d: f"{d:%B %Y}", "md": md, "root": lambda h, r: Markup(str(h).replace("@@", r))}
+    folder("photos"), folder("projects"), own_writing(check=True)  # anything unreadable stops here, before the old site is cleared away
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    shutil.copytree(ROOT / "static", OUT / "static")
+
+    projects = []
+    for f, d in folder("projects"):
+        if d.get("hidden"):
+            continue
+        p = {k: d.get(k) or "" for k in ("title", "stage", "line", "summary")} | {"slug": f.stem, "url": f"work/{f.stem}/", "order": d.get("order") or 99, "later": bool(d.get("later"))}
+        p["title"] = p["title"] or f.stem.replace("-", " ").capitalize()
+        p["facts"] = [(x["label"], x["text"]) for x in d.get("facts") or [] if x.get("label") and x.get("text")]
+        p["photos"] = [x | {"caption": p["title"]} for x in (picture(f"/media/projects/{f.stem}/{i.name}") for i in sorted((ROOT / "media/projects" / f.stem).glob("*.[jp][pn]g"))) if x]
+        items = d.get("blocks") or []
+        p["game"] = f.stem == "arcade" and (ROOT / "static/game/index.html").exists()
+        p["blocks"] = blocks(items, p)
+        shots = [i["image"] for b in items if b.get("type") == "photos" for i in b.get("items") or [] if i.get("image")]
+        clips = [i["video"] for b in items if b.get("type") == "photos" for i in b.get("items") or [] if i.get("video")]
+        p["cover"] = picture(d.get("cover") or next(iter(shots), ""))
+        if not p["cover"] and clips and (v := video(clips[0])) and v["poster"]:
+            p["cover"] = v | {"small": v["poster"]}
+        p["pdf"] = [x for x in (small(i) for i in d.get("pdf_pictures") or shots[:2]) if x][:3]
+        p["text"] = for_pdf(items, d.get("pdf_skip") or [])
+        projects.append(p)
+    projects.sort(key=lambda p: (p["order"], p["title"]))
+
+    gallery = []
+    for f, d in folder("photos"):
+        x, when = picture(d.get("image")), day(d.get("date"))
+        if x and not d.get("hidden"):
+            title = d.get("title") or f.stem.replace("-", " ").capitalize()
+            gallery.append(x | {"id": f.stem, "title": title, "date": when or dt.date.min, "caption": ", ".join(t for t in (title, d.get("place"), f"{when:%B %Y}" if when else "") if t)})
+    gallery.sort(key=lambda x: x["date"], reverse=True)
+
+    own = own_writing()
+    writing = sorted(own + substack(site, words), key=lambda p: p["date"], reverse=True)
+    films = [x | {"id": youtube(x.get("link"))} for x in page("films").get("films") or [] if youtube(x.get("link"))]
+    portrait = picture(site.get("portrait"))
+    ctx = dict(site=site, projects=projects, writing=writing, words=words, gallery=gallery, films=films, portrait=portrait, about=page("about").get("sections") or [],
+               serve=serve, resume=page("resume"), reach=page("contact"),
+               pdf=(ROOT / "static/Mazen_Helaly_Portfolio.pdf").exists() and not preview, cv=(ROOT / "static/Mazen_Helaly_Resume.pdf").exists())
+    pages = [("", "home.html", {"title": site["name"], "desc": site["description"], "nav": "home"})]
+    for i, p in enumerate(projects):
+        pages.append((p["url"], "project.html", {"title": p["title"], "desc": p["summary"], "p": p, "next": projects[(i + 1) % len(projects)], "nav": "projects"}))
+    for u, t, d in (("writing", "Writing", "Essays and poems by Mazen Helaly."), ("photos", "Photos", "Photographs by Mazen Helaly."), ("about", "About", site["description"]), ("resume", "Resume", "Resume of Mazen Helaly, automation and robotics engineering student at the University of Western Australia.")):
+        pages.append((u + "/", u + ".html", {"title": t, "desc": d, "nav": u}))
+    pages.append(("contact/", "contact-page.html", {"title": "Contact", "desc": "How to reach Mazen Helaly.", "nav": "contact"}))
+    for p in own:
+        pages.append((p["url"], "post.html", {"title": p["title"], "desc": p["subtitle"] or p["title"], "p": p, "nav": "writing"}))
+    if preview:
+        return pages, ctx
+    for url, tpl, extra in pages:
+        write(url + "index.html", env.get_template(tpl).render(**ctx, **extra, url=url, root="../" * url.count("/")))
+    write("404.html", env.get_template("404.html").render(**ctx, title="Page not found", desc="", url="404.html", root="/", nav=""))
+    if ctx["pdf"]:
+        write("print.html", env.get_template("print.html").render(**ctx, title="Portfolio", root=""))
+    write("resume-print.html", env.get_template("resume-print.html").render(**ctx, title="Resume", root=""))
+    write("CNAME", site["domain"])
+    write(".nojekyll", "")
+    write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /resume-print.html\nDisallow: /admin/\nSitemap: {site['url']}/sitemap.xml\n")
+    write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{site['url']}/{u}</loc></url>" for u, *_ in pages) + "</urlset>\n")
+    shutil.copytree(ROOT / "admin", OUT / "admin")
+    print(f"Built {len(pages)} pages, {len(gallery)} photos and {len(writing)} pieces of writing.")
+
+
+def write(path, text):
+    f = OUT / path
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(text, "utf-8")
+
+
+def serve():
+    """Show the site on this computer and rebuild it whenever a file changes."""
+    import http.server, threading, time, webbrowser
+    state = {"v": 0}
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *a, **k):
+            super().__init__(*a, directory=str(OUT), **k)
+
+        def do_GET(self):
+            if self.path.startswith("/__version"):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(str(state["v"]).encode())
+            else:
+                super().do_GET()
+
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+
+        def log_message(self, *a):
+            pass
+
+    look = lambda: max((f.stat().st_mtime for d in ("content", "media", "static", "templates", "admin") for f in (ROOT / d).rglob("*") if f.is_file() and f.name != "substack.json"), default=0)
+    files = lambda: sum(1 for d in ("content", "media") for f in (ROOT / d).rglob("*"))
+    threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", 8000), Handler).serve_forever, daemon=True).start()
+    print("\nYour site:    http://localhost:8000\nThe editor:   http://localhost:8000/admin/\n\nLeave this window open. Press Ctrl+C to stop.\n")
+    webbrowser.open("http://localhost:8000/admin/" if "--edit" in sys.argv else "http://localhost:8000")
+    seen = (look(), files())
+    while True:
+        time.sleep(1)
+        now = (look(), files())
+        if now != seen:
+            time.sleep(.6)
+            seen = (look(), files())
+            try:
+                build(serve=True)
+                state["v"] += 1
+            except Problem as e:
+                print("Not updated:", e)
+
+
+if __name__ == "__main__":
+    try:
+        build(serve="--serve" in sys.argv)
+    except Problem as e:
+        sys.exit(f"\nThe site was not updated.\n{e}\nThe version online stays as it was.")
+    if "--serve" in sys.argv:
+        try:
+            serve()
+        except KeyboardInterrupt:
+            print("Stopped.")

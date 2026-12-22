@@ -1,0 +1,98 @@
+title = "Arcade machine"
+stage = ""
+order = 3
+hidden = false
+line = "A Raspberry Pi arcade with a touch screen, joystick and RFID card reader. The hardware works. I'm finishing the case and the game."
+summary = "A small arcade machine built on a Raspberry Pi Zero 2 W, with a joystick, buttons, a 4-inch touch screen, a speaker and an RFID card reader. The hardware works. The case and the game are still drafts."
+cover = "/media/projects/covers/arcade.webp"
+pdf_pictures = ["/static/img/arcade.webp", "/static/img/arcade-sketch.webp"]
+pdf_skip = []
+
+[[facts]]
+label = "Started"
+text = "February 2026"
+
+[[facts]]
+label = "Why"
+text = "A build-off with a friend, same brief, six weeks"
+
+[[facts]]
+label = "Cost"
+text = "A$299 in parts, delivered"
+
+[[facts]]
+label = "Used"
+text = "Raspberry Pi Zero 2 W, PICO-8, 13.56 MHz RFID, Fusion 360"
+
+[[blocks]]
+type = "built_in"
+name = "model"
+caption = "A draft of the case, from my sketch and the real part sizes. Drag to turn it, or pull it apart with the slider. It isn't printed yet."
+
+[[blocks]]
+type = "note"
+text = "Your video of the hardware running goes here"
+
+[[blocks]]
+type = "text"
+text = """
+## Goal
+
+Design and build an arcade machine that fits in a 20 cm cube and runs a game I made.
+
+## Challenges
+
+The Pi has one USB data port, and the joystick, buttons, speaker and card reader all need it. Everything also has to fit in the cube with enough room for air to move through.
+
+## Where it's at
+
+All the electronics run on the bench. Everything goes through a 4-port USB hub, with a switch on the power lead and a 30 mm fan on the Pi. The plan is for each game to live on its own card, so you swap games by swapping cards.
+
+I got stuck on the case. My sketches went from one box to a screen with a separate control pad, and I never finished the model. I have my own 3D printer now, so next I check the draft against the real parts, fix what doesn't fit and print it."""
+
+[[blocks]]
+type = "drawings"
+caption = "The draft case, drawn from the model. It's marked draft because I haven't printed it yet. Press it to zoom in."
+
+[[blocks.items]]
+name = "Case"
+image = "/media/projects/arcade/drawings/arcade-case.webp"
+pdf = "/media/projects/arcade/drawings/arcade-case.pdf"
+
+[[blocks]]
+type = "built_in"
+name = "concepts"
+caption = "My sketches, and the three Fusion 360 models I started from them."
+
+[[blocks]]
+type = "text"
+text = """
+## The game
+
+The games run in PICO-8. It's a small program that acts like an old games console that never existed, and it comes with everything you need to make a game: a code editor, a sprite editor, a map and a sound tool. The limits are the point. You get a screen of 128 x 128 pixels, 16 colours and six buttons, and the whole game has to fit in one small file called a cartridge."""
+
+[[blocks]]
+type = "built_in"
+name = "cart"
+caption = "These are real PICO-8 cartridges, so the same files can go on the Pi. In the finished machine each game is an RFID card you tap on the reader. Here, press a card."
+
+[[blocks]]
+type = "text"
+text = """
+## Learning PICO-8
+
+I learned it from YouTube. I followed a whole [Lazy Devs tutorial](https://www.lexaloffle.com/bbs/?tid=47630) on making a space shooter, slowly, one step at a time: move a ship, stop it at the edges, fire a bullet, keep score. The code is in a language called Lua.
+
+I drew and animated the pixel art myself in PICO-8's sprite editor. A sprite is a grid of 8 x 8 pixels, so every square matters. The engine flame is twelve drawings played in a loop. The ship is three, so it tilts when you turn."""
+
+[[blocks]]
+type = "built_in"
+name = "sprites"
+caption = "My sprites, straight from the cartridge. Slow the flame down to see each drawing, or press one to hold it. The colour bar shows PICO-8's 16 colours, with the ones I used standing up."
+
+[[blocks]]
+type = "text"
+text = """
+## What's next
+
+My own game is a boxing one. You time your punches for points, dodge with three hearts, and hold a button to charge an uppercut. I've started on the sprites."""

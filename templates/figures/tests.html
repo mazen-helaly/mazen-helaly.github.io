@@ -1,0 +1,4 @@
+<table class="tests"><thead><tr><th rowspan="2">Beam</th><th colspan="3">Drop in mm, load on centre</th><th colspan="3">Twist, load 30 mm off centre</th></tr><tr><th>By hand</th><th>FEA</th><th>Test</th><th>By hand</th><th>FEA</th><th>Test</th></tr></thead><tbody>
+{% macro cell(v, f, u="") %}{% if v in ("", none) %}<td class="wait">to do</td>{% else %}<td>{{ f | format(v | float) }}{{ u }}</td>{% endif %}{% endmacro %}
+{% for b in study %}<tr><th>{{ b.name }}</th>{{ cell(b.hand_drop, "%.2f") }}{{ cell(b.fea_drop, "%.2f") }}{{ cell(b.test_drop, "%.2f") }}{{ cell(b.hand_twist, "%.1f", "°") }}{{ cell(b.fea_twist, "%.1f", "°") }}{{ cell(b.test_twist, "%.1f", "°") }}</tr>
+{% endfor %}</tbody></table>

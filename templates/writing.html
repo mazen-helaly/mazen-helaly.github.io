@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block bodyclass %}plain writing{% endblock %}
+{% block main %}
+<h1 class="hush">Writing</h1>
+<div class="band">{{ icon("archive") }}<p>{{ words.tagline }}</p><a class="btn" href="{{ site.substack }}">Read it on Substack</a></div>
+<ul class="posts long">{% for w in writing %}<li><a href="{% if w.here %}{{ root }}{% endif %}{{ w.url }}">{{ w.title }}</a><span>{{ w.date | month }}</span>{% if w.subtitle %}<p>{{ w.subtitle }}</p>{% endif %}</li>{% endfor %}</ul>
+<div class="archive">{{ words.intro | md | root(root) }}</div>
+{% endblock %}

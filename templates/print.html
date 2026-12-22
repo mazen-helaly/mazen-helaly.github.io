@@ -1,0 +1,19 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>{{ site.name }} - Engineering portfolio</title>
+<link rel="stylesheet" href="static/css/site.css"><link rel="stylesheet" href="static/css/print.css"></head><body>
+<section class="pg first"><div class="intro"><div><h1>{{ site.name }}</h1><p>{{ site.intro }}</p><p>{{ site.looking }} {{ site.where }}</p><p class="ways"><a href="mailto:{{ site.email }}">{{ site.email }}</a><br>{% if site.linkedin %}<a href="{{ site.linkedin }}">{{ site.linkedin | replace("https://www.", "") | trim("/") }}</a><br>{% endif %}<a href="{{ site.url }}">{{ site.domain }}</a></p></div>{% if portrait %}<img class="face" src="{{ small(portrait.large) }}" alt="">{% endif %}</div>
+<h2>Projects</h2><ul class="grid">{% for p in projects[:9] %}<li><span class="th">{% if p.cover %}<img src="{{ small(p.cover.small) }}" alt="">{% else %}<span class="blank">{{ p.title }}</span>{% endif %}</span><b>{{ p.title }}</b>{% if p.stage %} <span class="st">{{ p.stage }}</span>{% endif %}<p>{{ p.line }}</p></li>{% endfor %}</ul>
+<p class="fine">The website has the videos, the 3D models you can pull apart, and a game you can play.</p></section>
+{% for p in projects %}<section class="pg"><h1>{{ p.title }}{% if p.stage %} <span class="st">{{ p.stage }}</span>{% endif %}</h1><p class="sum">{{ p.summary }}</p>
+{% if p.facts %}<table class="facts">{% for k, v in p.facts %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</table>{% endif %}
+{% if p.pdf %}<div class="shots s{{ p.pdf | length }}">{% for i in p.pdf %}<img src="{{ i }}" alt="">{% endfor %}</div>{% endif %}
+<div class="words">{{ p.text | root("") }}</div>
+<p class="url"><a href="{{ site.url }}/{{ p.url }}">{{ site.domain }}/{{ p.url }}</a></p></section>
+{% endfor %}
+<script>
+// Long pages shrink a little until they fit on one sheet. If that isn't enough they run on to a second.
+addEventListener('load', () => document.fonts.ready.then(() => document.querySelectorAll('.pg').forEach(p => {
+  const low = () => Math.max(...[...p.querySelectorAll('.words,.words *,.grid,.fine,.shots')].map(e => e.getBoundingClientRect().bottom)) - p.getBoundingClientRect().bottom + 48;
+  let k = 1; while (low() > 0 && k > .84) { k -= .02; p.style.fontSize = 10.2 * k + 'pt'; p.style.setProperty('--shot', 62 * (1 - (1 - k) * 2.2) + 'mm'); }
+  if (low() > 0) p.classList.add('long');
+})));
+</script></body></html>

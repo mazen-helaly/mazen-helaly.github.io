@@ -1,0 +1,59 @@
+# Builds the site and publishes it. Runs every time you press Save in the editor, once a day
+# (to pick up new Substack posts) and whenever you press "Run workflow" in the Actions tab.
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 19 * * *" # 3:17 am in Perth
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+
+      # New phone clips get made smaller. The tool for that is only fetched when there's a clip that needs it.
+      - name: Get ready for new videos
+        run: |
+          for f in media/videos/*; do
+            case "$f" in *.mp4|*.MP4|*.mov|*.MOV|*.m4v)
+              [ -e "${f%.*}.webp" ] || { which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; }; break; } ;;
+            esac
+          done
+
+      - run: python build.py
+
+      # Remake the resume PDF from the same words. If this ever fails, the saved one is used instead.
+      - name: Make the resume PDF
+        continue-on-error: true
+        run: |
+          python -m http.server 8000 --directory _site &
+          sleep 2
+          make() { google-chrome --headless=new --no-sandbox --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf="/tmp/$2" "http://localhost:8000/$1" && test "$(stat -c%s "/tmp/$2")" -gt "$3" && cp "/tmp/$2" "_site/static/$2"; }
+          make resume-print.html Mazen_Helaly_Resume.pdf 20000
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5

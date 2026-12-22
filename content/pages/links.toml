@@ -1,0 +1,62 @@
+[[links]]
+name = "LinkedIn"
+note = "Work"
+url = "https://www.linkedin.com/in/mazenhelaly/"
+icon = "linkedin"
+show = true
+
+[[links]]
+name = "Substack"
+note = "Essays and poems"
+url = "https://mazenh.substack.com"
+icon = "substack"
+show = true
+
+[[links]]
+name = "Goodreads"
+note = "Books"
+url = "https://www.goodreads.com/mazenhelaly"
+icon = "goodreads"
+show = true
+
+[[links]]
+name = "YouTube"
+note = "Films"
+url = "https://www.youtube.com/@mazen.archive"
+icon = "youtube"
+show = true
+
+[[links]]
+name = "Instagram"
+note = "@mazen.helaly"
+url = "https://www.instagram.com/mazen.helaly"
+icon = "instagram"
+show = true
+
+[[links]]
+name = "Letterboxd"
+note = "Movies"
+url = "https://letterboxd.com/mazenhelaly/"
+icon = "letterboxd"
+show = true
+
+[[links]]
+name = "stats.fm"
+note = "Music"
+url = "https://stats.fm/mazenh"
+icon = "music"
+show = true
+
+[[links]]
+name = "Pinterest"
+note = "Ideas"
+url = "https://au.pinterest.com/mazendidit/"
+icon = "pinterest"
+show = true
+
+[[links]]
+name = "GitHub"
+note = "Code"
+url = "https://github.com/mazen-helaly"
+icon = "github"
+show = false

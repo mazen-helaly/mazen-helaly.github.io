@@ -1,0 +1,10 @@
+<div data-fig="brownout"><div class="bo">
+<svg viewBox="0 0 640 300" role="img" aria-label="Batteries feeding the motors and the ESP32">
+<path class="wire m" d="M150 90H430"/><path class="wire sh" d="M290 90V210H430"/><path class="wire own" d="M150 210H430"/>
+<g class="bat"><rect x="40" y="46" width="110" height="88"/><path d="M76 46v88M113 46v88"/><text x="95" y="158">Three 9 V batteries</text></g>
+<g class="bat own"><rect x="76" y="180" width="74" height="60"/><text x="132" y="264">A fourth, just for the ESP32</text></g>
+<g class="node"><rect x="430" y="50" width="170" height="80"/><text x="515" y="97">Motors</text></g>
+<g class="node esp"><rect x="430" y="170" width="170" height="80"/><text x="515" y="217">ESP32</text></g></svg>
+<div class="bar" aria-hidden="true"><i></i><em><span>What the ESP32 needs</span></em></div></div>
+<p class="state"><strong data-link></strong> <span data-why></span></p>
+<div class="ctl"><label>How hard the motors are working <output></output><input type="range" name="load" min="0" max="100" value="30"></label><label class="tog"><input type="checkbox" role="switch" name="own"><i></i>Give the ESP32 its own battery</label></div></div>

@@ -1,0 +1,137 @@
+title = "E-ink display"
+stage = ""
+order = 4
+hidden = false
+line = "A 13.3-inch wall display that runs on batteries for months, shows the day ahead and wakes me up. Built with a friend, one each."
+summary = "A 13.3-inch e-ink frame that hangs on the wall, runs on batteries and updates itself every half hour. It's also an alarm clock you have to get out of bed to stop. I'm building it with a friend, one each."
+cover = "/media/projects/covers/inkframe.webp"
+pdf_pictures = ["/static/img/inkframe.webp", "/media/projects/inkframe/empty-charger-spot.jpg", "/media/projects/inkframe/pins.jpg"]
+pdf_skip = ["The screen", "Where it's at"]
+
+[[facts]]
+label = "Started"
+text = "November 2026"
+
+[[facts]]
+label = "Team"
+text = "Two people"
+
+[[facts]]
+label = "Used"
+text = "ESP32, 13.3-inch e-paper panel, 18650 cells, Python, GitHub Actions, 3D-printed PETG"
+
+[[blocks]]
+type = "built_in"
+name = "model"
+caption = "The CAD model. Drag to turn it, or pull it apart with the slider."
+
+[[blocks]]
+type = "note"
+text = "Your photos of the real display go here"
+
+[[blocks]]
+type = "text"
+text = """
+## Goal
+
+Put the day ahead on the wall without another glowing screen. E-ink looks like paper, and it only uses power when the picture changes, so it can hang there with no cable.
+
+## The screen"""
+
+[[blocks]]
+type = "built_in"
+name = "screens"
+caption = "The actual pictures the frame shows, filled with sample data. Change the page to see the screen flash the way e-ink does, or point at a tile to see how the page is split up."
+
+[[blocks]]
+type = "text"
+text = """
+The panel is 1600 x 1200 in 16 greys. I looked at colour panels first, but they take 20 to 35 seconds of flashing to change. Grey is much faster.
+
+## The software"""
+
+[[blocks]]
+type = "built_in"
+name = "flow"
+caption = "How a new picture gets to the wall."
+
+[[blocks]]
+type = "text"
+text = """
+Every tile on the screen, like the weather or the to-do list, is its own small program. It gets told which box it can draw in, and it fills that box. A settings file says which tiles to show and where they sit.
+
+That keeps it easy to change. To move a tile, I change its position in the settings. To add one, I write one small program and leave the rest alone. If a tile breaks, it shows an error in its own box and everything else carries on.
+
+This is where it gets interesting, because anything Python can fetch can go on the wall. It can already do weather, a calendar, a to-do list you edit from your phone, sunrise times and a countdown. It could just as easily show one of my photos each day in 16 greys, or the next train in Nagoya.
+
+## The speaker"""
+
+[[blocks]]
+type = "built_in"
+name = "alarm"
+caption = "Press the button to hear it. On the frame you stop it by holding your hand on the bottom edge."
+
+[[blocks]]
+type = "text"
+text = """
+At the time you set, it plays a tune for 30 seconds and then beeps until you walk over and hold the bottom edge for a full second. A quick brush doesn't count, and there's no snooze.
+
+- **It costs nothing when it's quiet.** The speaker runs straight off the battery through a transistor that's fully off between alarms.
+- **The wall would muffle it.** So the grille sits 3 mm down in a well, and a channel carries the sound out sideways into the gap behind the frame.
+- **It could set off its own touch pads.** So the board only checks them in 5 millisecond gaps between beeps.
+
+## What the parts taught me"""
+
+[[blocks]]
+type = "lessons"
+caption = ""
+
+[[blocks.items]]
+image = "/media/projects/inkframe/empty-charger-spot.jpg"
+heading = "Look at the board before you plan around it"
+text = "The circled spot is where the charging chip should be. It was never fitted, so the board could run off a battery but never charge one. I'd planned the wiring around a part that wasn't there."
+
+[[blocks.items]]
+image = "/media/projects/inkframe/charger-module.jpg"
+heading = "Add a small part before you start again"
+text = "This little charger does the missing chip's job. Two wires go from the holes at the bottom to the batteries, and the frame's USB-C lead plugs in at the top. There was spare room in the housing, so nothing had to be printed again."
+
+[[blocks.items]]
+image = "/media/projects/inkframe/mosfet.jpg"
+heading = "A chip can't push a speaker"
+text = "A pin on the ESP32 only gives a trickle of current. So the pin switches this transistor, and the transistor switches the speaker straight from the battery. One resistor keeps it off while the board starts up, so it can't buzz by itself."
+
+[[blocks.items]]
+image = "/media/projects/inkframe/voltage-dial.jpg"
+heading = "Every panel wants its own voltage"
+text = "E-ink needs one exact voltage to show clean greys, and it's different for each panel. Mine says -1.90 V on a sticker. On this board you don't set that in the code. You turn a tiny dial with a screwdriver while you read a multimeter."
+
+[[blocks.items]]
+image = "/media/projects/inkframe/pins.jpg"
+heading = "Count your pins early"
+text = "The board had already used up most of the ESP32, and only pins 12, 13 and 14 were free. 13 is the speaker, 12 and 14 are the touch pads, and the buttons had to share the two already on the board."
+
+[[blocks]]
+type = "text"
+text = """
+## Challenges
+
+**Size.** The frame is 328 x 263 mm and my printer bed is 256 mm. The long rails print diagonally across the bed and the back prints in two halves. The screen sits on foam tape against a 2 mm lip, so nothing clamps down hard on it.
+
+**Battery life.** About 11 months between charges. That's an estimate, and it mostly depends on how little the board uses while it's asleep, so I'll measure it once it's on the wall."""
+
+[[blocks]]
+type = "drawings"
+caption = "The frame, drawn to scale. The section shows how the panel sits behind a 2 mm lip. Press it to zoom in."
+
+[[blocks.items]]
+name = "Frame"
+image = "/media/projects/inkframe/drawings/e-ink-frame.webp"
+pdf = "/media/projects/inkframe/drawings/e-ink-frame.pdf"
+
+[[blocks]]
+type = "text"
+text = """
+## Where it's at
+
+The frame is printed and together, and the battery is wired to the board. The charger, buttons, speaker and touch pads go in next."""

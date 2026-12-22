@@ -1,0 +1,373 @@
+# What the editor at /admin shows. You don't need to change this.
+backend:
+  name: github
+  repo: mazen-helaly/mazen-helaly.github.io
+  branch: main
+  auth_methods: [token]
+  commit_messages:
+    create: 'Add {{collection}}: {{slug}}'
+    update: 'Edit {{collection}}: {{slug}}'
+    delete: 'Remove {{collection}}: {{slug}}'
+
+app_title: Edit my site
+site_url: https://mazenhelaly.com
+display_url: https://mazenhelaly.com
+logo:
+  src: /static/img/icon.svg
+  show_in_header: true
+
+media_folder: media/uploads
+public_folder: /media/uploads
+media_libraries:
+  default:
+    config:
+      max_file_size: 60000000
+      slugify_filename: true
+      transformations:
+        raster_image: { format: webp, quality: 88, width: 2400, height: 2400 }
+  stock_assets: false
+
+editor:
+  preview: false
+output:
+  omit_empty_optional_fields: true
+slug:
+  encoding: ascii
+  clean_accents: true
+  maxlength: 60
+
+collections:
+  - name: photos
+    label: Photos
+    label_singular: Photo
+    icon: photo_camera
+    description: Each one appears on the Photos page, newest first. The four newest also show on the front page.
+    folder: content/photos
+    extension: toml
+    format: toml
+    create: true
+    slug: '{{title}}'
+    summary: '{{title}}'
+    thumbnail: image
+    sortable_fields: { fields: [date, title], default: { field: date, direction: descending } }
+    media_folder: /media/photos
+    public_folder: /media/photos
+    fields:
+      - { name: image, label: Photo, widget: image, hint: Drag it in here. It gets resized and its hidden location data is removed. }
+      - { name: title, label: Title, widget: string, hint: 'For example: Green door' }
+      - { name: place, label: Where, widget: string, required: false, hint: 'For example: Perth. Leave it empty if the title already says.' }
+      - { name: date, label: When, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}', hint: Only the month and year show. The date sets the order. }
+      - { name: hidden, label: Hide it for now, widget: boolean, default: false, required: false }
+
+  - name: writing
+    label: Writing
+    label_singular: Piece of writing
+    icon: edit_note
+    description: Essays and poems that live on this site. Substack posts arrive by themselves, so don't add those here.
+    folder: content/writing
+    extension: md
+    format: toml-frontmatter
+    create: true
+    slug: '{{title}}'
+    summary: '{{title}}'
+    thumbnail: false
+    sortable_fields: { fields: [date, title], default: { field: date, direction: descending } }
+    media_folder: /media/writing
+    public_folder: /media/writing
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: kind, label: What is it, widget: select, options: [Essay, Poem], default: Essay, hint: Poems keep every line break exactly as you type it. }
+      - { name: line, label: One line under the title, widget: string, required: false }
+      - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}' }
+      - { name: hidden, label: Hide it for now, widget: boolean, default: false, required: false, hint: Turn this on to save a draft without anyone seeing it. }
+      - { name: body, label: The writing, widget: richtext }
+
+  - name: projects
+    label: Projects
+    label_singular: Project
+    icon: engineering
+    description: These are the cards on the front page. Press Reorder to drag them into a new order.
+    folder: content/projects
+    extension: toml
+    format: toml
+    create: true
+    reorder: true
+    slug: '{{title}}'
+    summary: '{{title}}'
+    thumbnail: cover
+    media_folder: /media/projects
+    public_folder: /media/projects
+    fields:
+      - { name: title, label: Name, widget: string }
+      - { name: stage, label: Label beside the name, widget: string, required: false, hint: 'For example: in progress. Leave it empty once the project is finished.' }
+      - { name: hidden, label: Hide this project, widget: boolean, default: false, required: false }
+      - { name: later, label: It's an idea for later, widget: boolean, default: false, required: false, hint: Puts it under What's next instead of with the finished projects. }
+      - { name: cover, label: Picture on the front page, widget: image, required: false, hint: 'Wide pictures work best. If you leave it empty, the first photo in the project is used.' }
+      - { name: line, label: Description on the front page, widget: text, hint: One or two short sentences. }
+      - { name: summary, label: Opening paragraph of its page, widget: text }
+      - name: facts
+        label: The small table
+        label_singular: Row
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{label}}: {{text}}'
+        fields:
+          - { name: label, label: Left side, widget: string, hint: 'For example: Team' }
+          - { name: text, label: Right side, widget: string, hint: 'For example: Three people' }
+      - name: blocks
+        label: The page
+        label_singular: Block
+        widget: list
+        hint: The page is a stack of blocks. Add, delete or drag them into the order you want.
+        collapsed: true
+        types:
+          - name: text
+            label: Writing
+            summary: 'Writing: {{text}}'
+            fields:
+              - { name: text, label: Words, widget: richtext, hint: 'Start a new section with Heading 2.', buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list], editor_components: [] }
+          - name: photos
+            label: Photos and videos
+            summary: 'Photos: {{caption}}'
+            fields:
+              - { name: caption, label: Words underneath, widget: text, required: false }
+              - name: items
+                label: Photos and videos in this row
+                label_singular: Photo or video
+                widget: list
+                hint: They sit side by side. One to three looks best.
+                collapsed: true
+                summary: '{{caption}}'
+                thumbnail: image
+                fields:
+                  - { name: image, label: Photo, widget: image, required: false }
+                  - { name: video, label: Or a video, widget: file, required: false, accept: 'video/mp4,video/quicktime,.mp4,.mov', media_folder: /media/videos, public_folder: /media/videos, hint: 'A short clip under 60 MB. It plays silently and gets made smaller by itself. Phone videos can hold your location, so trim it in an app that removes that first, or film with location off.' }
+                  - { name: caption, label: Describe it, widget: string, required: false, hint: Shows when someone opens the photo. }
+          - name: lessons
+            label: Photos with a lesson each
+            summary: 'Lessons: {{caption}}'
+            fields:
+              - { name: caption, label: Words underneath, widget: text, required: false }
+              - name: items
+                label: Lessons
+                label_singular: Lesson
+                widget: list
+                hint: Each one is a photo with a heading and a short explanation beside it.
+                collapsed: true
+                summary: '{{heading}}'
+                thumbnail: image
+                fields:
+                  - { name: image, label: Photo, widget: image }
+                  - { name: heading, label: What it taught you, widget: string }
+                  - { name: text, label: The explanation, widget: text }
+          - name: drawings
+            label: Engineering drawings
+            summary: 'Drawings: {{caption}}'
+            fields:
+              - { name: caption, label: Words underneath, widget: text, required: false }
+              - name: items
+                label: Sheets
+                label_singular: Sheet
+                widget: list
+                hint: With two or more, a switch appears above them.
+                collapsed: true
+                summary: '{{name}}'
+                thumbnail: image
+                fields:
+                  - { name: name, label: Short name, widget: string, hint: 'For example: Assembly' }
+                  - { name: image, label: Picture of the sheet, widget: image, hint: 'Export the drawing as a PNG, at least 2400 pixels wide so it stays sharp when someone zooms in.' }
+                  - { name: pdf, label: The PDF, widget: file, required: false, accept: .pdf }
+          - name: built_in
+            label: Interactive figure
+            summary: 'Interactive: {{name}}'
+            fields:
+              - name: name
+                label: Which one
+                widget: select
+                options:
+                  - { label: '3D model (SumoBot, Arcade and E-ink only)', value: model }
+                  - { label: 'SumoBot: competition clips', value: clips }
+                  - { label: 'SumoBot: what the sensors see', value: cone }
+                  - { label: 'SumoBot: CAD and photo slider', value: compare }
+                  - { label: 'The Bomb: rack and pinion', value: lift }
+                  - { label: 'The Bomb: battery fault', value: brownout }
+                  - { label: 'Arcade: the games', value: cart }
+                  - { label: 'Arcade: my pixel art', value: sprites }
+                  - { label: 'Arcade: sketches and CAD', value: concepts }
+                  - { label: 'E-ink: the two screens', value: screens }
+                  - { label: 'E-ink: how a picture gets to the wall', value: flow }
+                  - { label: 'E-ink: the alarm', value: alarm }
+                  - { label: 'Bed: side view', value: side }
+                  - { label: 'Bed: where the movement comes from', value: parts }
+                  - { label: 'Bed: simulation', value: fea }
+                  - { label: 'Bed: six test beams', value: beams }
+                  - { label: 'Bed: test results table', value: tests }
+                  - { label: 'Rocket: launch pictures and video', value: tumble }
+                  - { label: 'Rocket: drag calculator', value: rocket }
+              - { name: caption, label: Words underneath, widget: text, required: false }
+          - name: note
+            label: Note to self
+            summary: 'Note to self: {{text}}'
+            fields:
+              - { name: text, label: Note, widget: text, hint: Visitors never see this. }
+      - { name: pdf_pictures, widget: hidden }
+      - { name: pdf_skip, widget: hidden }
+
+singletons:
+  - name: home
+    label: Front page and email
+    icon: home
+    file: content/pages/home.toml
+    media_folder: /media/me
+    public_folder: /media/me
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: intro, label: Who you are, widget: text }
+      - { name: looking, label: What you're looking for, widget: text, hint: This also shows at the bottom of every page. }
+      - { name: where, label: Where you are and when, widget: text }
+      - { name: email, label: Email, widget: string }
+      - { name: portrait, label: Your photo, widget: image }
+  - name: about
+    label: About page
+    icon: person
+    file: content/pages/about.toml
+    fields:
+      - name: sections
+        label: Sections
+        label_singular: Section
+        widget: list
+        collapsed: true
+        summary: '{{heading}}'
+        fields:
+          - { name: heading, label: Heading, widget: string }
+          - { name: text, label: Paragraph, widget: richtext, required: false, buttons: [bold, italic, link], editor_components: [] }
+          - name: rows
+            label: Rows
+            label_singular: Row
+            widget: list
+            required: false
+            collapsed: true
+            summary: '{{label}}: {{text}}'
+            fields:
+              - { name: label, label: Left side, widget: string }
+              - { name: text, label: Right side, widget: text }
+  - name: resume
+    label: Resume
+    icon: description
+    file: content/pages/resume.toml
+    fields:
+      - { name: intro, label: Line at the top of the page, widget: text, required: false, hint: This doesn't go in the PDF. }
+      - name: sections
+        label: Sections
+        label_singular: Section
+        widget: list
+        hint: The page and the PDF both come from this. The PDF fits itself to two pages, as long as you don't add too much.
+        collapsed: true
+        summary: '{{heading}}'
+        fields:
+          - { name: heading, label: Heading, widget: string }
+          - name: entries
+            label: Entries
+            label_singular: Entry
+            widget: list
+            required: false
+            collapsed: true
+            summary: '{{title}}'
+            fields:
+              - { name: title, label: Title, widget: string }
+              - { name: when, label: Dates, widget: string, required: false, hint: 'For example: Jul - Oct 2026' }
+              - { name: role, label: Second line, widget: string, required: false }
+              - { name: where, label: Second line on the right, widget: string, required: false }
+              - { name: link, label: Link the title to, widget: string, required: false, hint: 'For example: /work/sumobot/' }
+              - { name: points, label: Bullets, widget: list, required: false, field: { name: point, label: Bullet, widget: string, hint: Start with what you did. One line each. } }
+          - name: rows
+            label: Rows, for a list like Skills
+            label_singular: Row
+            widget: list
+            required: false
+            collapsed: true
+            summary: '{{label}}: {{text}}'
+            fields:
+              - { name: label, label: Left side, widget: string }
+              - { name: text, label: Right side, widget: text }
+  - name: contact
+    label: Contact page
+    icon: mail
+    file: content/pages/contact.toml
+    fields:
+      - { name: intro, label: Words at the top, widget: text }
+      - { name: form_key, label: Form key, widget: string, required: false, hint: 'Get a free one at web3forms.com by typing in your email. Paste it here and the form sends straight to your inbox. It is fine for this key to be public. Until then the button opens the visitor''s own email app.' }
+  - name: links
+    label: Social links
+    icon: link
+    file: content/pages/links.toml
+    fields:
+      - name: links
+        label: Links
+        label_singular: Link
+        widget: list
+        collapsed: true
+        summary: '{{name}}'
+        hint: The first four show as icons under your photo.
+        fields:
+          - { name: name, label: Name, widget: string }
+          - { name: note, label: Small words underneath, widget: string, required: false }
+          - { name: url, label: Address, widget: string }
+          - { name: icon, label: Icon, widget: select, options: [linkedin, github, instagram, substack, youtube, goodreads, letterboxd, music, pinterest, link] }
+          - { name: show, label: Show it, widget: boolean, default: true, required: false }
+  - name: writing_page
+    label: Writing page and Substack
+    icon: menu_book
+    file: content/pages/writing.toml
+    fields:
+      - { name: tagline, label: Line under the logo, widget: text }
+      - { name: intro, label: Words at the bottom of the page, widget: richtext, required: false, buttons: [bold, italic, link], editor_components: [] }
+      - { name: hide, label: Substack posts to hide, widget: list, required: false, hint: Paste the link to each post you don't want on this site. }
+      - name: lines
+        label: Different line for a Substack post
+        label_singular: Line
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{line}}'
+        fields:
+          - { name: post, label: Link to the post, widget: string }
+          - { name: line, label: Line to show instead, widget: string }
+  - name: films
+    label: Films
+    icon: movie
+    file: content/pages/films.toml
+    fields:
+      - name: films
+        label: Films
+        label_singular: Film
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{title}}'
+        hint: These show at the bottom of the Photos page.
+        fields:
+          - { name: title, label: Title, widget: string }
+          - { name: link, label: YouTube link, widget: string }
+          - { name: note, label: One line about it, widget: string, required: false }
+  - name: beam_tests
+    label: Beam test results
+    icon: straighten
+    file: content/pages/beam-tests.toml
+    fields:
+      - name: beams
+        label: Beams
+        widget: list
+        allow_add: false
+        allow_remove: false
+        collapsed: true
+        summary: '{{name}}'
+        fields:
+          - { name: name, label: Beam, widget: string }
+          - { name: test_drop, label: 'Tested: drop in mm, load on centre', widget: string, required: false, hint: Leave it empty until you've tested it. }
+          - { name: test_twist, label: 'Tested: twist in degrees, load 30 mm to the side', widget: string, required: false }
+          - { name: hand_drop, label: 'By hand: drop in mm', widget: number, value_type: float, step: 0.01 }
+          - { name: hand_twist, label: 'By hand: twist in degrees', widget: number, value_type: float, step: 0.01 }
+          - { name: fea_drop, label: 'FEA: drop in mm', widget: number, value_type: float, step: 0.01 }
+          - { name: fea_twist, label: 'FEA: twist in degrees', widget: number, value_type: float, step: 0.01 }

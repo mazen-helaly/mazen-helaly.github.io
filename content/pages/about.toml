@@ -1,0 +1,63 @@
+
+
+[[sections]]
+heading = "Study"
+text = ""
+
+[[sections.rows]]
+label = "2025 to 2030"
+text = "University of Western Australia. Bachelor of Engineering (Honours) in Automation and Robotics, and Bachelor of Philosophy (Honours) in Business Law."
+
+[[sections.rows]]
+label = "2027 to 2028"
+text = "New Colombo Plan Scholar, Japan. Language school, a semester at Nagoya University, then an internship in early 2028."
+
+[[sections]]
+heading = "Where I'm heading"
+text = "Virtual reality is what got me into engineering. You put something on your face and you can be anywhere, and that still feels like magic to me. The problem underneath it is how a person and a machine actually meet, and that's what I want to work on. My honours thesis should sit where VR, digital twins and industrial robots overlap, which is a big part of why I chose Nagoya. My next build is a [VR glove](/work/vr-glove/) that lets you feel what you pick up."
+rows = []
+
+[[sections]]
+heading = "Skills"
+text = ""
+
+[[sections.rows]]
+label = "Mechanical"
+text = "Fusion 360, tolerances and fits, 3D printing in PLA and PETG, beam calculations"
+
+[[sections.rows]]
+label = "Electronics"
+text = "ESP32, Raspberry Pi, motor drivers, distance sensors, load cells, soldering, fault-finding with a multimeter"
+
+[[sections.rows]]
+label = "Software"
+text = "C++, Python, MATLAB, Lua, Linux"
+
+[[sections.rows]]
+label = "Learning"
+text = "FEA in SolidWorks, control theory, Japanese"
+
+[[sections]]
+heading = "Work and volunteering"
+text = ""
+
+[[sections.rows]]
+label = "Since 2023"
+text = "Tutoring high school maths and physics. Assistant coach at King's Boxing Gym, where I also train to compete."
+
+[[sections.rows]]
+label = "Now"
+text = "Business Development Manager at ACE Consulting & Engineering, a Perth development and project management consultancy. Marketing lead for the IMechE student chapter at UWA. Core team lead for Human Appeal Australia, helping run fundraisers for more than 1,500 guests."
+
+[[sections.rows]]
+label = "2024"
+text = "Site work at the European Space Agency's New Norcia ground station. A friend's father got me on site, and I helped move heavy equipment into place to the engineers' instructions."
+
+[[sections.rows]]
+label = "Also"
+text = "Teaching with Teach Learn Grow in Kalgoorlie-Boulder, leading kids' camps with Uni Camp for Kids, and two years of mock trials with the Blackstone Society, UWA's law students' society."
+
+[[sections]]
+heading = "Writing and film"
+text = "I write essays and poems on Substack as [Mazen's Archive](/writing/). The [YouTube channel](https://www.youtube.com/@mazen.archive) of the same name is where the films will go, starting with Japan."
+rows = []

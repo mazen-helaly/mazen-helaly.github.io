@@ -1,0 +1,4 @@
+# The few settings that hardly ever change. Everything else is in the editor at /admin.
+domain = "mazenhelaly.com"
+substack = "https://mazenh.substack.com"
+description = "Mazen Helaly is an automation and robotics engineering student at the University of Western Australia. Robots, embedded hardware and structures, designed, built and tested."

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block bodyclass %}plain cv{% endblock %}
+{% block main %}
+{% from "bits.html" import pdfbtn with context %}
+<h1>Resume</h1>
+<p>{{ resume.intro }}</p>
+{% if cv %}<p class="act">{{ pdfbtn(root, "Mazen_Helaly_Resume.pdf", "Download PDF") }}</p>{% endif %}
+{% include "resume-body.html" %}
+{% endblock %}

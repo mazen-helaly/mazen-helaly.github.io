@@ -1,0 +1,4 @@
+<div class="parts" role="img" aria-label="By hand: the beam bends 1.3 mm, twists 1.4 mm and the foot rail flexes 1.6 mm, 4.3 mm in total. Simulation: 2.0, 1.5 and 1.3 mm, 4.8 mm in total. The limit is 5 mm.">
+<p class="keys"><span class="k1">The beam bends</span><span class="k2">It twists</span><span class="k3">The foot rail flexes</span></p>
+{% for n, a, t in [("By hand", [1.3, 1.4, 1.6], "4.3 mm"), ("Simulation", [2.0, 1.5, 1.3], "4.8 mm")] %}<div class="row"><b>{{ n }}<strong>{{ t }}</strong></b><div>{% for v in a %}<i class="k{{ loop.index }}" style="width:{{ v / 5.4 * 100 }}%">{{ v }}</i>{% endfor %}</div></div>{% endfor %}
+<p class="lim"><span>5 mm limit</span></p></div>

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block bodyclass %}plain reachme{% endblock %}
+{% block main %}
+{% from "bits.html" import mail, elsewhere with context %}
+<h1>Contact</h1>
+<p>{{ reach.intro }}</p>
+<form class="note-form" data-to="{{ site.email }}" data-key="{{ reach.form_key }}" action="mailto:{{ site.email }}" method="post" enctype="text/plain" novalidate>
+<label>Your name<input name="name" autocomplete="name" required maxlength="120"></label>
+<label>Your email<input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200"></label>
+<label class="wide">Message<textarea name="message" rows="6" required maxlength="5000"></textarea></label>
+<label class="hush" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+<div class="wide act"><button class="btn main" type="submit"><span class="swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5L20 4l-5 16-4-6.5z"/><path d="M11 13.5L20 4"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5L20 7"/></svg></span><span class="say">{{ "Send" if reach.form_key else "Write the email" }}</span></button><p class="told" role="status">{{ "" if reach.form_key else "This opens your email app with everything filled in." }}</p></div>
+</form>
+<h2>Or directly</h2>
+<p>{{ mail() }}</p>
+<p>{{ site.looking }} {{ site.where }}</p>
+{{ elsewhere() }}
+{% endblock %}

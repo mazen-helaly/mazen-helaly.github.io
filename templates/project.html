@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block bodyclass %}project{% endblock %}
+{% block main %}
+{% from "bits.html" import thumb with context %}
+<style>main>.fig:first-of-type{view-transition-name:pic-{{ p.slug }}}</style>
+<h1><span class="t" style="view-transition-name:name-{{ p.slug }}">{{ p.title }}</span>{% if p.stage %} <span class="st">{{ p.stage }}</span>{% endif %}</h1>
+<p class="sum">{{ p.summary }}</p>
+{% if p.facts %}<table class="facts">{% for k, v in p.facts %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</table>{% endif %}
+{% for b in p.blocks %}{{ b | root(root) }}
+{% endfor %}
+{% if next.slug != p.slug %}<a class="nextp" href="{{ root }}{{ next.url }}">{% if next.cover %}{{ thumb(next, root) }}{% endif %}<span><small>Next project</small><b>{{ next.title }}</b><em>{{ next.line }}</em></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+title = "VR glove"
+stage = ""
+order = 8
+hidden = false
+later = true
+line = "A glove that lets you feel what you pick up in VR. It's the most ambitious thing I want to build, and it starts once these are done."
+summary = "I want to put on a headset, reach out, grab something that isn't there, and feel it in my hand. The glove holds my fingers where the object is, so it feels like I'm holding something. This is still an idea. It starts once my other projects are finished."
+cover = ""
+pdf_pictures = []
+pdf_skip = []
+
+[[blocks]]
+type = "text"
+text = """
+## Why
+
+Virtual reality is what got me into engineering. You can look around a place that doesn't exist and believe it. Then you pick something up, your hand closes on nothing, and it stops being real. That's the part I want to fix.
+
+## Where it leads
+
+I want my honours thesis to sit where VR, digital twins and industrial robots meet. If a glove can make a virtual ball feel solid, it could also let someone work a robot arm from another room and feel what it's touching."""

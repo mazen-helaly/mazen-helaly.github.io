@@ -1,0 +1,188 @@
+intro = "Two pages. The PDF is the same thing, ready to print or attach."
+
+[[sections]]
+heading = "Education"
+
+[[sections.entries]]
+title = "The University of Western Australia"
+link = ""
+when = "Feb 2025 - Dec 2030 (expected)"
+role = "BE (Hons), Automation and Robotics Engineering + BPhil (Hons), Business Law"
+where = "Perth, WA"
+points = ["New Colombo Plan Scholar, Japan 2027 (Australian Government): language training, exchange semester and internship, Jun 2027 - Feb 2028", "High Distinctions in Data Structures & Algorithms and Introduction to Law", "Coursework: Embedded Systems (ESP32), Digital Systems, Engineering Dynamics, Data Structures & Algorithms, Python"]
+
+[[sections.entries]]
+title = "Nagoya University (NUPACE exchange)"
+link = ""
+when = "Oct 2027 - Feb 2028 (planned)"
+role = "Exchange semester in engineering and law"
+where = "Nagoya, Japan"
+points = []
+
+[[sections.entries]]
+title = "Willetton Senior High School"
+link = ""
+when = "2018 - 2023"
+role = "ATAR 98.50. Certificate of Distinction in Engineering, Science Talent Search (2019)"
+where = "Perth, WA"
+points = []
+
+[[sections]]
+heading = "Engineering projects"
+
+[[sections.entries]]
+title = "SumoBot: autonomous mini-sumo robot"
+link = "/work/sumobot/"
+when = "Jul - Oct 2026"
+role = "Mechanical lead, Embedded Systems unit (team of 4)"
+where = "UWA"
+points = ["Led mechanical design of a fully autonomous sumo robot inside a 25 cm cube, 1 kg mass limit and $50 parts budget", "Modelled the chassis, wheels and plough in Fusion 360 over eight versions, fixing wheel slip, tyre rub, loose screws and an over-steep ramp", "Lowered and tilted three time-of-flight sensors, so the tallest robot they could miss up close went from 57 mm to 29 mm", "Traced an unpowered sensor rail with a multimeter the night before competition, then tuned the code until the robot pushed a 700 g object out of the ring"]
+
+[[sections.entries]]
+title = "The Bomb, Robolympics hackathon: tied 1st on points"
+link = "/work/the-bomb/"
+when = "Sep 2026"
+role = "Mechanical and electrical build (team of 3), 2nd overall on a two-second tiebreak"
+where = "Curtin x UWA Robotics Clubs"
+points = ["Built a robot in two days for six timed Olympic-themed events judged by industry engineers", "Owned the mechanical and electrical build: system layout, wiring, soldering, a rack-and-pinion lift and a motor-driven gate opener on a mecanum base", "Diagnosed controller dropouts at full motor load as an ESP32 brownout and isolated it on its own 9 V supply, which held for the rest of the event"]
+
+[[sections.entries]]
+title = "Water rocket: simulation against flight data"
+link = "/work/water-rocket/"
+when = "May 2026"
+role = "Simulation and analysis, Engineering Dynamics group project"
+where = "UWA"
+points = ["Modelled the flight with the Euler method, then back-calculated drag coefficients of 1.59 and 1.98 to show the rocket was tumbling"]
+
+[[sections.entries]]
+title = "Personal builds"
+link = ""
+when = "2024 - present"
+role = "Embedded, CAD and fabrication projects"
+where = "Perth, WA"
+points = ["Building a battery-powered 13.3-inch e-ink wall display: an ESP32 that sleeps between updates, 18650 cells and a 3D-printed housing", "Wired a Raspberry Pi arcade machine with a touch display, USB arcade controls and an RFID card reader. The case and game are in progress", "Built a Bluetooth force-measurement rig (ESP32, HX711 amplifier, S-type load cell) that streams readings to a phone app", "Designed a cantilevered steel bed frame for a 150 kg corner load, sized by hand and checked with finite element analysis", "Next: a VR glove that stops your fingers on virtual objects, so you can feel what you're holding"]
+
+[[sections.entries]]
+title = "Perth Housing Affordability Review"
+link = ""
+when = "Feb - May 2025"
+role = "Bachelor of Philosophy research project (team of 5)"
+where = "UWA"
+points = ["Co-authored a review across engineering, economics, urban planning and psychosocial health on why Perth's price-to-income ratio reached 8.3"]
+
+[[sections]]
+heading = "Technical skills"
+
+[[sections.rows]]
+label = "Interests"
+text = "Virtual and augmented reality hardware, digital twins, industrial robotics"
+
+[[sections.rows]]
+label = "Mechanical"
+text = "Fusion 360 (parametric CAD), FEA, tolerances and fits, 3D printing (PLA, PETG)"
+
+[[sections.rows]]
+label = "Electronics"
+text = "ESP32, Raspberry Pi, motor drivers and PWM, time-of-flight and infrared sensors, load cells, soldering, multimeter fault-finding, LTspice"
+
+[[sections.rows]]
+label = "Programming"
+text = "C and C++ (embedded), Python, MATLAB, Lua (PICO-8), Linux and Bash"
+
+[[sections.rows]]
+label = "Languages"
+text = "English (native), Arabic (fluent), Japanese (beginner, intensive study from Jun 2027)"
+
+[[sections.rows]]
+label = "Licences"
+text = "WA driver's licence, Working With Children Check, National Police Check (2026), First Aid and CPR, Engineers Australia student member"
+
+[[sections]]
+heading = "Work experience"
+
+[[sections.entries]]
+title = "ACE Consulting & Engineering"
+link = ""
+when = "Nov 2026 - present"
+role = "Business Development Manager (part-time)"
+where = "Perth, WA"
+points = ["Look after business development and marketing for a consultancy in development, project and engineering management", "Launched the company's LinkedIn page and put together its 2027 brand and marketing plan", "Built a pipeline of 290+ prospects and ran the first outreach to developers, councils and government agencies"]
+
+[[sections.entries]]
+title = "STEM tutor and classroom teacher"
+link = ""
+when = "Dec 2023 - present"
+role = "Educatta, Sevenoaks Senior College and private practice"
+where = "Perth, WA"
+points = ["Teach two-hour group classes at Educatta (since Aug 2025), including short-notice cover across unfamiliar subjects", "Tutored Year 12 Chemistry, Physics and Mathematics Methods one-on-one at Sevenoaks (May 2025 - Oct 2026), and received the school's Making a Difference certificate"]
+
+[[sections.entries]]
+title = "City of Perth"
+link = ""
+when = "Aug 2025 - Feb 2026"
+role = "Customer Experience Officer (contract)"
+where = "Council House, Perth"
+points = ["Staffed the City's main enquiry line and inbox, triaging phone, email and walk-in enquiries to the right team and logging each in the CRM"]
+
+[[sections.entries]]
+title = "European Space Agency deep-space antenna site"
+link = ""
+when = "Aug - Oct 2024"
+role = "Site work with a German specialist team"
+where = "New Norcia, WA"
+points = ["Moved heavy equipment into place to the engineers' instructions, working across languages on a multilingual crew"]
+
+[[sections.entries]]
+title = "Forner Group Marketing"
+link = ""
+when = "Jan - Oct 2024"
+role = "Sales Consultant (part-time)"
+where = "Osborne Park, WA"
+points = ["Signed up donors face to face for not-for-profit clients against weekly targets"]
+
+[[sections]]
+heading = "Leadership and volunteering"
+
+[[sections.entries]]
+title = "IMechE UWA Student Chapter"
+link = ""
+when = "Mar 2026 - present"
+role = "Marketing Executive Lead since Sep 2026, committee member before that"
+where = "UWA"
+points = ["Lead the chapter's social media and event campaigns. Co-planned and hosted the IMechE Quiz Night"]
+
+[[sections.entries]]
+title = "Human Appeal Australia"
+link = ""
+when = "Nov 2024 - present"
+role = "Core Team Lead"
+where = "Perth, WA"
+points = ["Co-run fundraising events of 1,500+ guests: setup, ushering, AV and live-auction support"]
+
+[[sections.entries]]
+title = "Uni Camp for Kids"
+link = ""
+when = "Feb 2025 - present"
+role = "Picnic and Camp Leader"
+where = "Perth, WA"
+points = ["Cared for groups of three children across eight full-day picnics and a week-long residential camp"]
+
+[[sections.entries]]
+title = "Teach Learn Grow"
+link = ""
+when = "May 2025"
+role = "Rural Program Maths Tutor"
+where = "Kalgoorlie-Boulder, WA"
+points = ["Delivered 25+ hours of one-on-one maths tutoring at Boulder Primary School in a 17-volunteer team"]
+
+[[sections.entries]]
+title = "King's Boxing Gym"
+link = ""
+when = "Nov 2023 - present"
+role = "Assistant coach and competitive boxer"
+where = "Perth, WA"
+points = ["Plan and run training sessions and conditioning drills for individual boxers and groups"]
+
+[[sections.rows]]
+label = "Also"
+text = "Blackstone Society mock trials (2025, 2026), BPhil Summer Residency UniMentor (2026), Man Up education volunteer, Cat Haven volunteer, A$1,900+ raised for charity (2021 - 2025)"

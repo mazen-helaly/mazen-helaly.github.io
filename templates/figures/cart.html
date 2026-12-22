@@ -1,0 +1,13 @@
+{% if p.game %}<iframe class="final" src="@@static/game/index.html" title="The game, running in your browser" loading="lazy" allowfullscreen></iframe>
+{% else %}<div data-fig="cart"><div class="cab">
+<div class="crt"><canvas width="128" height="128" tabindex="0" role="application" aria-label="The game's screen. Press start, then use the arrow keys, X and Z."></canvas><img src="@@static/game/shooter.png" width="128" height="128" alt="A small red pixel art spaceship among stars, with hearts and a score along the top"><button class="go" type="button">Press start<i></i></button></div>
+<div class="deck">
+<div class="stick" aria-hidden="true"><i></i><em><span data-l="stick">Fly</span></em></div>
+<div class="btns"><button type="button" class="dome red" tabindex="-1" data-b="4" aria-label="Z"><b>Z</b><em><span data-l="z">Spare</span></em></button><button type="button" class="dome yellow" tabindex="-1" data-b="5" aria-label="X"><b>X</b><em><span data-l="x">Shoot</span></em></button></div>
+<button type="button" class="rocker" data-mute aria-pressed="false"><i></i><span>Sound on</span></button>
+</div></div>
+<div class="cards" role="group" aria-label="Choose a game">
+<button type="button" aria-pressed="true" data-cart="@@static/game/shooter.p8" data-poster="@@static/game/shooter.png" data-stick="Fly" data-z="Spare" data-x="Shoot" data-keys="Arrow keys to fly, <b>X</b> to shoot." data-touch="Push the stick to fly and tap <b>X</b> to shoot."><img src="@@static/game/card-shooter.png" width="16" height="16" alt=""><span><b>Space shooter</b>Made from the tutorial</span></button>
+<button type="button" aria-pressed="false" data-cart="@@static/game/boxing.p8" data-poster="@@static/game/poster.png" data-stick="Slip and duck" data-z="Uppercut: hold, let go" data-x="Jab" data-keys="Arrow keys to slip and duck, <b>X</b> to jab as the rings meet, and hold <b>Z</b> until the bar fills for an uppercut." data-touch="Push the stick to slip and duck, tap <b>X</b> to jab as the rings meet, and hold <b>Z</b> until the bar fills for an uppercut."><img src="@@static/game/card-boxing.png" width="16" height="16" alt=""><span><b>Boxing</b>A stand-in for my next game</span></button>
+</div>
+<p class="how"><span class="keys2">Arrow keys to fly, <b>X</b> to shoot.</span><span class="touch">Push the stick to fly and tap <b>X</b> to shoot.</span> <a href="@@static/game/shooter.p8" download>Get the cartridge</a></p></div>{% endif %}

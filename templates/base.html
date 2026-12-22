@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{ title }}{% if title != site.name %} - {{ site.name }}{% endif %}</title>
+<meta name="description" content="{{ desc }}">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="{{ site.url }}/{{ url }}">
+<meta property="og:title" content="{{ title }}{% if title != site.name %} - {{ site.name }}{% endif %}">
+<meta property="og:description" content="{{ desc }}">
+<meta property="og:image" content="{{ site.url }}/static/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{ root }}static/img/icon-48.png" sizes="48x48">
+<link rel="icon" href="{{ root }}static/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ root }}static/img/icon.png">
+<link rel="preload" href="{{ root }}static/fonts/stix-two-text-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ root }}static/css/site.css">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/admin/*"}},{"not":{"href_matches":"/static/*"}},{"not":{"href_matches":"/photos/*.webp"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+<a class="skip" href="#main">Skip to the page</a>
+{% include "nav.html" %}
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+{% include "contact.html" %}
+{% include "lightbox.html" %}
+<script type="module" src="{{ root }}static/js/site.js"></script>
+{% if serve %}<script>(async()=>{let v;for(;;){try{const n=await(await fetch('/__version')).text();if(v!==undefined&&n!==v)location.reload();v=n}catch{}await new Promise(r=>setTimeout(r,1000))}})()</script>{% endif %}
+</body>
+</html>
