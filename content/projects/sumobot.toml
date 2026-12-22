@@ -1,11 +1,11 @@
-title = "SumoBot"
-stage = ""
 order = 1
+title = "SumoBot"
 hidden = false
+later = false
+cover = "/media/projects/covers/sumobot.webp"
 line = "A robot that finds another robot and pushes it out of the ring. I did the mechanical design, over eight versions."
 summary = "An autonomous robot that finds another robot and pushes it out of the ring. Four of us built it for Embedded Systems at UWA."
-cover = "/media/projects/covers/sumobot.webp"
-pdf_pictures = ["/static/img/robot-photo.webp", "/static/img/sumobot.webp", "/static/video/bout-1.webp"]
+pdf_pictures = [ "/static/img/robot-photo.webp", "/static/img/sumobot.webp", "/static/video/bout-1.webp" ]
 pdf_skip = []
 
 [[facts]]
@@ -26,50 +26,26 @@ text = "Fusion 360, ESP32, VL53L0X distance sensors, QTR-1A line sensors, L298N 
 
 [[blocks]]
 type = "built_in"
-name = "model"
 caption = "The CAD model. Drag to turn it, or pull it apart with the slider."
+name = "model"
 
 [[blocks]]
 type = "built_in"
-name = "clips"
 caption = "The tall clip is testing at uni. The other three are from competition day, and we're number 24. Click a clip to pause it."
+name = "clips"
 
 [[blocks]]
 type = "text"
-text = """
-## Goal
-
-It had to find the other robot on its own and push it out of the ring. The limits were a 25 cm cube and 1 kg, and UWA would pay back up to $50 of parts.
-
-## Planning
-
-We split it up so everyone had a main job. I took the chassis, the wheels and the printing. The others took the wiring, the final code, the sensor research and the paperwork. Choosing and buying the parts was shared.
-
-The first deadline was a progress check in week 9, which was to drive a metre forward, stop, and drive a metre back. I kept that one simple, just a flat printed plate with the motors underneath and a third wheel at the front. The third wheel swivelled and made the robot drag when it turned on the spot, so we swapped it for a small printed skid.
-
-By 10 October we had five days left to finalise it, build it and put it together. What we could print decided a lot of the design. The first printer had a 180 mm bed, so the body was two halves that locked together with dovetails. Then we got onto one with a 256 mm bed, and it became a single, stiffer piece. Nothing overhangs past 45 degrees, so it prints without supports.
-
-We had to plan the weight too. Our first power bank was about 250 g, which would have put us right on the 1 kg limit, so we bought a smaller one. The finished robot was about 970 g, including some washers we added to put more weight on the wheels.
-
-## What it cost
-
-The parts on the final robot add up to about $95. The ESP32 board came from UWA and the tyres came off a scrap robot, so I designed the rims to fit them."""
+text = "## Goal\n\nIt had to find the other robot on its own and push it out of the ring. The limits were a 25 cm cube and 1 kg, and UWA would pay back up to $50 of parts.\n\n## Planning\n\nWe split it up so everyone had a main job. I took the chassis, the wheels and the printing. The others took the wiring, the final code, the sensor research and the paperwork. Choosing and buying the parts was shared.\n\nThe first deadline was a progress check in week 9, which was to drive a metre forward, stop, and drive a metre back. I kept that one simple, just a flat printed plate with the motors underneath and a third wheel at the front. The third wheel swivelled and made the robot drag when it turned on the spot, so we swapped it for a small printed skid.\n\nBy 10 October we had five days left to finalise it, build it and put it together. What we could print decided a lot of the design. The first printer had a 180 mm bed, so the body was two halves that locked together with dovetails. Then we got onto one with a 256 mm bed, and it became a single, stiffer piece. Nothing overhangs past 45 degrees, so it prints without supports.\n\nWe had to plan the weight too. Our first power bank was about 250 g, which would have put us right on the 1 kg limit, so we bought a smaller one. The finished robot was about 970 g, including some washers we added to put more weight on the wheels.\n\n## What it cost\n\nThe parts on the final robot add up to about $95. The ESP32 board came from UWA and the tyres came off a scrap robot, so I designed the rims to fit them."
 
 [[blocks]]
 type = "built_in"
-name = "budget"
 caption = "Everything on the final robot, in Australian dollars. Spares and test prints aren't counted, and a few of the small prices are estimates."
+name = "budget"
 
 [[blocks]]
 type = "text"
-text = """
-## Choosing the parts
-
-**Finding the other robot.** We used three VL53L0X time-of-flight sensors. Each one sends out a pulse of infrared laser light and times how long it takes to come back. Ultrasonic sensors can pick up each other's echoes when you run a few together, and the infrared ones from our labs needed more calibration. One looks straight ahead and the other two point 25 degrees to each side, so together they cover about 75 degrees. They can't read anything closer than about 30 mm, so they sit 40 mm back from the front edge.
-
-**Staying in the ring.** Three QTR-1A reflectance sensors look at the floor. Each one shines an infrared light down and gives out a voltage, which is low over the white mat and high over the black border. They're made for 5 V, but we ran them on 3.3 V so they could never damage the ESP32. That makes the light dimmer, so they work better closer to the floor. Ours sit about 2 mm up, when the maker recommends 3. We planned on four, two at each end, but we fried one. The last one went in the middle at the back.
-
-**Pushing.** Too much speed and the tyres slip. Too little torque and it can't move its own weight plus the other robot's. We picked 12 V geared motors because they pull 1.3 A when they stall, half an amp less than the 6 V version. That meant a $1.44 driver could handle both."""
+text = "## Choosing the parts\n\n**Finding the other robot.** We used three VL53L0X time-of-flight sensors. Each one sends out a pulse of infrared laser light and times how long it takes to come back. Ultrasonic sensors can pick up each other's echoes when you run a few together, and the infrared ones from our labs needed more calibration. One looks straight ahead and the other two point 25 degrees to each side, so together they cover about 75 degrees. They can't read anything closer than about 30 mm, so they sit 40 mm back from the front edge.\n\n**Staying in the ring.** Three QTR-1A reflectance sensors look at the floor. Each one shines an infrared light down and gives out a voltage, which is low over the white mat and high over the black border. They're made for 5 V, but we ran them on 3.3 V so they could never damage the ESP32. That makes the light dimmer, so they work better closer to the floor. Ours sit about 2 mm up, when the maker recommends 3. We planned on four, two at each end, but we fried one. The last one went in the middle at the back.\n\n**Pushing.** Too much speed and the tyres slip. Too little torque and it can't move its own weight plus the other robot's. We picked 12 V geared motors because they pull 1.3 A when they stall, half an amp less than the 6 V version. That meant a $1.44 driver could handle both."
 
 [[blocks]]
 type = "photos"
@@ -85,27 +61,16 @@ caption = "A line sensor in an earlier print, held down with Blu Tack while we t
 
 [[blocks]]
 type = "text"
-text = """
-## Challenges
-
-Nearly every print had a problem I hadn't seen in CAD. The wheels slipped on the motor shafts, the tyres rubbed on the arches, screws worked loose in the plastic, and the plough was too steep to get under anyone.
-
-The sensors had a blind spot as well. They sat 68 mm up and looked straight ahead, so once another robot was touching our plough we couldn't see it unless it was taller than about 57 mm."""
+text = "## Challenges\n\nNearly every print had a problem I hadn't seen in CAD. The wheels slipped on the motor shafts, the tyres rubbed on the arches, screws worked loose in the plastic, and the plough was too steep to get under anyone.\n\nThe sensors had a blind spot as well. They sat 68 mm up and looked straight ahead, so once another robot was touching our plough we couldn't see it unless it was taller than about 57 mm."
 
 [[blocks]]
 type = "built_in"
-name = "cone"
 caption = "Change the height and distance of the other robot to see which version could spot it. Drawn to scale from the real sensor heights and angles."
+name = "cone"
 
 [[blocks]]
 type = "text"
-text = """
-## What I changed
-
-- **Wheels and body.** I made press-fit hubs with a flat for the motor shaft, widened the arches, and used tapered holes with captive nuts for the screws.
-- **Sensors.** I moved them down to 32 mm and tilted them up 10 degrees, behind openings in the plough. They can now see anything taller than about 29 mm right up to contact.
-- **Plough.** I laid it back from 60 degrees to 48, with a lip that starts almost flat, so other robots ride up it.
-- **Front.** It started out as a pointed nose. A point knocks a still object off to one side instead of pushing it out, so the front is now a flat face about 107 mm wide with angled corners."""
+text = "## What I changed\n\n- **Wheels and body.** I made press-fit hubs with a flat for the motor shaft, widened the arches, and used tapered holes with captive nuts for the screws.\n- **Sensors.** I moved them down to 32 mm and tilted them up 10 degrees, behind openings in the plough. They can now see anything taller than about 29 mm right up to contact.\n- **Plough.** I laid it back from 60 degrees to 48, with a lip that starts almost flat, so other robots ride up it.\n- **Front.** It started out as a pointed nose. A point knocks a still object off to one side instead of pushing it out, so the front is now a flat face about 107 mm wide with angled corners."
 
 [[blocks]]
 type = "photos"
@@ -124,34 +89,23 @@ type = "drawings"
 caption = "The final robot, and the wheel that stopped it slipping. Press a sheet to zoom in."
 
 [[blocks.items]]
-name = "Assembly"
 image = "/media/projects/sumobot/drawings/sumobot-assembly.webp"
+name = "Assembly"
 pdf = "/media/projects/sumobot/drawings/sumobot-assembly.pdf"
 
 [[blocks.items]]
-name = "Drive wheel"
 image = "/media/projects/sumobot/drawings/drive-wheel.webp"
+name = "Drive wheel"
 pdf = "/media/projects/sumobot/drawings/drive-wheel.pdf"
 
 [[blocks]]
 type = "built_in"
-name = "compare"
 caption = "Drag across to compare my CAD with the robot we took to the competition."
+name = "compare"
 
 [[blocks]]
 type = "text"
-text = """
-The blue ultrasonic sensor on top is only there for looks. The plan was to use it as a transmitter to throw off the other robots' ultrasonic sensors, and the foil tape on the plough was meant to help with that too. We ran out of time and spare connections, and never got to making our own circuit board, so it stayed on as decoration.
-
-## Wiring
-
-There are two separate power circuits. The LiPo battery runs the motors, and a power bank runs the ESP32 and all six sensors. That way the motors can't reset the ESP32 in the middle of a match.
-
-They still have to share a ground, or the motor driver has nothing to measure the control signals against. We had that fail the night before the competition. Most of the sensors and one of the motors stopped working all at once, and it came down to the ground connection.
-
-The three distance sensors also come with the same address, so on shared wires they'd all answer at the same time. When the robot turns on, it keeps two of them asleep and gives the first one a new address. Then it wakes the next one and does the same. Three sensors end up needing four pins in total.
-
-We wanted to solder everything onto a protoboard, but we ran out of time, so it competed on breadboards."""
+text = "The blue ultrasonic sensor on top is only there for looks. The plan was to use it as a transmitter to throw off the other robots' ultrasonic sensors, and the foil tape on the plough was meant to help with that too. We ran out of time and spare connections, and never got to making our own circuit board, so it stayed on as decoration.\n\n## Wiring\n\nThere are two separate power circuits. The LiPo battery runs the motors, and a power bank runs the ESP32 and all six sensors. That way the motors can't reset the ESP32 in the middle of a match.\n\nThey still have to share a ground, or the motor driver has nothing to measure the control signals against. We had that fail the night before the competition. Most of the sensors and one of the motors stopped working all at once, and it came down to the ground connection.\n\nThe three distance sensors also come with the same address, so on shared wires they'd all answer at the same time. When the robot turns on, it keeps two of them asleep and gives the first one a new address. Then it wakes the next one and does the same. Three sensors end up needing four pins in total.\n\nWe wanted to solder everything onto a protoboard, but we ran out of time, so it competed on breadboards."
 
 [[blocks]]
 type = "photos"
@@ -163,26 +117,7 @@ caption = "The battery, switch, motor driver and motors at the top. The ESP32, p
 
 [[blocks]]
 type = "text"
-text = """
-## The code
-
-A teammate took the lead on the final code. I helped with parts of it, mostly the sensor calibration.
-
-The whole program is one loop that never stops to wait, so it's still checking for the edge while it does everything else.
-
-Before a match you press the button and it sits still for five seconds, reading the white mat. That gives each line sensor its own idea of what white looks like, which cancels out the lighting and any small differences in height. Once it's started, it does one of three things:
-
-- **Edge.** If a front sensor sees black, it brakes, reverses and turns away. If the back one sees black, something is pushing us out, so it drives forward at full power. This comes before everything else.
-- **Attack.** If the middle sensor sees something within half a metre, it drives at it, starting with a short burst at full power. If only a side sensor sees it, the robot turns until the middle one does.
-- **Search.** If it can't see anything, it spins on the spot, drives forward a bit and spins again.
-
-At first it would sometimes run all the way up to another robot, then back off without hitting it. We think the line sensors were reading the other robot's black body as the edge. Now if it's already up against something, it keeps pushing for 60 milliseconds and checks the black is still there before it backs off.
-
-## Result
-
-The night before the competition we traced a dead sensor rail with a multimeter, then tuned the code until the robot could find a 700 g object and push it out. The next day it did the same to other robots, until a wire came loose and we were knocked out.
-
-After the competition we fixed the wire and took on the three robots that made the podium. We beat all of them."""
+text = "## The code\n\nThe whole program is one loop that never stops to wait, so it's still checking for the edge while it does everything else.\n\nBefore a match you press the button and it sits still for five seconds, reading the white mat. That gives each line sensor its own idea of what white looks like, which cancels out the lighting and any small differences in height. Once it's started, it does one of three things:\n\n- **Edge.** If a front sensor sees black, it brakes, reverses and turns away. If the back one sees black, something is pushing us out, so it drives forward at full power. This comes before everything else.\n- **Attack.** If the middle sensor sees something within half a metre, it drives at it, starting with a short burst at full power. If only a side sensor sees it, the robot turns until the middle one does.\n- **Search.** If it can't see anything, it spins on the spot, drives forward a bit and spins again.\n\nAt first it would sometimes run all the way up to another robot, then back off without hitting it. We think the line sensors were reading the other robot's black body as the edge. Now if it's already up against something, it keeps pushing for 60 milliseconds and checks the black is still there before it backs off.\n\n## Result\n\nThe night before the competition we traced a dead sensor rail with a multimeter, then tuned the code until the robot could find a 700 g object and push it out. The next day it did the same to other robots, until a wire came loose and we were knocked out.\n\nAfter the competition we fixed the wire and took on the three robots that made the podium. We beat all of them."
 
 [[blocks]]
 type = "photos"
@@ -214,10 +149,4 @@ caption = "One of the distance sensors behind its opening"
 
 [[blocks]]
 type = "text"
-text = """
-## What we'd do differently
-
-- **Our own circuit board.** This is the main one. We competed on breadboards, and one loose wire ended our run. On a custom PCB most of those wires become part of the board, so there's a lot less to shake loose.
-- **A better motor driver.** The L298N loses about 2 V as heat, so the motors never got the full battery. A MOSFET driver would give most of that back as speed and pushing force.
-- **Use the encoders.** The motors have them built in, but we never wired them up. With them it could drive perfectly straight and turn by an exact angle.
-- **One battery.** A small regulator could run the ESP32 off the LiPo. We'd save the weight of the power bank and use it for ballast instead."""
+text = "## What we'd do differently\n\n- **Our own circuit board.** This is the main one. We competed on breadboards, and one loose wire ended our run. On a custom PCB most of those wires become part of the board, so there's a lot less to shake loose.\n- **A better motor driver.** The L298N loses about 2 V as heat, so the motors never got the full battery. A MOSFET driver would give most of that back as speed and pushing force.\n- **Use the encoders.** The motors have them built in, but we never wired them up. With them it could drive perfectly straight and turn by an exact angle.\n- **One battery.** A small regulator could run the ESP32 off the LiPo. We'd save the weight of the power bank and use it for ballast instead."
