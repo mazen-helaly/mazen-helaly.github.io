@@ -1,8 +1,8 @@
 name = "Mazen Helaly"
-intro = "I'm an automation and robotics engineering student at the University of Western Australia. I mostly do mechanical design, 3D printing and electronics. What I want to work on most is virtual and augmented reality, and the hardware that makes it feel real."
+intro = "Hey there, I'm Mazen Helaly! I'm an automation and robotics engineering and Business Law student at the University of Western Australia. I mostly do mechanical design, 3D printing and electronics. What I want to work on most is virtual and augmented reality, and the hardware that makes it feel real."
 looking = "I'm looking for internships in robotics, automation, embedded hardware and VR."
 where = "I'm in Perth until mid-2027, then in Japan on a New Colombo Plan scholarship until early 2028."
 email = "mazenmhelaly@gmail.com"
 portrait = "/media/me/mazen.jpg"
-front_writing = [ "perth-housing-affordability-review", "a-bouquet-of-dandelions-the-pathology" ]
 front_photos = "random"
+front_writing = [ "perth-housing-affordability-review", "a-bouquet-of-dandelions-the-pathology" ]
