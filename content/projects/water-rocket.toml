@@ -1,11 +1,10 @@
+order = 4
 title = "Water rocket"
-stage = ""
-order = 6
 hidden = false
+cover = "/media/projects/covers/water-rocket.webp"
 line = "We predicted 52 metres and it flew 29. I worked backwards from the data to show it was tumbling, and the video backs it up."
 summary = "A water rocket, a wind tunnel test and a flight simulation that got the answer very wrong. The useful part was working out why. It was the group lab project for engineering mechanics at UWA."
-cover = "/media/projects/covers/water-rocket.webp"
-pdf_pictures = ["/media/projects/water-rocket/strobe.jpg", "/media/projects/water-rocket/tunnel.jpg"]
+pdf_pictures = [ "/media/projects/water-rocket/strobe.jpg", "/media/projects/water-rocket/tunnel.jpg" ]
 pdf_skip = []
 
 [[facts]]
@@ -22,21 +21,12 @@ text = "Euler's method, Excel, wind tunnel testing, 3D-printed nose and fins"
 
 [[blocks]]
 type = "built_in"
-name = "tumble"
 caption = "One launch. The big picture is nine moments from the first half second laid over each other. The strip is the rocket up close, 1/30 of a second apart. It leaves nose first and is already flipping."
+name = "tumble"
 
 [[blocks]]
 type = "text"
-text = """
-## Goal
-
-Predict how far a water rocket will fly, launch it three ways, and explain the difference.
-
-## What we did
-
-We measured what the model needed. The drag came from a wind tunnel, with the real rocket on a force gauge. Gravity came from timing a swinging bar, and that result was 6% low, so we knew it was one source of error.
-
-I built the simulation in two parts. The first covers the hundredth of a second when water is blasting out, and the rocket gets lighter as the pressure drops. The second covers the flight. Each one works out the forces, steps forward a tiny amount and repeats."""
+text = "## Goal\n\nPredict how far a water rocket will fly, launch it three ways, and explain the difference.\n\n## What we did\n\nWe measured what the model needed. The drag came from a wind tunnel, with the real rocket on a force gauge. Gravity came from timing a swinging bar, and that result was 6% low, so we knew it was one source of error.\n\nI built the simulation in two parts. The first covers the hundredth of a second when water is blasting out, and the rocket gets lighter as the pressure drops. The second covers the flight. Each one works out the forces, steps forward a tiny amount and repeats."
 
 [[blocks]]
 type = "photos"
@@ -56,23 +46,13 @@ caption = "On the launcher at James Oval"
 
 [[blocks]]
 type = "text"
-text = """
-## What happened
-
-It landed far too early both times we used water. At 50 psi with 100 mL, the simulation said 52 m and it flew 29.2 m. At 40 psi with 150 mL, it said 50 m and flew 24.5 m.
-
-So I ran the problem backwards. I kept everything else the same and raised the drag until the simulation landed where the rocket did."""
+text = "## What happened\n\nIt landed far too early both times we used water. At 50 psi with 100 mL, the simulation said 52 m and it flew 29.2 m. At 40 psi with 150 mL, it said 50 m and flew 24.5 m.\n\nSo I ran the problem backwards. I kept everything else the same and raised the drag until the simulation landed where the rocket did."
 
 [[blocks]]
 type = "built_in"
-name = "rocket"
 caption = "Start at 0.63, the drag we measured in the wind tunnel. Then raise it until the path reaches the flag."
+name = "rocket"
 
 [[blocks]]
 type = "text"
-text = """
-## Result
-
-It takes a drag coefficient of 1.59 for the first launch and 1.98 for the second. That's two and a half to three times what we measured in the tunnel, and far too high for a rocket flying straight. Published figures for a cylinder tumbling through the air are about 1.9.
-
-A fin broke on every launch, which fits. If I did it again I'd fix the fins before touching the maths."""
+text = "## Result\n\nIt takes a drag coefficient of 1.59 for the first launch and 1.98 for the second. That's two and a half to three times what we measured in the tunnel, and far too high for a rocket flying straight. Published figures for a cylinder tumbling through the air are about 1.9.\n\nA fin broke on every launch, which fits. If I did it again I'd fix the fins before touching the maths."
