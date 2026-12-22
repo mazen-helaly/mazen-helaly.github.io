@@ -1,11 +1,11 @@
-title = "Floating bed frame"
-stage = ""
 order = 5
-hidden = false
+title = "Floating bed frame"
+hidden = true
+later = false
+cover = "/media/projects/covers/bed.webp"
 line = "A steel bed that hangs 1050 mm past its hidden leg. I sized its one central beam by hand, then checked it with FEA."
 summary = "A steel bed that looks like it floats. One central beam runs down the middle and sits on a single leg, hidden 1050 mm back from the foot."
-cover = "/media/projects/covers/bed.webp"
-pdf_pictures = ["/static/img/fea-frame.webp", "/static/img/fea-beams.webp"]
+pdf_pictures = [ "/static/img/fea-frame.webp", "/static/img/fea-beams.webp" ]
 pdf_skip = []
 
 [[facts]]
@@ -26,72 +26,57 @@ text = "Fusion 360, beam theory, finite element analysis"
 
 [[blocks]]
 type = "built_in"
-name = "side"
 caption = "Side view, to scale. Sit on the corner and the leg pushes up with nearly twice your weight, while the wall stops the head end lifting. The short foot at the head carries it the rest of the time."
+name = "side"
 
 [[blocks]]
 type = "text"
-text = """
-## Goal
-
-It should look like nothing is holding it up, and still let someone sit on the very corner without it moving more than 5 mm.
-
-## The beam
-
-Sitting on the corner does three things. The central beam bends, it twists, and the foot rail flexes out to the side."""
+text = "## Goal\n\nIt should look like nothing is holding it up, and still let someone sit on the very corner without it moving more than 5 mm.\n\n## The beam\n\nSitting on the corner does three things. The central beam bends, it twists, and the foot rail flexes out to the side."
 
 [[blocks]]
 type = "built_in"
-name = "parts"
 caption = "How far the corner moves with 150 kg on it, in mm."
+name = "parts"
 
 [[blocks]]
 type = "text"
-text = """
-By hand I got 4.3 mm, and the simulation says 4.8. The difference is the leg. I treated it as solid, but it flexes a little too.
-
-## The simulation"""
+text = "By hand I got 4.3 mm, and the simulation says 4.8. The difference is the leg. I treated it as solid, but it flexes a little too.\n\n## The simulation"
 
 [[blocks]]
 type = "built_in"
-name = "fea"
 caption = "The whole frame with weight on one corner. Colours show stress, and the bend is drawn 45 times bigger than it is."
+name = "fea"
 
 [[blocks]]
 type = "text"
-text = """
-The worst spot is where the foot rail meets the beam, at 78 MPa. The steel is allowed 210. So it was never about strength. The size of the beam came from keeping it stiff.
-
-## The best shape"""
+text = "The worst spot is where the foot rail meets the beam, at 78 MPa. The steel is allowed 210. So it was never about strength. The size of the beam came from keeping it stiff.\n\n## The best shape"
 
 [[blocks]]
 type = "built_in"
-name = "beams"
 caption = "Six test beams, all using the same amount of plastic. Slide the weight sideways and watch the I-beam. Movement is drawn at twice its real size."
+name = "beams"
 
 [[blocks]]
 type = "text"
-text = """
-An I-beam is best if the weight is dead centre. Move it to the side and the I-beam twists, so a tall box wins. The corner of a bed is a long way off centre, so the central beam is a tall box."""
+text = "An I-beam is best if the weight is dead centre. Move it to the side and the I-beam twists, so a tall box wins. The corner of a bed is a long way off centre, so the central beam is a tall box."
 
 [[blocks]]
 type = "drawings"
 caption = "The frame, drawn to scale, with a cut list for the steel. Press it to zoom in."
 
 [[blocks.items]]
-name = "Frame"
 image = "/media/projects/floating-bed/drawings/bed-frame.webp"
+name = "Frame"
 pdf = "/media/projects/floating-bed/drawings/bed-frame.pdf"
 
 [[blocks]]
 type = "text"
-text = """
-## Printed and tested"""
+text = "## Printed and tested"
 
 [[blocks]]
 type = "built_in"
-name = "tests"
 caption = "0.5 kg hung 200 mm out from the clamp. The test columns get filled in once I've printed the beams."
+name = "tests"
 
 [[blocks]]
 type = "text"
