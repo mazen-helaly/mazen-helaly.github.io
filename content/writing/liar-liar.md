@@ -22,7 +22,7 @@ When telling lies leaves your pant cuffs ashing,
 
 and every childhood lie belies fact;
 
-\*\*\*
+**_\*\*\*_**
 
 And when claims of never noticing races,
 
@@ -56,7 +56,7 @@ While strikes named "defensive" fall down swimming,
 
 and slice cities into sterile, tidy zones;
 
-\*\*\*
+**_\*\*\*_**
 
 When the lies you swallowed young are awaking,
 
@@ -70,6 +70,6 @@ Then you have stepped into the adult nation,
 
 and found that larger liars rule all the same,
 
-A fully formed corporeal damnation,
+A fully formed material damnation,
 
 where all its citizens accept the flame.
