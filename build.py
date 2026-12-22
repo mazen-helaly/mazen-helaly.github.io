@@ -279,10 +279,12 @@ def build(preview=False, serve=False):
 
     gallery = []
     for f, d in folder("photos"):
-        x, when = picture(d.get("image")), day(d.get("date"))
-        if x and not d.get("hidden"):
-            title = d.get("title") or f.stem.replace("-", " ").capitalize()
-            gallery.append(x | {"id": f.stem, "title": title, "date": when or dt.date.min, "caption": ", ".join(t for t in (title, d.get("place"), f"{when:%B %Y}" if when else "") if t)})
+        # One entry can hold a single photo or a whole batch that shares a title, place and month.
+        paths, when = d.get("image") or [], day(d.get("date"))
+        paths = [paths] if isinstance(paths, str) else paths
+        title = d.get("title") or f.stem.replace("-", " ").capitalize()
+        for x in [] if d.get("hidden") else filter(None, map(picture, paths)):
+            gallery.append(x | {"id": f.stem if len(paths) == 1 else f"{f.stem}-{x['stem']}", "title": title, "date": when or dt.date.min, "caption": ", ".join(t for t in (title, d.get("place"), f"{when:%B %Y}" if when else "") if t)})
     gallery.sort(key=lambda x: x["date"], reverse=True)
 
     own = own_writing()

@@ -41,20 +41,32 @@ collections:
     label: Photos
     label_singular: Photo
     icon: photo_camera
-    description: Each one appears on the Photos page, newest first. The four newest also show on the front page.
+    description: Pick one photo or a whole batch. They appear on the Photos page, newest first. The four newest also show on the front page.
     folder: content/photos
     extension: toml
     format: toml
     create: true
     slug: '{{title}}'
     summary: '{{title}}'
-    thumbnail: image
+    thumbnail: [image.0, image]
     sortable_fields: { fields: [date, title], default: { field: date, direction: descending } }
     media_folder: /media/photos
     public_folder: /media/photos
     fields:
-      - { name: image, label: Photo, widget: image, hint: Drag it in here. It gets resized and its hidden location data is removed. }
-      - { name: title, label: Title, widget: string, hint: 'For example: Green door' }
+      - name: image
+        label: Photos
+        widget: image
+        multiple: true
+        min: 1
+        hint: Pick one, or select lots at once. They get resized and their hidden location data is removed.
+        media_libraries:
+          default:
+            config:
+              max_file_size: 60000000
+              slugify_filename: true
+              transformations:
+                raster_image: { format: webp, quality: 82, width: 2000, height: 2000 }
+      - { name: title, label: Title, widget: string, hint: 'For example: Green door. If you picked lots, they all share it, so something like: Kyoto' }
       - { name: place, label: Where, widget: string, required: false, hint: 'For example: Perth. Leave it empty if the title already says.' }
       - { name: date, label: When, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}', hint: Only the month and year show. The date sets the order. }
       - { name: hidden, label: Hide it for now, widget: boolean, default: false, required: false }
