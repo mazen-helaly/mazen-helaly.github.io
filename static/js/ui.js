@@ -122,9 +122,27 @@ const swipe = d => {
   p.addEventListener('pointerup', end); p.addEventListener('pointercancel', end); d.addEventListener('cancel', e => { e.preventDefault(); shut(); });
 };
 
+// A long document: the contents follow you down the page and show which part you're in.
+const jump = doc => {
+  const toc = $(doc, '.toc'), heads = toc ? $$(toc, 'a').map(a => document.getElementById(a.hash.slice(1))) : []; if (!heads.length || heads.includes(null)) return;
+  const box = document.createElement('div'), list = $(toc, 'ol').cloneNode(true), b = document.createElement('button'), at = document.createElement('span'), links = $$(list, 'a');
+  box.className = 'jump'; box.setAttribute('role', 'navigation'); box.setAttribute('aria-label', 'Jump to a section'); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.innerHTML = '<b>Contents</b>'; b.append(at); box.append(list, b); doc.closest('main').append(box);
+  const open = v => { box.classList.toggle('open', v); b.setAttribute('aria-expanded', v); if (v) $(list, '[aria-current]')?.scrollIntoView({ block: 'nearest' }); };
+  let now = -1;
+  const look = () => {
+    if (!doc.isConnected) { removeEventListener('scroll', look); removeEventListener('pointerdown', away); removeEventListener('keydown', esc); return; }
+    const on = toc.getBoundingClientRect().bottom < 0 && doc.getBoundingClientRect().bottom > innerHeight; box.classList.toggle('on', on); if (!on) open(false);
+    const i = Math.max(0, heads.findLastIndex(h => h.getBoundingClientRect().top < 140)); if (i === now) return;
+    links[now]?.removeAttribute('aria-current'); links[now = i].setAttribute('aria-current', 'true'); at.textContent = links[i].textContent;
+  };
+  const away = e => { if (!box.contains(e.target)) open(false); }, esc = e => { if (e.key === 'Escape' && box.classList.contains('open')) { open(false); b.focus(); } };
+  b.onclick = () => open(!box.classList.contains('open')); list.onclick = e => { if (e.target.closest('a')) open(false); };
+  addEventListener('scroll', look, { passive: true }); addEventListener('pointerdown', away); addEventListener('keydown', esc); look();
+};
+
 export const initUI = (r = document) => {
   const each = (s, f) => $$(r, s).forEach(e => once(e) && f(e));
-  each('.seg', glide); each('.copy', copy); each('.getpdf', pdf); each('.heart', heart); each('.more', more); each('.menu', menu); each('.note-form', form); each('#photo', swipe); each('.th img,.strip img,.photos img,.pics img,.duo img,.less img', settle); if (mouse && !calm) each('.soc', magnet);
+  each('.seg', glide); each('.copy', copy); each('.getpdf', pdf); each('.heart', heart); each('.more', more); each('.menu', menu); each('.note-form', form); each('#photo', swipe); each('.written', jump); each('.th img,.strip img,.photos img,.pics img,.duo img,.less img', settle); if (mouse && !calm) each('.soc', magnet);
   initSheets(r); last = scrollY; bar();
   // The name and photo reveal themselves once per visit, not on every return to the front page.
   if ($(r, '.intro') && !calm) try { if (!sessionStorage.getItem('seen')) { sessionStorage.setItem('seen', 1); document.body.classList.add('fresh'); setTimeout(() => document.body.classList.remove('fresh'), 1300); } } catch { /* private window */ }

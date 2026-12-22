@@ -151,8 +151,8 @@ def attached(block):
                 print(f"  Couldn't show the pages of {path}, so it's a link: {e}")
     words = f"<span>{name}</span>" if name else ""
     inside = "".join(show)
-    if words_in or len(show) > 3:  # anything long gets its own sheet to scroll through
-        inside = f'<div class="reader{"" if words_in else " pages"}" tabindex="0" role="region" aria-label="{name or "Document"}">{words_in}{inside}</div>'
+    if words_in or len(show) > 3:  # real words run down the page like any other writing. A long run of page pictures gets a box to scroll
+        inside = f'<div class="written">{words_in}</div>' if words_in else f'<div class="reader" tabindex="0" role="region" aria-label="{name or "Document"}">{inside}</div>'
     return f'<figure class="doc{" long" if words_in or len(show) > 3 else ""}">{inside}{f"<figcaption>{words}{chr(32).join(links)}</figcaption>" if words or links else ""}</figure>' if inside or links else ""
 
 
