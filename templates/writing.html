@@ -2,6 +2,8 @@
 {% block main %}
 <h1 class="hush">Writing</h1>
 <div class="band">{{ icon("archive") }}<p>{{ words.tagline }}</p><a class="btn" href="{{ site.substack }}">Read it on Substack</a></div>
-<ul class="posts long">{% for w in writing %}<li><a href="{% if w.here %}{{ root }}{% endif %}{{ w.url }}">{{ w.title }}</a><span>{{ w.date | month }}</span>{% if w.subtitle %}<p>{{ w.subtitle }}</p>{% endif %}</li>{% endfor %}</ul>
+{% for here, name, note in ((true, "On this site", ""), (false, "On my Substack", "These open on Substack.")) %}{% for w in writing if w.here == here %}{% if loop.first %}<div class="where-is">{{ icon("mark" if here else "substack") }}<h2>{{ name }}</h2>{% if note %}<p>{{ note }}</p>{% endif %}</div>
+<ul class="posts long">{% endif %}<li><a href="{% if w.here %}{{ root }}{% endif %}{{ w.url }}">{{ w.title }}</a><em class="st{% if w.poem %} poem-tag{% endif %}">{{ "Poem" if w.poem else "Essay" }}</em><span>{{ w.date | month }}</span>{% if w.subtitle %}<p>{{ w.subtitle }}</p>{% endif %}</li>{% if loop.last %}</ul>
+{% endif %}{% endfor %}{% endfor %}
 <div class="archive">{{ words.intro | md | root(root) }}</div>
 {% endblock %}

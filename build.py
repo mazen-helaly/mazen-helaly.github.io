@@ -74,7 +74,17 @@ def typed(text):
 
 
 def finish(out):
-    out = re.sub(r'<img ([^>]*?)src="(/media/[^"]+)"', lambda m: f'<img {m[1]}src="@@{(picture(m[2]) or {"small": ""})["small"]}" loading="lazy"', out)
+    """Photos and documents in the middle of some writing. Press a photo or a page to see it big."""
+    def photo(m):
+        x = picture(m[2])
+        if not x:
+            return ""
+        alt = (re.search(r'alt="([^"]*)"', m[0]) or ["", ""])[1]
+        img = f'<img src="@@{x["small"]}" width="{x["w"]}" height="{x["h"]}" alt="{alt}" loading="lazy">'
+        return f"{m[1]}{img}" if m[1] else f'<a data-photo data-caption="{alt}" href="@@{x["large"]}">{img}</a>'
+
+    out = re.sub(r'(<a [^>]*>\s*)?<img [^>]*?src="(/media/[^"]+)"[^>]*>', photo, out)
+    out = re.sub(r'<aside class="file">.*?</aside>', lambda m: attached(m[0]), out, flags=re.S)
     return Markup(re.sub(r'(href|src)="/(?!/)', r'\1="@@', out))
 
 
@@ -105,6 +115,39 @@ def picture(path, sizes=(900, 1800)):
         c.save(OUT / where / name, quality=82, method=4)
         made.append(((where / name).as_posix(), c.width, c.height))
     return {"small": made[0][0], "large": made[-1][0], "w": made[0][1], "h": made[0][2], "ratio": round(im.width / im.height, 4), "stem": src.stem, "src": path}
+
+
+def attached(block):
+    """Photos and files put in the middle of some writing. A PDF shows its pages, and anything else is a link."""
+    name = (re.search(r"<p>(.*?)</p>", block, re.S) or ["", ""])[1].strip()
+    show, links = [], []
+    for path in map(html.unescape, re.findall(r'href="([^"]+)"', block)):
+        src, kind = ROOT / path.lstrip("/"), Path(path).suffix.lower()
+        if not src.is_file():
+            print(f"  Missing file, left out: {path}")
+            continue
+        page = lambda big, small, w, h, alt: f'<a data-photo data-caption="{alt}" href="@@{big}"><img src="@@{small}" width="{w}" height="{h}" alt="{alt}" loading="lazy"></a>'
+        if kind in (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"):
+            if x := picture(path):
+                show.append(page(x["large"], x["large"], x["w"], x["h"], name))
+            continue
+        (OUT / "files").mkdir(parents=True, exist_ok=True)
+        shutil.copy(src, OUT / "files" / src.name)
+        links.append(f'<a class="go" href="@@files/{urllib.parse.quote(src.name)}">Open {"the PDF" if kind == ".pdf" else html.escape(src.name)}</a>')
+        if kind == ".pdf":
+            try:
+                import pypdfium2
+                pdf = pypdfium2.PdfDocument(src)
+                (OUT / "photos/files").mkdir(parents=True, exist_ok=True)
+                for n in range(min(len(pdf), 20)):
+                    im = pdf[n].render(scale=1800 / max(pdf[n].get_size())).to_pil().convert("RGB")
+                    out = f"photos/files/{src.stem}-{n + 1}.webp"
+                    im.save(OUT / out, quality=84, method=4)
+                    show.append(page(out, out, im.width, im.height, f"{name or 'Page'}{f', page {n + 1}' if len(pdf) > 1 else ''}").replace("<img", '<img class="sheet-page"', 1))
+            except Exception as e:
+                print(f"  Couldn't show the pages of {path}, so it's a link: {e}")
+    words = f"<span>{name}</span>" if name else ""
+    return f'<figure class="doc">{"".join(show)}{f"<figcaption>{words}{chr(32).join(links)}</figcaption>" if words or links else ""}</figure>' if show or links else ""
 
 
 @functools.cache
@@ -223,6 +266,7 @@ def substack(site, words):
     except Exception as e:
         print("  Substack can't be reached, using the saved list:", e)
     posts = json.loads(cache.read_text("utf-8")) if cache.exists() else []
+    poems = [x for x in words.get("poems") or [] if x]
     hide, lines = [h for h in words.get("hide") or [] if h], [x for x in words.get("lines") or [] if x.get("post")]
     tail = lambda x: str(x).rstrip("/").split("/")[-1]
     out = []
@@ -230,7 +274,7 @@ def substack(site, words):
         if any(tail(h) in p["url"] for h in hide):
             continue
         sub = next((x["line"] for x in lines if tail(x["post"]) in p["url"]), p["subtitle"])
-        out.append(p | {"date": dt.date.fromisoformat(p["date"]), "here": False, "subtitle": sub})
+        out.append(p | {"date": dt.date.fromisoformat(p["date"]), "here": False, "poem": any(tail(x) in p["url"] for x in poems), "subtitle": sub})
     return out
 
 
@@ -302,10 +346,10 @@ def build(preview=False, serve=False):
         # One entry can hold a single photo or a whole batch that shares a title, place and month.
         paths, when = d.get("image") or [], day(d.get("date"))
         paths = [paths] if isinstance(paths, str) else paths
-        title = d.get("title") or f.stem.replace("-", " ").capitalize()
+        title, taken = d.get("title") or "", f.stem if re.match(r"\d{4}-\d\d-\d\d-", f.stem) else ""
         for x in [] if d.get("hidden") else filter(None, map(picture, paths)):
-            gallery.append(x | {"id": f.stem if len(paths) == 1 else f"{f.stem}-{x['stem']}", "title": title, "date": when or dt.date.min, "caption": ", ".join(t for t in (title, d.get("place"), f"{when:%B %Y}" if when else "") if t)})
-    gallery.sort(key=lambda x: x["date"], reverse=True)
+            gallery.append(x | {"id": f.stem if len(paths) == 1 else f"{f.stem}-{x['stem']}", "title": title, "taken": taken, "date": when or dt.date.min, "caption": ", ".join(t for t in (title, d.get("place"), f"{when:%B %Y}" if when else "") if t)})
+    gallery.sort(key=lambda x: (x["date"], x["taken"]), reverse=True)
 
     own = own_writing()
     writing = sorted(own + substack(site, words), key=lambda p: p["date"], reverse=True)

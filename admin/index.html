@@ -6,28 +6,11 @@
 <meta name="robots" content="noindex">
 <title>Edit my site</title>
 <link rel="icon" href="../static/img/icon.svg" type="image/svg+xml">
-<style>
-/* Lines in a poem sit as close together here as they do on the site. */
-body:has(button[value=Poem][aria-checked=true]) .lexical-root :is(p,blockquote){margin-block:0!important}
-</style>
 </head>
 <body>
 <!-- The editor is Sveltia CMS. The version is fixed so it can't change by surprise. -->
 <script src="https://unpkg.com/@sveltia/cms@5.6.6/dist/sveltia-cms.js" integrity="sha384-DUzu20DCsx7J6PTKYUlaAa9scFBbp1BRjJNqnnlK2rzQ2Fqdm26xGJ0eFbovXZv4" crossorigin="anonymous"></script>
-<script>
-// Browsers drop spaces at the start of a line and squash doubles. Lock them in on every save, so a poem's layout survives being opened again.
-CMS.registerEventListener({ name: 'preSave', handler: ({ entry }) => {
-  const data = entry.get('data'), body = data.get('body');
-  if (typeof body !== 'string' || !body.trimStart().startsWith('<')) return data;
-  let start = true;
-  return data.set('body', body.split(/(<[^>]*>)/).map(bit => {
-    if (bit.startsWith('<')) { if (!/^<\/?(strong|em|b|i|u|s|a|del|code|span)\b/.test(bit)) start = true; return bit; }
-    if (!bit) return bit;
-    const kept = bit.replace(/ +/g, (gap, at) => at === 0 && start ? '&nbsp;'.repeat(gap.length) : gap.length > 1 ? '&nbsp;'.repeat(gap.length - 1) + ' ' : gap);
-    start = false; return kept;
-  }).join(''));
-} });
-</script>
+<script src="extras.js"></script>
 <noscript>The editor needs JavaScript.</noscript>
 </body>
 </html>

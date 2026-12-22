@@ -41,13 +41,13 @@ collections:
     label: Photos
     label_singular: Photo
     icon: photo_camera
-    description: Pick one photo or a whole batch. They appear on the Photos page, newest first. The four newest also show on the front page.
+    description: Use the red Add photos button to put lots up at once. Open one here to give it a title, change its date, hide it or delete it.
     folder: content/photos
     extension: toml
     format: toml
     create: true
-    slug: '{{title}}'
-    summary: '{{title}}'
+    slug: '{{year}}-{{month}}-{{day}}-{{uuid_short}}'
+    summary: "{{title | default('No title')}}, {{date | date('MMMM YYYY')}}"
     thumbnail: [image.0, image]
     sortable_fields: { fields: [date, title], default: { field: date, direction: descending } }
     media_folder: /media/photos
@@ -66,7 +66,7 @@ collections:
               slugify_filename: true
               transformations:
                 raster_image: { format: webp, quality: 82, width: 2000, height: 2000 }
-      - { name: title, label: Title, widget: string, hint: 'For example: Green door. If you picked lots, they all share it, so something like: Kyoto' }
+      - { name: title, label: Title, widget: string, required: false, hint: Leave it empty if it doesn't need one. }
       - { name: place, label: Where, widget: string, required: false, hint: 'For example: Perth. Leave it empty if the title already says.' }
       - { name: date, label: When, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}', hint: Only the month and year show. The date sets the order. }
       - { name: hidden, label: Hide it for now, widget: boolean, default: false, required: false }
@@ -92,7 +92,7 @@ collections:
       - { name: line, label: One line under the title, widget: string, required: false }
       - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}' }
       - { name: hidden, label: Hide it for now, widget: boolean, default: false, required: false, hint: Turn this on to save a draft without anyone seeing it. }
-      - { name: body, label: The writing, widget: richtext, format: html, buttons: [bold, italic, underline, strikethrough, link, heading-two, heading-three, quote, align, bulleted-list, numbered-list], editor_components: [image] }
+      - { name: body, label: The writing, widget: richtext, format: html, buttons: [bold, italic, underline, strikethrough, link, heading-two, heading-three, quote, align, bulleted-list, numbered-list], editor_components: [media, image] }
 
   - name: projects
     label: Projects
@@ -335,6 +335,7 @@ singletons:
     fields:
       - { name: tagline, label: Line under the logo, widget: text }
       - { name: intro, label: Words at the bottom of the page, widget: richtext, required: false, buttons: [bold, italic, link], editor_components: [] }
+      - { name: poems, label: Substack posts that are poems, widget: list, required: false, hint: Paste the link to each one. The rest are labelled as essays. }
       - { name: hide, label: Substack posts to hide, widget: list, required: false, hint: Paste the link to each post you don't want on this site. }
       - name: lines
         label: Different line for a Substack post
