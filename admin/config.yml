@@ -367,10 +367,11 @@ singletons:
           - { name: post, label: Link to the post, widget: string }
           - { name: line, label: Line to show instead, widget: string }
   - name: films
-    label: Films
+    label: Photos page and films
     icon: movie
     file: content/pages/films.toml
     fields:
+      - { name: setup, label: Your camera setup, widget: text, required: false, hint: 'Shows at the top of the Photos page. Leave it empty to hide it.' }
       - name: films
         label: Films
         label_singular: Film

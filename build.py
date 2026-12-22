@@ -368,7 +368,7 @@ def build(preview=False, serve=False):
     front = dict(writing=(picked + [w for w in writing if w not in picked])[:max(4, len(picked))], mix=how != "newest", photos=shown)
     films = [x | {"id": youtube(x.get("link"))} for x in page("films").get("films") or [] if youtube(x.get("link"))]
     portrait = picture(site.get("portrait"))
-    ctx = dict(site=site, projects=projects, writing=writing, front=front, words=words, gallery=gallery, films=films, portrait=portrait, about=page("about").get("sections") or [],
+    ctx = dict(site=site, projects=projects, writing=writing, front=front, words=words, gallery=gallery, films=films, setup=page("films").get("setup") or "", portrait=portrait, about=page("about").get("sections") or [],
                serve=serve, resume=page("resume"), reach=page("contact"),
                pdf=(ROOT / "static/Mazen_Helaly_Portfolio.pdf").exists() and not preview, cv=(ROOT / "static/Mazen_Helaly_Resume.pdf").exists())
     pages = [("", "home.html", {"title": site["name"], "desc": site["description"], "nav": "home"})]

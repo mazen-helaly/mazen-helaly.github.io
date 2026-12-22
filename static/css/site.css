@@ -223,3 +223,5 @@ nav{position:absolute;top:calc(100% - 2px);right:0;left:0;display:grid;grid-temp
 @media (max-height:520px) and (orientation:landscape){.stage{height:78vh;min-height:240px}.cab{max-width:min(620px,86vh)}#photo .pic{padding:10px 74px 0}#photo p{padding-block:6px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}@view-transition{navigation:none}img.wait{opacity:1}}
 @media print{.top,footer,.ctl,.nextp{display:none}}
+
+.photopage .setup{max-width:var(--col);margin:-.4em 0 1.6em;color:var(--grey)}
