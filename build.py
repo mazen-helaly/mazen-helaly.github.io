@@ -120,7 +120,7 @@ def picture(path, sizes=(900, 1800)):
 def attached(block):
     """Photos and files put in the middle of some writing. A PDF shows its pages, and anything else is a link."""
     name = (re.search(r"<p>(.*?)</p>", block, re.S) or ["", ""])[1].strip()
-    show, links = [], []
+    show, links, words_in = [], [], ""
     for path in map(html.unescape, re.findall(r'href="([^"]+)"', block)):
         src, kind = ROOT / path.lstrip("/"), Path(path).suffix.lower()
         if not src.is_file():
@@ -134,7 +134,10 @@ def attached(block):
         (OUT / "files").mkdir(parents=True, exist_ok=True)
         shutil.copy(src, OUT / "files" / src.name)
         links.append(f'<a class="go" href="@@files/{urllib.parse.quote(src.name)}">Open {"the PDF" if kind == ".pdf" else html.escape(src.name)}</a>')
-        if kind == ".pdf":
+        text = src.with_suffix(".html")
+        if kind == ".pdf" and text.is_file():  # the words themselves, kept beside the PDF, read better than pictures of its pages
+            words_in = text.read_text("utf-8")
+        elif kind == ".pdf":
             try:
                 import pypdfium2
                 pdf = pypdfium2.PdfDocument(src)
@@ -147,7 +150,10 @@ def attached(block):
             except Exception as e:
                 print(f"  Couldn't show the pages of {path}, so it's a link: {e}")
     words = f"<span>{name}</span>" if name else ""
-    return f'<figure class="doc{" long" if len(show) > 3 else ""}">{"".join(show)}{f"<figcaption>{words}{chr(32).join(links)}</figcaption>" if words or links else ""}</figure>' if show or links else ""
+    inside = "".join(show)
+    if words_in or len(show) > 3:  # anything long gets its own sheet to scroll through
+        inside = f'<div class="reader{"" if words_in else " pages"}" tabindex="0" role="region" aria-label="{name or "Document"}">{words_in}{inside}</div>'
+    return f'<figure class="doc{" long" if words_in or len(show) > 3 else ""}">{inside}{f"<figcaption>{words}{chr(32).join(links)}</figcaption>" if words or links else ""}</figure>' if inside or links else ""
 
 
 @functools.cache
