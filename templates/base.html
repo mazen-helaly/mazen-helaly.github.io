@@ -11,7 +11,10 @@
 <meta property="og:description" content="{{ desc }}">
 <meta property="og:image" content="{{ site.url }}/static/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{{ root }}static/img/icon-48.png" sizes="48x48">
+<meta property="og:url" content="{{ site.url }}/{{ url }}">
+<meta property="og:site_name" content="{{ site.name }}">
+{% if url in ("", "about/") %}<script type="application/ld+json">{{ who(url) }}</script>
+{% endif %}<link rel="icon" href="{{ root }}static/img/icon-48.png" sizes="48x48">
 <link rel="icon" href="{{ root }}static/img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{ root }}static/img/icon.png">
 <link rel="preload" href="{{ root }}static/fonts/stix-two-text-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>

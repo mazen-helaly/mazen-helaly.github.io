@@ -371,6 +371,17 @@ def build(preview=False, serve=False):
     ctx = dict(site=site, projects=projects, writing=writing, front=front, words=words, gallery=gallery, films=films, setup=page("films").get("setup") or "", portrait=portrait, about=page("about").get("sections") or [],
                serve=serve, resume=page("resume"), reach=page("contact"),
                pdf=(ROOT / "static/Mazen_Helaly_Portfolio.pdf").exists() and not preview, cv=(ROOT / "static/Mazen_Helaly_Resume.pdf").exists())
+    # Tells search engines who the site is about and which other profiles are his.
+    def who(url):
+        home_url = site["url"] + "/"
+        person = {"@type": "Person", "@id": home_url + "#me", "name": site["name"], "url": home_url, "description": site["description"], "jobTitle": "Engineering student",
+                  "affiliation": {"@type": "CollegeOrUniversity", "name": "University of Western Australia", "url": "https://www.uwa.edu.au/"}, "sameAs": [s["url"] for s in site["social"]]}
+        if portrait:
+            person["image"] = home_url + portrait["large"]
+        first = {"@type": "WebSite", "@id": home_url + "#site", "name": site["name"], "url": home_url, "publisher": {"@id": home_url + "#me"}}
+        page_ = {"@type": "ProfilePage", "@id": home_url + "about/", "url": home_url + "about/", "mainEntity": person}
+        return Markup(json.dumps({"@context": "https://schema.org", "@graph": [page_] if url else [first, person]}, ensure_ascii=False).replace("<", "\\u003c"))
+    ctx["who"] = who
     pages = [("", "home.html", {"title": site["name"], "desc": site["description"], "nav": "home"})]
     for i, p in enumerate(projects):
         pages.append((p["url"], "project.html", {"title": p["title"], "desc": p["summary"], "p": p, "next": projects[(i + 1) % len(projects)], "nav": "projects"}))
