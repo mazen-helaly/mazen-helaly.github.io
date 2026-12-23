@@ -1,7 +1,7 @@
 +++
 title = "garden grief"
 kind = "Poem"
-line = "\"the time has passed again.\""
+line = "\"the time had passed again...\""
 date = "2025-01-29"
 hidden = false
 +++
