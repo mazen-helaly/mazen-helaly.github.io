@@ -432,8 +432,6 @@ def shelf(about):
 # The poems with their own design. The first four follow a picture Mazen made of the whole page, so their labels go underneath.
 PAGES, LOOKS = ("hare", "balloon", "notes", "dandelion"), ("dawn", "seeds", "desert", "gallery", "garden", "bite", "lab", "clay")
 DARK = PAGES + ("seeds", "desert")
-WORKING = {"humans try": "blood dopamine", "as if our pupils": "eye pupil", "as if our hands": "nerve", "i hate when we try": "chaos lens", "chemicals can": "sparkle tree", "i hate that i still": "meaning explain",
-           "i hate how these": "winding pile", "as if the soul": "weighed", "capability of man": "love", "seen horrors": "war", "seen how kingdoms": "kingdoms rich", "but what i hate most": "soul"}
 
 
 def drawing(name):
@@ -498,14 +496,14 @@ def dress(out, look):
             end -= 1
         lines.insert(end, art("garden-end", "sprig"))
         lines.insert(0, art("garden", "vine"))
-    if look == "lab":  # behind each line, the equation for the thing it refuses to have explained. The last one has no answer
-        size = {m[1]: [float(x) for x in m[2].split()[2:]] for m in re.finditer(r'<symbol id="eq-(\w+)" viewBox="([^"]+)"', drawing("maths"))}
-        eq = lambda n: f'<svg class="eq eq-{n}" viewBox="0 0 {size[n][0]:g} {size[n][1]:g}" style="--w:{size[n][0]:.0f}"><use href="#eq-{n}"/></svg>'
-        for start, names in reversed([*WORKING.items()]):
-            n = find(start)
-            if n is not None:
-                lines.insert(n, f'<div class="working" aria-hidden="true">{"".join(map(eq, names.split()))}</div>')
-        lines.insert(0, drawing("maths"))
+    if look == "lab":  # a molecule by the title, a measure of meaning, and a sum with no answer at the end
+        while end and empty(lines[end - 1]):
+            end -= 1
+        lines.insert(end, art("hate-soul", "unsolved"))
+        n = find("yearn for meaning")
+        if n is not None:
+            lines.insert(n, art("hate-meaning", "aside"))
+        lines.insert(0, art("hate-dopamine", "molecule"))
         lines = [re.sub(r"\bunseen\b", '<span class="unseen">unseen</span>', x) if "<figure" not in x else x for x in lines]
     if look == "clay":  # left is the clay, right is the wind, and the middle is ash
         side = lambda x: "wind" if "right" in x[:60] else "ember" if "center" in x[:60] else "clay"
@@ -659,11 +657,15 @@ def build(preview=False, serve=False):
         pages.append((p["url"], "post.html", {"title": p["title"], "desc": p["subtitle"] or p["title"], "p": p, "nav": "writing"}))
     new_tab, ours = page("links").get("new_tab", True), re.compile(rf'<a (?![^>]*\btarget=)(?=[^>]*\bhref="https?://(?!{re.escape(site["domain"])}))')
     outward = lambda h: ours.sub('<a target="_blank" rel="noopener" ', h) if new_tab else h
+    where = page("dark-mode").get("where") or "poems"  # the editor: Dark mode button
+    for _, _, extra in pages:
+        writing_, poem = extra["nav"] == "writing", (extra.get("p") or {}).get("kind") == "Poem"
+        extra["switch"] = where == "site" or writing_ and (where == "writing" or poem and where == "poems")
     if preview:
         return pages, ctx
     for url, tpl, extra in pages:
         write(url + "index.html", outward(env.get_template(tpl).render(**ctx, **extra, url=url, root="../" * url.count("/"))))
-    write("404.html", env.get_template("404.html").render(**ctx, title="Page not found", desc="", url="404.html", root="/", nav=""))
+    write("404.html", env.get_template("404.html").render(**ctx, title="Page not found", desc="", url="404.html", root="/", nav="", switch=where == "site"))
     if ctx["pdf"]:
         write("print.html", env.get_template("print.html").render(**ctx, title="Portfolio", root=""))
     write("resume-print.html", env.get_template("resume-print.html").render(**ctx, title="Resume", root=""))

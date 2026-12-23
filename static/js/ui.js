@@ -92,13 +92,13 @@ const note = bar => {
   $(bar, '[data-share]').addEventListener('click', async e => { buzz(); const b = e.currentTarget; try { if (navigator.share && !mouse) await navigator.share({ title: document.title, url: location.href }); else { await navigator.clipboard.writeText(location.href); b.setAttribute('aria-label', 'Link copied'); b.animate([{ transform: 'none' }, { transform: 'translateY(-5px)' }, { transform: 'none' }], 320); } } catch { /* closed without sharing */ } });
 };
 
-// Dark or light, on every page. The choice is kept in the visitor's own browser and holds everywhere, until they put a page back to how it normally looks.
+// Dark or light. The button shows where the editor says (Dark mode button). Once someone presses it, that's how every page with the button looks. Until then a page keeps its own look, except that dark carries on to the next page.
 const lamp = b => {
   const h = document.documentElement, meta = $(document, 'meta[name=theme-color]');
   const set = dark => { h.classList.toggle('unlit', dark); b.setAttribute('aria-label', dark ? 'Make the page light' : 'Make the page dark'); meta.content = getComputedStyle(document.body).getPropertyValue('--paper').trim(); };
-  const again = () => { try { set((localStorage.getItem('tone') || h.dataset.own) === 'dark'); } catch { set(h.classList.contains('unlit')); } }; again(); addEventListener('pageshow', again); document.addEventListener('prerenderingchange', again);
+  const again = () => { let t; try { t = localStorage.getItem('tone') || sessionStorage.getItem('tone'); } catch { /* private window */ } set(t ? t === 'dark' : h.classList.contains('unlit')); try { if (!document.prerendering && h.classList.contains('unlit')) sessionStorage.setItem('tone', 'dark'); } catch { /* private window */ } }; again(); addEventListener('pageshow', again); document.addEventListener('prerenderingchange', again);
   b.addEventListener('click', async () => {
-    buzz(); const dark = !h.classList.contains('unlit'), tone = dark ? 'dark' : 'light'; try { tone === h.dataset.own ? localStorage.removeItem('tone') : localStorage.setItem('tone', tone); } catch { /* private window */ } if (!document.startViewTransition || calm) { set(dark); return; }
+    buzz(); const dark = !h.classList.contains('unlit'); try { localStorage.setItem('tone', dark ? 'dark' : 'light'); } catch { /* private window */ } if (!document.startViewTransition || calm) { set(dark); return; }
     const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)); h.classList.add('flip'); const t = document.startViewTransition(() => set(dark));
     try { await t.ready; h.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 620, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' }); await t.finished; } catch { /* skipped */ } h.classList.remove('flip');
   });

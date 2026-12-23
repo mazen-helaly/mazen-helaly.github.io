@@ -6,8 +6,8 @@
 <title>{{ title }}{% if title != site.name %} - {{ site.name }}{% endif %}</title>
 <meta name="description" content="{{ desc }}">
 <meta name="theme-color" content="{% block theme %}#ffffff{% endblock %}">
-<script>{const h=document.documentElement;h.dataset.own=h.classList.contains("unlit")?"dark":"light";try{const t=localStorage.getItem("tone");if(t)h.classList.toggle("unlit",t==="dark")}catch{/* private window */}}</script>
-<link rel="canonical" href="{{ site.url }}/{{ url }}">
+{% if switch %}<script>try{const t=localStorage.getItem("tone")||sessionStorage.getItem("tone");if(t)document.documentElement.classList.toggle("unlit",t==="dark")}catch{/* private window */}</script>
+{% endif %}<link rel="canonical" href="{{ site.url }}/{{ url }}">
 <meta property="og:title" content="{{ title }}{% if title != site.name %} - {{ site.name }}{% endif %}">
 <meta property="og:description" content="{{ desc }}">
 <meta property="og:image" content="{{ site.url }}/static/img/banner.jpg">
