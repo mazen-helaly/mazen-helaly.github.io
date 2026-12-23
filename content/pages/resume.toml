@@ -10,7 +10,17 @@ link = ""
 when = "Feb 2025 - Dec 2030 (expected)"
 role = "BE (Hons), Automation and Robotics Engineering + BPhil (Hons), Business Law"
 where = "Perth, WA"
-points = ["New Colombo Plan Scholar, Japan 2027 (Australian Government): language training, exchange semester and internship, Jun 2027 - Feb 2028", "High Distinctions in Data Structures & Algorithms, Introduction to Law and Commercial Law", "Coursework: Embedded Systems (ESP32), Digital Systems, Engineering Dynamics, Data Structures & Algorithms, Python"]
+points = ["High Distinctions in Data Structures & Algorithms, Introduction to Law and Commercial Law", "Coursework: Embedded Systems (ESP32), Digital Systems, Engineering Dynamics, Data Structures & Algorithms, Python"]
+
+[[sections.entries]]
+title = "New Colombo Plan Scholar, Japan 2027"
+logo = "/media/me/ncp-scholar.png"
+big = true
+link = ""
+when = "Jun 2027 - Feb 2028"
+role = "Australian Government scholarship: language training, exchange semester and internship"
+where = "Japan"
+points = []
 
 [[sections.entries]]
 title = "Nagoya University (NUPACE exchange)"
@@ -159,7 +169,7 @@ link = ""
 when = "2025, 2026"
 role = "Co-counsel, team of two"
 where = "UWA"
-points = ["Prepared and argued defence and prosecution cases, reaching the second round in 2026"]
+points = ["Quarter-finalist in 2026. Prepared and argued both defence and prosecution cases"]
 
 [[sections.entries]]
 title = "Human Appeal Australia"
