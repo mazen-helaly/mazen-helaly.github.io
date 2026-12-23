@@ -1,0 +1,9 @@
++++
+title = "Nostalgia: ghost of days bygone."
+kind = "Poem"
+line = "\"The term 'nostalgia' derives from the Greek works nostos (return), and algos (pain). The literal meaning of nostalgia, then, is the suffering evoked by the dire to return to one's place of origin.\""
+date = "2025-01-31"
+hidden = false
++++
+
+<p>she grabs my leash, still at ease, strolling through my gallery of life.</p><p><br></p><p>on a bed of nails, my will prevails, she marches me... <em>"but what of my wife?"</em><br><br>labyrinthine halls, shocked and at aw, my portraits gleam so bright.</p><p><br></p><p>the laughter of childhood, my mothers sweet home food; artworks absent of strife.<br><br>distracted, bedazzled, my feet yet travel, blood pour on many a knife. </p><p><br></p><p>nostalgia pulls further, she has such fervor, <em>"however can i deny?"</em></p><p><br></p><p>she pushes for more, my feet are so sore, her servant, <em>"i shall oblige."</em><br><br>at gallery's end, nostalgia at hand, into the infinite night.</p><p><br></p><p>for the gallery's door, that had opened before, had vanished out of my sight.</p><p><br></p><p>and with it my future, my dreams, my car... hell, even tonight.</p><p><br></p><p>nostalgia had <strong>tricked</strong> me, swooned me and nicked me, a fool i am for her guise.</p><p><br></p><p>my feet impaled, nostalgia? she's bailed - in the gallery of past i shall die.</p><aside class="file"><a href="/media/writing/nostalgia-poem.webp"></a><p>Original Draft.</p></aside>
