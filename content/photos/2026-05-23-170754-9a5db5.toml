@@ -1,4 +1,5 @@
-image = ["/media/photos/2026-05-23-170754-9a5db5.jpg"]
-title = ""
-date = 2026-05-23
+image = [ "/media/photos/2026-05-23-170754-9a5db5.jpg" ]
+title = "Bubble Bath"
+date = "2026-07-20"
 hidden = false
+front = false
