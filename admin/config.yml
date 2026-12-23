@@ -360,7 +360,6 @@ singletons:
               - { name: where, label: Second line on the right, widget: string, required: false }
               - { name: link, label: Link the title to, widget: string, required: false, hint: 'For example: /work/sumobot/' }
               - { name: logo, label: Logo beside the title, widget: image, required: false, hint: Shows on the page only and not in the PDF. A small square one works best. Check that the place lets you use its logo. }
-              - { name: big, label: Show that logo bigger, widget: boolean, default: false, required: false, hint: For a badge with words in it. }
               - { name: points, label: Bullets, widget: list, required: false, field: { name: point, label: Bullet, widget: string, hint: 'Start with what you did. One line each. To link some words, write them like this: [arcade machine](/work/arcade/)' } }
           - name: rows
             label: Rows, for a list like Skills

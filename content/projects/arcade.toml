@@ -29,8 +29,20 @@ caption = "A draft of the case, from my sketch and the real part sizes. Drag to 
 name = "model"
 
 [[blocks]]
-type = "note"
-text = "Your video of the hardware running goes here"
+type = "photos"
+caption = "Trying the parts out on my desk: everything wired together, one of the buttons, and the joystick in a cardboard box, flying my ship. The game on the small screen isn't mine."
+
+[[blocks.items]]
+video = "/media/videos/arcade-bench.mp4"
+caption = "The screen, buttons and joystick wired together on my desk"
+
+[[blocks.items]]
+video = "/media/videos/arcade-button.mp4"
+caption = "Shooting with one of the arcade buttons"
+
+[[blocks.items]]
+video = "/media/videos/arcade-joystick.mp4"
+caption = "Flying my ship with the joystick"
 
 [[blocks]]
 type = "text"

@@ -14,11 +14,10 @@ points = ["High Distinctions in Data Structures & Algorithms, Introduction to La
 
 [[sections.entries]]
 title = "New Colombo Plan Scholar, Japan 2027"
-logo = "/media/me/ncp-scholar.png"
-big = true
+logo = "/media/me/ncp.png"
 link = ""
 when = "Jun 2027 - Feb 2028"
-role = "Australian Government scholarship: language training, exchange semester and internship"
+role = "An Australian Government initiative: language training, exchange semester and internship"
 where = "Japan"
 points = []
 

@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="en-AU">
+<html lang="en-AU"{% block unlit %}{% endblock %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{{ title }}{% if title != site.name %} - {{ site.name }}{% endif %}</title>
 <meta name="description" content="{{ desc }}">
 <meta name="theme-color" content="{% block theme %}#ffffff{% endblock %}">
+<script>{const h=document.documentElement;h.dataset.own=h.classList.contains("unlit")?"dark":"light";try{const t=localStorage.getItem("tone");if(t)h.classList.toggle("unlit",t==="dark")}catch{/* private window */}}</script>
 <link rel="canonical" href="{{ site.url }}/{{ url }}">
 <meta property="og:title" content="{{ title }}{% if title != site.name %} - {{ site.name }}{% endif %}">
 <meta property="og:description" content="{{ desc }}">

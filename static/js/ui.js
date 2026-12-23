@@ -92,13 +92,14 @@ const note = bar => {
   $(bar, '[data-share]').addEventListener('click', async e => { buzz(); const b = e.currentTarget; try { if (navigator.share && !mouse) await navigator.share({ title: document.title, url: location.href }); else { await navigator.clipboard.writeText(location.href); b.setAttribute('aria-label', 'Link copied'); b.animate([{ transform: 'none' }, { transform: 'translateY(-5px)' }, { transform: 'none' }], 320); } } catch { /* closed without sharing */ } });
 };
 
-// The dark poems have a lamp. The choice is kept in the visitor's own browser and holds for all of them.
+// Dark or light, on every page. The choice is kept in the visitor's own browser and holds everywhere, until they put a page back to how it normally looks.
 const lamp = b => {
-  const h = document.documentElement, meta = $(document, 'meta[name=theme-color]'), set = lit => { h.classList.toggle('lit', lit); b.setAttribute('aria-pressed', lit); b.setAttribute('aria-label', lit ? 'Dark page' : 'Light page'); meta.content = getComputedStyle(document.body).getPropertyValue('--paper').trim(); };
-  const kept = () => { try { return localStorage.getItem('poems') === 'light'; } catch { return h.classList.contains('lit'); } }, again = () => set(kept()); again(); addEventListener('pageshow', again); document.addEventListener('prerenderingchange', again);
+  const h = document.documentElement, meta = $(document, 'meta[name=theme-color]');
+  const set = dark => { h.classList.toggle('unlit', dark); b.setAttribute('aria-label', dark ? 'Make the page light' : 'Make the page dark'); meta.content = getComputedStyle(document.body).getPropertyValue('--paper').trim(); };
+  const again = () => { try { set((localStorage.getItem('tone') || h.dataset.own) === 'dark'); } catch { set(h.classList.contains('unlit')); } }; again(); addEventListener('pageshow', again); document.addEventListener('prerenderingchange', again);
   b.addEventListener('click', async () => {
-    buzz(); const lit = !h.classList.contains('lit'); try { localStorage.setItem('poems', lit ? 'light' : 'dark'); } catch { /* private window */ } if (!document.startViewTransition || calm) { set(lit); return; }
-    const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)); h.classList.add('flip'); const t = document.startViewTransition(() => set(lit));
+    buzz(); const dark = !h.classList.contains('unlit'), tone = dark ? 'dark' : 'light'; try { tone === h.dataset.own ? localStorage.removeItem('tone') : localStorage.setItem('tone', tone); } catch { /* private window */ } if (!document.startViewTransition || calm) { set(dark); return; }
+    const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)); h.classList.add('flip'); const t = document.startViewTransition(() => set(dark));
     try { await t.ready; h.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 620, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' }); await t.finished; } catch { /* skipped */ } h.classList.remove('flip');
   });
 };

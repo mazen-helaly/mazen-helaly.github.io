@@ -5,20 +5,16 @@
 @font-face{font-family:Notes;src:url(../fonts/inter-notes-italic.woff2) format("woff2");font-weight:400 700;font-style:italic;font-display:swap}
 @font-face{font-family:Tethered;src:url(../fonts/open-sans-tethered.woff2) format("woff2");font-weight:300;font-style:italic;font-display:swap}
 
-/* Dark, like the pictures, bar and footer included. The lamp button turns the page light, and then the site's usual colours take over. */
+/* These start dark, like the pictures, bar and footer included. The switch in the bar turns them light, like any other page. */
 .dark{--paper:#faf7f1;--art:#1b1614;--art2:#6d635b;--sign:#8d847b;--soft:#7b7169;--rule:#b3a99e;--c1:#efeae1;--c2:#e9e3d8;--b1:#e8564c;--b2:#c02522;--b3:#8f1315;--b4:#8d847b;--b5:#ffc2b8;--box2:#cfc9c0;background:var(--paper)}
-:root:not(.lit) .dark{--paper:#161616;--accent:#e9dfd0;--ink:#f7f5f1;--grey:#a39b92;--line:#2d2b29;--edge:#3a3734;--cream:#201f1e;--wash:#1d1c1b;--brown:#c9b9a4;--tan:#4b4641;--art:#eeebe7;--art2:#b9b5af;--sign:#77726c;--soft:#918b85;--rule:#6b6763;--c1:#222;--c2:#272727;--b1:#5b2320;--b2:#3d1614;--b3:#241011;--b4:#3a3533;--b5:#7a3a34;--box2:#d2d2d2;color-scheme:dark}
-.dark{color:var(--ink)}html:has(.dark){background:#161616}html:has(.look-notes){background:#000}html.lit:has(.dark){background:#faf7f1}html.lit:has(.look-notes){background:#fff}
+:root.unlit .dark{--paper:#161616;--accent:#e9dfd0;--ink:#f7f5f1;--grey:#a39b92;--line:#2d2b29;--edge:#3a3734;--cream:#201f1e;--wash:#1d1c1b;--brown:#c9b9a4;--tan:#4b4641;--art:#eeebe7;--art2:#b9b5af;--sign:#77726c;--soft:#918b85;--rule:#6b6763;--c1:#222;--c2:#272727;--b1:#5b2320;--b2:#3d1614;--b3:#241011;--b4:#3a3533;--b5:#7a3a34;--box2:#d2d2d2;color-scheme:dark}
+.dark{color:var(--ink)}html:has(.dark){background:#faf7f1}html:has(.look-notes){background:#fff}html.unlit:has(.dark){background:#161616}html.unlit:has(.look-notes){background:#000}
 .dark .top{background:color-mix(in srgb,var(--paper) 82%,#0000)}.dark .top.stuck{box-shadow:0 1px 0 var(--line)}
-:root:not(.lit) .dark ::selection{background:#fff3}:root:not(.lit) .dark .btn.main{background:#e9dfd0;border-color:#e9dfd0;color:#161616}
-:root:not(.lit) .dark :is(.soc i,.more){background:none}:root:not(.lit) .dark .reach :is(.soc i,.more){border-color:var(--edge)}:root:not(.lit) .dark .copy[data-done]{color:#7fc793}:root:not(.lit) .dark .copy em{background:#f7f5f1;color:#161616}
-.dark .tags{justify-content:center;margin:30px auto 0}.dark :is(.top,footer,.onward){--text:Stix,"Times New Roman",serif;font-family:var(--text);font-feature-settings:normal}:root:not(.lit) .dark .tags .st{background:#242322;color:#b5aca2}
-@media (max-width:640px){:root:not(.lit) .dark nav{background:#201f1e}:root:not(.lit) .dark nav :is(a[aria-current],a:active){background:#2d2b29}}
-@media (hover:hover) and (pointer:fine){:root:not(.lit) .dark .btn.main:hover{background:#fff;border-color:#fff}:root:not(.lit) .dark .copy:hover{background:#ffffff14!important}.lamp:hover{color:var(--ink)}}
-.lamp{position:absolute;z-index:2;right:0;top:12px;display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid var(--edge);border-radius:var(--r-m);background:none;color:var(--grey);transition:color .2s,transform .4s var(--spring)}.lamp:active{transform:scale(.88)}.lamp .swap>*{width:21px;height:21px}
-.lit .lamp .swap>:first-child{opacity:0;filter:blur(5px);transform:scale(.45) rotate(-60deg)}.lit .lamp .swap>:nth-child(2){opacity:1;filter:none;transform:none}
-/* The new colour spreads out from the button */
-.flip .top{view-transition-name:none}.flip::view-transition-old(root),.flip::view-transition-new(root){animation:none;mix-blend-mode:normal}.flip::view-transition-new(root){z-index:1}
+:root.unlit .dark ::selection{background:#fff3}:root.unlit .dark .btn.main{background:#e9dfd0;border-color:#e9dfd0;color:#161616}
+:root.unlit .dark :is(.soc i,.more){background:none}:root.unlit .dark .reach :is(.soc i,.more){border-color:var(--edge)}:root.unlit .dark .copy[data-done]{color:#7fc793}:root.unlit .dark .copy em{background:#f7f5f1;color:#161616}
+.dark .tags{justify-content:center;margin:30px auto 0}.dark :is(.top,footer,.onward){--text:Stix,"Times New Roman",serif;font-family:var(--text);font-feature-settings:normal}:root.unlit .dark .tags .st{background:#242322;color:#b5aca2}
+@media (max-width:640px){:root.unlit .dark nav{background:#201f1e}:root.unlit .dark nav :is(a[aria-current],a:active){background:#2d2b29}}
+@media (hover:hover) and (pointer:fine){:root.unlit .dark .btn.main:hover{background:#fff;border-color:#fff}:root.unlit .dark .copy:hover{background:#ffffff14!important}}
 
 .dark main{position:relative}.dark h1{position:relative;font-weight:700;text-align:center;letter-spacing:0}.dark .poem{position:relative}
 .look-hare,.look-balloon,.look-dandelion{--text:Garamond,Garamond,"EB Garamond",Georgia,serif}.look-hare .poem,.look-balloon .poem,.look-dandelion .poem{font-size:21px}
@@ -43,18 +39,18 @@
 .look-dandelion blockquote{position:relative;width:min(350px,100%);margin:44px auto 0!important;padding:14px 0 0!important;border:0;border-top:2px solid var(--rule);color:var(--soft);font-style:normal;text-align:center;line-height:1.4;font-size:.86em}
 .field{position:absolute;left:0;bottom:-34px;pointer-events:none}.field i{position:absolute;left:0;bottom:0;width:196px;aspect-ratio:420/700;background:url(../img/poems/dandelions.webp) 0 0/100% 100%}.field i+i{left:112px;bottom:350px;width:176px;aspect-ratio:520/191;background-image:url(../img/poems/seeds-drift.webp)}.look-dandelion .sign{margin-top:-52px;position:relative}.look-dandelion .sign svg{height:42px}
 
-.lit :is(.seeds,.field){filter:brightness(.4)}
+html:not(.unlit) :is(.seeds,.field){filter:brightness(.4)}
 
 /* it's not a stretch to say... A page of the notes app it was written in. */
-.look-notes{--paper:#fff;--gold:#c48f00;--words:#1c1c1e;--faint:#c7c7cc;--text:Notes,-apple-system,"Helvetica Neue",Arial,sans-serif;font-feature-settings:"cv11"}.look-notes .tags{font-feature-settings:normal}.look-notes .poem.typed p{text-wrap-style:auto}:root:not(.lit) .look-notes{--paper:#000;--cream:#161616;--gold:#dfb13a;--words:#e4e4e4;--faint:#5a5a5c}
-.look-notes main{padding-top:6px}.noted{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:0 -6px;color:var(--gold)}.noted>span,.noted .dim{display:flex;align-items:center;gap:26px}.noted>span:last-child{justify-content:flex-end;gap:16px}.noted svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.noted .off{color:var(--faint)}.noted :is(button,a){display:grid;place-items:center;min-width:44px;height:44px;padding:0;border:0;background:none;color:inherit;font:400 19px Notes,sans-serif;transition:opacity .2s}.noted :is(button,a):active{opacity:.4}.noted a{font-weight:600;font-size:17px;padding:0 6px}.noted .lamp{position:static;color:inherit}.noted .lamp .swap>*{width:23px;height:23px}
+.look-notes{--paper:#fff;--gold:#c48f00;--words:#1c1c1e;--faint:#c7c7cc;--text:Notes,-apple-system,"Helvetica Neue",Arial,sans-serif;font-feature-settings:"cv11"}.look-notes .tags{font-feature-settings:normal}.look-notes .poem.typed p{text-wrap-style:auto}:root.unlit .look-notes{--paper:#000;--cream:#161616;--gold:#dfb13a;--words:#e4e4e4;--faint:#5a5a5c}
+.look-notes main{padding-top:6px}.noted{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:0 -6px;color:var(--gold)}.noted>span,.noted .dim{display:flex;align-items:center;gap:26px}.noted>span:last-child{justify-content:flex-end;gap:16px}.noted svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.noted .off{color:var(--faint)}.noted :is(button,a){display:grid;place-items:center;min-width:44px;height:44px;padding:0;border:0;background:none;color:inherit;font:400 19px Notes,sans-serif;transition:opacity .2s}.noted :is(button,a):active{opacity:.4}.noted a{font-weight:600;font-size:17px;padding:0 6px}
 .stamp{margin:2px auto 0!important;text-align:center;font-size:13.5px;color:#8e8e93}.look-notes .poem{--z:1;margin-top:48px;font-size:calc(17.2px*var(--z));letter-spacing:-.008em;line-height:1.55;color:var(--words);transition:font-size .25s var(--out)}.look-notes .poem :is(h2,h3){margin:.25em 0 .1em;font-size:1.28em;font-weight:700;letter-spacing:-.01em;line-height:1.4}.look-notes .poem strong{font-weight:600}.look-notes .poem u{text-underline-offset:.14em}.look-notes .poem hr{height:1.5px;margin:.5em 0 .9em;border:0;background:var(--words);opacity:.85}
 .caret{display:block;width:2px;height:1.35em;margin-top:.15em;background:var(--gold);animation:caret 1.15s steps(1) infinite}@keyframes caret{50%{opacity:0}}.look-notes .tags{margin-top:70px}
 
 @media (max-width:860px){.balloon{right:-6px}}
 @media (max-width:640px){
 .look-hare .poem,.look-balloon .poem,.look-dandelion .poem{font-size:18px}
-.lamp{top:4px;right:-4px;border-color:#0000}.look-hare h1{margin-top:128px;font-size:2.15em}.look-hare .art{height:auto;margin:2px 0 20px}.look-hare .art svg{position:static;width:112px;margin-left:4px}.leopard{margin:26px 0 0!important}.leopard svg{width:158px!important;margin:0 0 0 auto!important}.look-hare .sign{margin-top:54px}
+.look-hare h1{margin-top:128px;font-size:2.15em}.look-hare .art{height:auto;margin:2px 0 20px}.look-hare .art svg{position:static;width:112px;margin-left:4px}.leopard{margin:26px 0 0!important}.leopard svg{width:158px!important;margin:0 0 0 auto!important}.look-hare .sign{margin-top:54px}
 .sky svg{width:40vw;top:-14px}.sky svg+svg{width:34vw}.look-balloon h1{margin-top:62px;font-size:2.05em;line-height:1.25}.look-balloon .poem{padding-bottom:0}.look-balloon .poem>p{font-size:calc(1em*(1 + (var(--k,1) - 1)*.5))}.balloon{position:static;width:70px;margin:34px 0 0 12px}.look-balloon .sign{margin-top:-34px}
 .look-dandelion h1{font-size:2.1em}.seeds{width:150px;left:auto;right:-10px;top:.55em}.look-dandelion .poem{padding-bottom:300px}.field{bottom:0}.field i{width:142px}.field i+i{left:84px;bottom:252px;width:128px}.look-dandelion .sign{margin-top:-62px}
 .noted{grid-template-columns:auto 1fr}.noted>.dim{gap:18px}.noted .mid{display:none}.noted svg{width:23px;height:23px}.look-notes .poem{margin-top:34px;font-size:calc(17px*var(--z))}}
@@ -68,18 +64,18 @@
 .comma{color:#c2727a}.look-dawn .sum{border:0;padding-bottom:0;margin-bottom:1.9em}.look-dawn .poem{width:min(620px,100%)!important}
 .night{position:relative;padding-top:48px;border-radius:20px 20px 0 0;background:radial-gradient(circle at 11% 22%,#fff6 0 .9px,#0000 1.5px),radial-gradient(circle at 87% 15%,#fff6 0 .8px,#0000 1.4px),radial-gradient(circle at 92% 58%,#fff5 0 .8px,#0000 1.4px),radial-gradient(circle at 7% 66%,#fff5 0 .8px,#0000 1.4px),linear-gradient(#2b2937,#3a3145 60%,#4e3e50);color:#f3ecee}.night ::selection{background:#fff3}
 .teeth{position:absolute;z-index:1;left:0;right:0;top:calc(100% - 1px);height:34px;color:#4e3e50}.teeth svg{display:block;width:100%;height:100%}
-.day{padding-top:58px;padding-bottom:26px;background:linear-gradient(#d9a09f,#ecc8b9 70px,#f7e4d9 210px,#fff)}
+.day{padding-top:58px;padding-bottom:26px;background:linear-gradient(#d9a09f,#ecc8b9 70px,#f7e4d9 210px,var(--paper))}
 
 /* liar, Liar. : the grey page he made it on. The swallowed seeds grow in the breaks. */
-.look-seeds{--paper:#faf7f1}:root:not(.lit) .look-seeds{--paper:#333;--cream:#3c3c3c;--wash:#3a3a3a;--line:#4a4846;--edge:#575451;--grey:#b9b1a8;--tan:#6a645e}html:has(.look-seeds){background:#333}.look-seeds .sum{text-align:center}.look-seeds .poem{line-height:1.5}
+.look-seeds{--paper:#faf7f1}:root.unlit .look-seeds{--paper:#333;--cream:#3c3c3c;--wash:#3a3a3a;--line:#4a4846;--edge:#575451;--grey:#b9b1a8;--tan:#6a645e}html.unlit:has(.look-seeds){background:#333}.look-seeds .sum{text-align:center}.look-seeds .poem{line-height:1.5}
 .look-seeds .tags{margin:0 auto 1.35em}.art.apple{margin:14px auto;color:var(--ink)}.apple-1{width:104px}.apple-2{width:132px}.apple-3{width:min(330px,82%);margin:62px auto 8px!important}.apples{fill:#c9544a}.look-seeds .by{text-align:right;font-size:.84em}
 
 /* of cities and soul : the desert at night. The smoke of a fire climbs until it's stars. */
 @font-face{font-family:Lora;src:url(../fonts/lora-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
-.look-desert{--text:Lora,Georgia,serif;--dune1:#efe6d8;--dune2:#e6dac7}:root:not(.lit) .look-desert{--paper:#191919;--dune1:#24211e;--dune2:#2d2924}html:has(.look-desert){background:#191919}.look-desert h1{text-align:left;font-size:2.1em}.look-desert .tags{justify-content:flex-start;margin:0 auto 1.35em}.look-desert .poem{font-size:18px;line-height:1.72}.verse{position:relative;padding-bottom:64px}.verse>p{position:relative;z-index:1}.look-desert .by{margin-top:2.4em!important;color:var(--soft);font-size:1em}
-.sky-path{position:absolute;right:-70px;top:-190px;bottom:64px;width:330px;color:var(--ink);pointer-events:none;-webkit-mask:linear-gradient(#000 84%,#0000 99%);mask:linear-gradient(#000 84%,#0000 99%)}.sky-path svg{width:100%;height:100%}
+.look-desert{--text:Lora,Georgia,serif;--dune1:#efe6d8;--dune2:#e6dac7}:root.unlit .look-desert{--paper:#191919;--dune1:#24211e;--dune2:#2d2924}html.unlit:has(.look-desert){background:#191919}.look-desert h1{text-align:left;font-size:2.1em}.look-desert .tags{justify-content:flex-start;margin:0 auto 1.35em}.look-desert .poem{font-size:18px;line-height:1.72}.verse{position:relative;padding-bottom:64px}.verse>p{position:relative;z-index:1}.look-desert .by{margin-top:2.4em!important;color:var(--soft);font-size:1em}
+.sky-path{position:absolute;right:-70px;top:-190px;bottom:64px;width:330px;color:var(--ink);pointer-events:none;-webkit-mask:linear-gradient(#000 84%,#0000 99%);mask:linear-gradient(#000 84%,#0000 99%)}.sky-path svg{width:100%;height:100%}.sky-path>svg>path{opacity:.13}.sky-path>svg>path+path{opacity:.08}
 .dunes{position:absolute;bottom:0;left:calc(50% - 50vw);width:100vw;height:150px;pointer-events:none;-webkit-mask:linear-gradient(#000 40%,#0000 97%);mask:linear-gradient(#000 40%,#0000 97%)}.dunes svg{width:100%;height:100%;display:block}.look-desert .doc{margin-top:14px}
-.lit .look-desert .sky-path{color:#6d5a43}
+html:not(.unlit) .look-desert .sky-path{color:#6d5a43}
 
 /* Nostalgia : one frame around the poem, hung on the wall, with its definition underneath as the label */
 .look-gallery .sum{border:0;padding-bottom:0}.look-gallery .poem{margin-top:5.4em}.hung{position:relative}.hung::before,.hung::after{content:"";position:absolute;inset:-34px -44px;border:1px solid #cdb79a;pointer-events:none}.hung::after{inset:-27px -37px;border-color:#e2d5c2}.nail{position:absolute;left:50%;bottom:calc(100% + 34px);width:120px;margin-left:-60px;color:#cdb79a}.nail svg{display:block;width:100%}
@@ -89,7 +85,7 @@
 .look-garden .sum{border:0;padding-bottom:0;margin-bottom:1.1em}.look-garden .art{opacity:.8}.look-garden .art svg{display:block;width:100%;height:26px}.look-garden .vine{margin-bottom:2.2em}.look-garden .sprig{width:152px;margin:2.4em auto 0}
 
 /* insatiable is my love : a bite out of the title, and the crumbs falling away from it */
-.look-bite h1{color:var(--accent);font-size:3em}.bitten{position:relative;display:inline-block;width:.6em;height:.66em;margin-left:-.6em;vertical-align:-.075em}.bitten>svg{display:block;width:.66em;height:.66em;fill:#fff}.crumbs{position:absolute;z-index:1;left:calc(100% + 2px);top:.16em;width:240px;pointer-events:none}.look-bite .poem{line-height:1.7}.crumbs{-webkit-mask:linear-gradient(#000 45%,#0000 88%);mask:linear-gradient(#000 45%,#0000 88%)}
+.look-bite h1{color:var(--accent);font-size:3em}.bitten{position:relative;display:inline-block;width:.6em;height:.66em;margin-left:-.6em;vertical-align:-.075em}.bitten>svg{display:block;width:.66em;height:.66em;fill:var(--paper)}.crumbs{position:absolute;z-index:1;left:calc(100% + 2px);top:.16em;width:240px;pointer-events:none}.look-bite .poem{line-height:1.7}.crumbs{-webkit-mask:linear-gradient(#000 45%,#0000 88%);mask:linear-gradient(#000 45%,#0000 88%)}
 
 /* i hate when... : the chemicals crossed out, and the word "unseen" nearly is */
 .look-lab .lab{position:relative;height:0;color:#8d8379}.look-lab .lab svg{position:absolute;left:calc(100% + 8px);top:-46px;width:min(200px,50vw - 404px);height:auto}.atoms text{font:600 14px var(--ui);fill:currentColor;stroke:none}.cross{stroke:var(--accent);stroke-width:2.1}.unseen{opacity:.3;transition:opacity .8s}.unseen:hover{opacity:1}
@@ -102,8 +98,16 @@
 @media (max-width:640px){
 .night{padding-top:40px;border-radius:16px 16px 0 0}.look-dawn .poem{width:calc(100% + 24px)!important;margin-inline:-12px!important}
 .apple-3{margin-top:44px!important}
-.look-desert{overflow-x:clip}.look-bite main{overflow-x:clip}.sky-path{right:-6px;top:-250px;bottom:60px;width:200px}.sky-path svg{overflow:visible}.sky-path>svg>g{opacity:.5}.sky-path>svg>path{opacity:.17}
+.look-desert{overflow-x:clip}.look-bite main{overflow-x:clip}.sky-path{right:-6px;top:-250px;bottom:60px;width:200px}.sky-path svg{overflow:visible}.sky-path>svg>g{opacity:.5}.sky-path>svg>path,.sky-path>svg>path+path{opacity:.07}
 .look-gallery .poem{margin-top:4.6em}
 .look-lab .lab svg{top:-196px;width:108px}
 .look-bite h1{font-size:2.6em}.crumbs{width:140px;-webkit-mask:linear-gradient(#000 38%,#0000 58%);mask:linear-gradient(#000 38%,#0000 58%)}
 .look-clay .art.ash>svg{top:-40px}}
+
+/* The seven that start light, turned dark */
+@media screen{
+.unlit .day{background:linear-gradient(#6d4c57,#4a3641 80px,#2a2126 230px,var(--paper))}
+.unlit .hung::before,.unlit .hung::after{border-color:#5d4f40}.unlit .hung::after{border-color:#40382f}.unlit .nail{color:#6e5e4c}.unlit .look-gallery .poem blockquote{color:var(--quiet)}
+.unlit .look-lab .lab{color:#8d8379}
+.unlit .look-clay{--clay:#d99772;--wind:#93b7ca}.unlit .look-clay .red{color:#ee7568}.unlit .look-clay .blue{color:#74b6e2}.unlit .look-clay p.ember{color:#a39b92}.unlit .look-clay .ash{color:#5d554d}
+}

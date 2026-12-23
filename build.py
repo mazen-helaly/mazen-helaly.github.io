@@ -568,7 +568,7 @@ def build(preview=False, serve=False):
     def logos(resume):
         """The small logo beside a title on the Resume page. It stays out of the PDF."""
         for i in (i for s in resume.get("sections") or [] for i in s.get("entries") or []):
-            i["pic"] = picture(i.get("logo") or "", (320 if i.get("big") else 160,))
+            i["pic"] = picture(i.get("logo") or "", (160,))
         return resume
 
     def linked(text, root):
