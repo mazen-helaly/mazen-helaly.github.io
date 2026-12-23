@@ -12,7 +12,7 @@ from pathlib import Path
 import markdown
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
-from PIL import Image, ImageOps
+from PIL import Image, ImageFont, ImageOps
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
@@ -73,15 +73,76 @@ def typed(text):
     return finish("".join(out))
 
 
+# Where a long line of a poem may break on a phone: after its punctuation first, then in front of a joining word, so a phrase is never cut in the middle.
+JOINS = r"(?:and|or|but|nor|when|while|where|which|who|that|because|though|if|as|for|from|in|into|on|upon|onto|unto|to|with|within|without|by|at|of|behind|between|through|against|across|amidst|like|than)"
+
+
 def lines(out):
-    """Several lines of a poem in one paragraph each get their own block, so a long one breaks evenly on a phone."""
+    """A poem keeps its own lines. Several in one paragraph each get a block, and every line is marked up into its phrases for narrow screens."""
+    def mark(row):
+        letters, open_tags = [], []  # every letter, with the bold or italics around it
+        for bit in re.split(r"(<[^>]*>)", row):
+            if bit.startswith("</"):
+                open_tags = open_tags[:-1]
+            elif bit.startswith("<"):
+                if re.match(r"<(br|img|hr)\b", bit):
+                    return row
+                open_tags = open_tags + [bit]
+            else:
+                letters += [(c, open_tags) for c in re.findall(r"&\w+;|&#\d+;|.", bit, re.S)]
+        text = "".join(c if len(c) == 1 else "x" for c, _ in letters)
+        fixed = lambda n: any(re.match(r"<(u|s|del|a|code)\b", t) for t in letters[n][1])  # a line under some words would break up
+        cut = lambda pattern, lo, hi: [m.start() for m in re.finditer(pattern, text) if lo < m.start() < hi and not fixed(m.start())]
+
+        def show(lo, hi):
+            html_, now, end = "", [], lambda tags: "".join("</" + re.match(r"<(\w+)", t)[1] + ">" for t in reversed(tags))
+            for c, tags in letters[lo:hi]:
+                if tags is not now and tags != now:
+                    html_ += end(now) + "".join(tags)
+                    now = tags
+                html_ += c
+            return html_ + end(now)
+
+        def split(cuts, lo, hi):
+            ends = [lo] + cuts + [hi]
+            return [(x + (n > 0 and len(text[x:y]) - len(text[x:y].lstrip())), y) for n, (x, y) in enumerate(zip(ends, ends[1:]))]
+
+        def small(lo, hi):
+            some = []
+            for x, y in split(cut(rf"(?<=\w)(?<!\blight)\s+(?={JOINS}\b)|(?<=\blight on)\s+", lo, hi), lo, hi):  # nothing tiny is left to stand on its own
+                if some and (re.fullmatch(JOINS, text[some[-1][0]:some[-1][1]].strip()) or some[-1][1] - some[-1][0] < 4):
+                    some[-1] = (some[-1][0], y)
+                else:
+                    some.append((x, y))
+            if len(some) > 1 and some[-1][1] - some[-1][0] < 11:
+                some[-2:] = [(some[-2][0], some[-1][1])]
+            return " ".join(f'<span class="ph">{show(x, y)}</span>' for x, y in some) if len(some) > 1 else show(lo, hi)
+        lo, hi = len(text) - len(text.lstrip()), len(text.rstrip())
+        big = split(cut(r"(?<=[,;:.!?\u2026\u2014])\s+|(?<=[,;:.!?\u2026][\u201d\u2019])\s+|\s+(?=[-\u2013]\s)", lo, hi), lo, hi)
+        return show(0, lo) + (" ".join(f'<span class="ph">{small(x, y)}</span>' for x, y in big) if len(big) > 1 else small(lo, hi)) + show(hi, len(text))
+
     def part(m):
         bits = m[2].split("<br>")
         whole = all(len(re.findall(r"<(?!/)", x)) == len(re.findall(r"</", x)) for x in bits)
-        if not whole or sum(bool(x.strip()) for x in bits) < 2:
+        if "<img" in m[2] or not re.sub(r"<[^>]+>|\s", "", m[2]):
             return m[0]
-        return m[1] + "".join(f"<span>{x or '<br>'}</span>" for x in bits) + "</p>"
+        if whole and sum(bool(x.strip()) for x in bits) > 1:
+            return m[1] + "".join(f'<span class="ln">{mark(x) if x else "<br>"}</span>' for x in bits) + "</p>"
+        return m[1] + mark(m[2]) + "</p>"
     return re.sub(r"(<p\b[^>]*>)((?:(?!</p>).)*)</p>", part, out, flags=re.S)
+
+
+def phone_size(out, look):
+    """The size of a poem's words on a phone, in px at 390 wide: smaller only when that saves lines from breaking."""
+    file = {"desert": "lora-latin", "hare": "eb-garamond-latin", "balloon": "eb-garamond-latin", "dandelion": "eb-garamond-latin"}.get(look, "stix-two-text-latin-400-normal")
+    try:
+        font = ImageFont.truetype(ROOT / "static" / "fonts" / f"{file}.woff2", 100)
+    except OSError:
+        return 17.5
+    rows = [html.unescape(re.sub(r"<[^>]+>", "", x)).strip() for x in re.split(r"</p>|<br>|</span><span class=\"ln\">", str(out).split("<figure")[0])]
+    wide = [font.getlength(x) / 100 for x in rows if x]
+    cost = lambda px: sum(max(0, -(-w * px // 350) - 1) for w in wide) / max(1, len(wide)) + (18 - px) * .06
+    return min((n / 4 for n in range(72, 63, -1)), key=cost)
 
 
 def finish(out):
@@ -321,7 +382,7 @@ def shelf(about):
     if about.get("reading") and about.get("goodreads"):
         try:
             who = re.search(r"\d+", str(about["goodreads"]))[0]
-            raw = get(f"https://www.goodreads.com/review/custom_widget/{who}.widget?shelf=currently-reading&num_books=3&show_author=1&show_cover=1&show_title=1").decode("utf-8")
+            raw = get(f"https://www.goodreads.com/review/custom_widget/{who}.widget?shelf=currently-reading&num_books=20&show_author=1&show_cover=1&show_title=1").decode("utf-8")
             if "gr_custom_container_" not in raw:
                 raise ValueError("Goodreads sent something else")
             raw = raw.replace('\\"', '"').replace("\\/", "/").replace("\\'", "'").replace("\\n", "\n")
@@ -365,6 +426,11 @@ def shelf(about):
     return {"books": [dress_up(b) for b in now["books"]] if about.get("reading") else [], "films": [dress_up(f) for f in now["films"]] if about.get("watching") else []}
 
 
+# The poems with their own design. The first four follow a picture Mazen made of the whole page, so their labels go underneath.
+PAGES, LOOKS = ("hare", "balloon", "notes", "dandelion"), ("dawn", "seeds", "desert", "gallery", "garden", "bite", "lab", "clay")
+DARK = PAGES + ("seeds", "desert")
+
+
 def drawing(name):
     return (ROOT / "templates/art" / f"{name}.svg").read_text("utf-8")
 
@@ -376,6 +442,11 @@ def heading(title, look):
         t = re.sub(r"\bme\b", f'<span class="perch">me<i aria-hidden="true">{drawing("hare")}</i></span>', t, count=1)
     if look == "balloon":
         t = t.replace("Rubber", f'<span class="rubber"><span class="hush">Rubber</span>{drawing("rubber")}</span>', 1).replace("Tethered-", '<span class="nobr"><span class="tethered">Tethered</span>-', 1).replace("Souls", "Souls</span>" if "Tethered-" in title else "Souls", 1)
+    if look == "bite":
+        *most, last = t.split(" ")
+        t = " ".join(most + [f'<span class="nobr">{last}<i class="bitten" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M16 0c-4 6-1 12 5 13-3 7 3 13 9 11 0 8 8 11 13 7 3 6 10 7 17 5V0z"/></svg><i class="crumbs">{drawing("crumbs")}</i></i></span>'])
+    if look == "dawn" and t.endswith(","):
+        t = t[:-1] + '<span class="comma">,</span>'
     return Markup(t)
 
 
@@ -393,6 +464,48 @@ def dress(out, look):
         lines = [re.sub(r"^\s*<(p|h2|h3|blockquote)\b(?: style=\"([^\"]*)\")?", lambda m: f'<{m[1]} style="{m[2] or ""}{"" if not m[2] or m[2].rstrip().endswith(";") else ";"}--k:{size(n):.3f}"', x) for n, x in enumerate(lines)]
     if look == "notes":
         lines = ["<hr>" if re.fullmatch(r"<p[^>]*>\s*[-\u2013\u2014_]{3,}\s*</p>", x.strip()) else x for x in lines] + ['<i class="caret" aria-hidden="true"></i>']
+    art = lambda name, cls="": f'<div class="art {name.split("-")[0]} {cls or name}" aria-hidden="true">{drawing(name)}</div>'
+    words = lambda x: html.unescape(re.sub(r"<[^>]+>", "", x)).lower()
+    first = next((n for n, x in enumerate(lines) if words(x).strip()), 0)
+    find = lambda *some: next((n for n, x in enumerate(lines) if any(t in words(x) for t in some)), None)  # a drawing sits beside its line, wherever that line ends up
+    end = next((n for n, x in enumerate(lines) if "<figure" in x), len(lines))
+    if look == "dawn":  # the night, its teeth, and the morning underneath
+        turn = find("then plant your feet")
+        if turn is None:
+            blank = [n for n, x in enumerate(lines[:end]) if empty(x)]
+            turn = blank[len(blank) // 3] + 1 if blank else first
+        lines = ['<div class="night">'] + lines[:turn] + [f'<i class="teeth" aria-hidden="true">{drawing("teeth")}</i></div><div class="day">'] + lines[turn:end] + ["</div>"] + lines[end:]
+    if look == "seeds":  # the breaks grow: seeds, sprouts, and the tree at the end
+        stars = [n for n, x in enumerate(lines) if re.fullmatch(r"\s*[*\u2217]\s*[*\u2217]\s*[*\u2217]\s*", words(x))]
+        for k, n in enumerate(stars[:2]):
+            lines[n] = art(f"apple-{k + 1}")
+        lines.insert(end, art("apple-3") + '<p class="by">Mazen Helaly</p>')
+    if look == "desert":
+        lines = [f'<div class="verse"><div class="dunes" aria-hidden="true">{drawing("desert-dunes")}</div><div class="sky-path" aria-hidden="true">{drawing("desert-sky")}</div>'] + lines[:end] + ['<p class="by">~ mazen helaly</p></div>'] + lines[end:]
+    if look == "gallery":
+        for k, some in enumerate((("but what of my wife",), ("labyrinthine",), ("sweet home food",), ("on many a knife",), ("infinite night",), ("had vanished",), ("nostalgia had",))):
+            n = find(*some)
+            if n is not None:
+                lines[n] = re.sub(r"(?=<p\b)", lambda m: art(f"gallery-{k + 1}", f"g{k + 1}"), lines[n], count=1)
+    if look == "garden":
+        for k, some in enumerate((("i tilled",), ("and i waited",), ("how shameful",), ("and so i waited",), ("how fleetingly",), ("morning dew",), ("passed again.",))):
+            n = find(*some)
+            if n is not None:
+                lines[n] = art(f"garden-{k + 1}", f"g{k + 1}") + lines[n]
+    if look == "bite":
+        lines.insert(end, art("crown"))
+    if look == "lab":
+        for k, some in enumerate((("chemicals in vessels",), ("promise of defeat",), ("chemicals can",))):
+            n = find(*some)
+            if n is not None:
+                lines[n] = art(f"lab-{k + 1}") + lines[n]
+        lines = [re.sub(r"\bunseen\b", '<span class="unseen">unseen</span>', x) if "<figure" not in x else x for x in lines]
+    if look == "clay":  # left is the clay, right is the wind, and the middle is ash
+        side = lambda x: "wind" if "right" in x[:60] else "ember" if "center" in x[:60] else "clay"
+        lines = [re.sub(r"^\s*<p", f'<p class="{side(x)}"', x) if x.lstrip().startswith("<p") and not empty(x) else x for x in lines]
+        lines = [re.sub(r"\bred\b", '<b class="red">red</b>', re.sub(r"\bblue\b", '<b class="blue">blue</b>', x)) if "<figure" not in x else x for x in lines]
+        lines.insert(end, art("phoenix") + '<p class="by">Mazen Helaly</p>')
+        lines.insert(first, art("ash"))
     return Markup("".join(lines))
 
 
@@ -410,10 +523,13 @@ def own_writing(check=False):
         if check or head.get("hidden"):
             continue
         poem, new = head.get("kind") == "Poem", parts[2].lstrip().startswith("<")
-        look = head.get("look") if head.get("look") in ("hare", "balloon", "notes", "dandelion") else ""
+        look = head.get("look") if head.get("look") in PAGES + LOOKS else ""
         body = re.sub(r"(?<=\S)[ \t]*\n(?=\S)", "  \n", parts[2]) if poem else parts[2]
         out.append({"title": head.get("title") or f.stem, "subtitle": head.get("line") or "", "date": day(head.get("date")) or dt.date.min, "dated": bool(day(head.get("date"))), "wide": bool(head.get("wide")), "slug": f.stem, "url": f"writing/{f.stem}/", "here": True, "kind": head.get("kind") or "Essay", "poem": poem, "typed": new, "html": Markup(lines(typed(parts[2])) if poem else typed(parts[2])) if new else md(body),
-                    "look": look, "heading": heading(head.get("title") or f.stem, look), "split": bool(head.get("divider")), "pinned": bool(head.get("pinned")), "order": head.get("order"), "time": head.get("time") or ""})
+                    "look": look, "heading": heading(head.get("title") or f.stem, look), "split": bool(head.get("divider")), "pinned": bool(head.get("pinned")), "order": head.get("order"), "time": head.get("time") or "", "page": look in PAGES, "dark": look in DARK})
+        if poem and new:
+            out[-1]["phone"] = phone_size(out[-1]["html"], look)
+            out[-1]["html"] = Markup(str(out[-1]["html"]).replace('sizes="(max-width:800px) 100vw, 760px"', 'sizes="380px"'))  # the pictures under a poem are small
         if look:
             out[-1]["html"] = dress(out[-1]["html"], look)
     # The order on the Writing page: pinned first, then the order set in the editor. Anything that hasn't been given a place yet goes above the rest, newest first.

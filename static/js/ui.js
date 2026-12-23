@@ -74,6 +74,17 @@ const gallery = bar => {
   lays.forEach(b => b.addEventListener('click', () => pick('lay', b.dataset.lay))); kinds.forEach(b => b.addEventListener('click', () => pick('kind', b.dataset.kind))); sort.addEventListener('change', () => { buzz(); pick('sort', sort.value); }); show();
 };
 
+// The receipt. The top of it sticks out of the printer, and pressing the printer feeds out the rest, a line at a time.
+const till = b => {
+  const feed = b.previousElementSibling, paper = $(feed, '.receipt'), t = $(b, '.say'), label = t.textContent; t.dataset.say = label; let run;
+  b.addEventListener('click', () => {
+    if (run) return; const on = b.getAttribute('aria-expanded') !== 'true', from = feed.offsetHeight; b.setAttribute('aria-expanded', on); feed.classList.toggle('out', on); const to = feed.offsetHeight; if (calm) { say(t, on ? 'Put it away' : label); return; }
+    b.dataset.busy = 1; say(t, on ? 'Printing' : 'Putting it away'); buzz(on ? Array.from({ length: 24 }, (_, i) => i % 2 ? 48 : 5) : 8); const lines = Math.round(Math.abs(to - from) / 19);
+    run = feed.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: on ? lines * 46 : 520, easing: on ? `steps(${lines})` : 'cubic-bezier(.4,0,.2,1)' });
+    run.finished.catch(() => {}).then(() => { run = null; delete b.dataset.busy; say(t, on ? 'Put it away' : label); if (!on && b.getBoundingClientRect().top < 0) b.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+  });
+};
+
 // The poem set out like a note: Aa makes the words bigger, and the share button shares the page or copies its address.
 const note = bar => {
   const poem = $(document, '.poem'), z = [1, 1.14, 1.3, .9]; let n = 0;
@@ -121,7 +132,7 @@ const menu = b => {
 const morph = fn => document.startViewTransition && !calm ? document.startViewTransition(fn) : (fn(), null);
 let list = [], at = 0, busy = false; const dlg = () => $(document, '#photo'), pic = () => $(dlg(), 'img');
 const load = async n => { const a = list[(n + list.length) % list.length], i = new Image(); i.src = a.href; await i.decode().catch(() => {}); return a; };
-const put = a => { at = list.indexOf(a); const im = pic(); im.src = a.href; im.alt = $(a, 'img').alt; im.style.transform = im.style.opacity = ''; $(dlg(), 'p').textContent = a.dataset.caption || ''; for (const b of $$(dlg(), '.nx')) b.hidden = list.length < 2; if (list.length > 1) { load(at + 1); load(at - 1); } };
+const put = a => { at = list.indexOf(a); const im = pic(); im.src = a.href; im.alt = $(a, 'img').alt; im.style.transform = im.style.opacity = ''; const cap = $(dlg(), 'p'); cap.textContent = a.dataset.caption || ''; if (a.dataset.tag) { const t = document.createElement('em'); t.className = 'st kind'; t.dataset.k = a.dataset.tag; t.textContent = a.dataset.tag; cap.prepend(t); } for (const b of $$(dlg(), '.nx')) b.hidden = list.length < 2; if (list.length > 1) { load(at + 1); load(at - 1); } };
 const open = async a => {
   if (busy) return; busy = true; const box = a.closest('.photos,.strip,.fig') || document; list = $$(box, 'a[data-photo]').filter(x => x.offsetWidth); put(await load(list.indexOf(a))); const d = dlg(), im = pic(), th = $(a, 'img'); d.style.setProperty('--dim', 1);
   th.style.viewTransitionName = 'photo'; const t = morph(() => { th.style.viewTransitionName = ''; im.style.viewTransitionName = 'photo'; d.showModal(); }); await t?.finished.catch(() => {}); im.style.viewTransitionName = ''; busy = false;
@@ -175,7 +186,7 @@ const jump = doc => {
 
 export const initUI = (r = document) => {
   const each = (s, f) => $$(r, s).forEach(e => once(e) && f(e));
-  each('.seg', glide); each('.copy', copy); each('.getpdf', pdf); each('.heart', heart); each('.more', more); each('.menu', menu); each('.show', gallery); each('.noted', note); each('.lamp', lamp); each('.kit>summary', k => k.addEventListener('click', () => buzz())); each('.note-form', form); each('#photo', swipe); each('.written', jump); each('.th img,.strip img,.photos img,.pics img,.duo img,.less img', settle); if (mouse && !calm) each('.soc', magnet);
+  each('.seg', glide); each('.copy', copy); each('.getpdf', pdf); each('.heart', heart); each('.more', more); each('.menu', menu); each('.show', gallery); each('.noted', note); each('.lamp', lamp); each('.printer', till); each('.note-form', form); each('#photo', swipe); each('.written', jump); each('.th img,.strip img,.photos img,.pics img,.duo img,.less img', settle); if (mouse && !calm) each('.soc', magnet);
   initSheets(r); last = scrollY; bar();
   // The name and photo reveal themselves once per visit, not on every return to the front page.
   if ($(r, '.intro') && !calm) try { if (!sessionStorage.getItem('seen')) { sessionStorage.setItem('seen', 1); document.body.classList.add('fresh'); setTimeout(() => document.body.classList.remove('fresh'), 1300); } } catch { /* private window */ }

@@ -13,7 +13,8 @@ export const buzz = (ms = 8) => {
 
 // Change some words: the old ones slide out behind a mask while the new ones slide in.
 export const say = (el, text) => {
-  if (el.dataset.say === text) return; const first = el.dataset.say === undefined, was = el.dataset.say; el.dataset.say = text; if (first || calm || !el.offsetWidth) { el.textContent = text; return; }
+  if (el.dataset.say === text) return; const bare = s => (s || '').replace(/\d+/g, '#'); if (bare(el.dataset.say) === bare(text)) { el.dataset.say = text; const t = el.querySelector('.in') || el; t.textContent = text; return; } // only a number changed
+  const first = el.dataset.say === undefined, was = el.dataset.say; el.dataset.say = text; if (first || calm || !el.offsetWidth) { el.textContent = text; return; }
   const a = document.createElement('span'), b = document.createElement('span'); a.className = 'out'; a.setAttribute('aria-hidden', 'true'); a.textContent = was; b.className = 'in'; b.textContent = text; el.classList.add('roll'); el.replaceChildren(b, a);
   clearTimeout(el.sayT); el.sayT = setTimeout(() => { el.classList.remove('roll'); el.textContent = el.dataset.say; }, 380);
 };

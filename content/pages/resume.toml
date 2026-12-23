@@ -60,7 +60,7 @@ link = ""
 when = "2024 - present"
 role = "Embedded, CAD and fabrication projects"
 where = "Perth, WA"
-points = ["Building a battery-powered 13.3-inch [e-ink wall display](/work/inkframe/): an ESP32 that sleeps between updates, 18650 cells and a 3D-printed housing", "Wired a Raspberry Pi [arcade machine](/work/arcade/) with a touch display, USB arcade controls and an RFID card reader. The case and game are in progress", "Built a Bluetooth force-measurement rig (ESP32, HX711 amplifier, S-type load cell) that streams readings to a phone app", "Designed a cantilevered [steel bed frame](/work/floating-bed/) for a 150 kg corner load, sized by hand and checked with finite element analysis", "Next: a [VR glove](/work/vr-glove/) that stops your fingers on virtual objects, so you can feel what you're holding"]
+points = ["Building a battery-powered 13.3-inch [e-ink wall display](/work/inkframe/): an ESP32 that sleeps between updates, 18650 cells and a 3D-printed housing", "Wired a Raspberry Pi [arcade machine](/work/arcade/) with a touch display, USB arcade controls and an RFID card reader. The case and game are in progress", "Built a Bluetooth force-measurement rig (ESP32, HX711 amplifier, S-type load cell) that streams readings to a phone app", "Designed a cantilevered steel bed frame for a 150 kg corner load, sized by hand and checked with finite element analysis", "Next: a [VR glove](/work/vr-glove/) that stops your fingers on virtual objects, so you can feel what you're holding"]
 
 [[sections.entries]]
 title = "Perth Housing Affordability Review"

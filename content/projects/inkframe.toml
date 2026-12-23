@@ -35,7 +35,7 @@ text = "## Goal\n\nMake an E-ink display picture frame that, at a glance, tells 
 
 [[blocks]]
 type = "built_in"
-caption = "The actual pictures the frame shows, filled with sample data. Change the page to see the screen flash the way e-ink does, or point at a tile to see how the page is split up."
+caption = "Two pages for the frame, in the greys of the real panel and filled with sample data. Switch between them, or point at a tile to see how the page is split up."
 name = "screens"
 
 [[blocks]]

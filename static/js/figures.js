@@ -5,7 +5,7 @@ const $ = (r, s) => r.querySelector(s), $$ = (r, s) => [...r.querySelectorAll(s)
 const el = (n, a = {}, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; };
 const pts = a => a.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
 const rad = d => d * Math.PI / 180;
-const watch = (svg, draw) => { const ro = new ResizeObserver(() => { if (svg.clientWidth) draw(); }); ro.observe(svg); };
+const watch = (svg, draw) => { let w = 0; new ResizeObserver(() => { if (svg.clientWidth && svg.clientWidth !== w) { w = svg.clientWidth; draw(); } }).observe(svg); };
 const arrow = (x1, y1, x2, y2, c) => { const g = el('g', { class: c }), a = Math.atan2(y2 - y1, x2 - x1), h = 12; g.append(el('line', { x1, y1, x2: x2 - Math.cos(a) * h * .8, y2: y2 - Math.sin(a) * h * .8 }), el('polygon', { points: pts([[x2, y2], [x2 - h * Math.cos(a - .42), y2 - h * Math.sin(a - .42)], [x2 - h * Math.cos(a + .42), y2 - h * Math.sin(a + .42)]]) })); return g; };
 
 // SumoBot: what each sensor height can see. Heights, tilts and the 25 degree cone are the real ones.
@@ -72,13 +72,13 @@ export const fly = (psi, ml, cd) => {
 F.rocket = root => {
   const svg = $(root, 'svg'), S = $(root, 'input'), bs = $$(root, '[data-n]'); let n = 0;
   const draw = () => {
-    const q = SHOTS[n], ref = fly(q.psi, q.ml, .6347), cd = +S.value, p = fly(q.psi, q.ml, cd), r = p.at(-1)[0], w = svg.clientWidth, XM = 56, k = (w - 34) / XM, hgt = 20 * k + 64, X = x => 12 + x * k, Y = y => hgt - 40 - y * k;
+    const q = SHOTS[n], ref = q.ref ||= fly(q.psi, q.ml, .6347), cd = +S.value, p = fly(q.psi, q.ml, cd), r = p.at(-1)[0], w = svg.clientWidth, XM = 56, k = (w - 34) / XM, hgt = 20 * k + 64, X = x => 12 + x * k, Y = y => hgt - 40 - y * k;
     svg.setAttribute('viewBox', `0 0 ${w} ${hgt}`); svg.style.height = hgt + 'px'; svg.replaceChildren();
     for (let m = 0; m <= 50; m += 10) svg.append(el('line', { x1: X(m), x2: X(m), y1: Y(0), y2: Y(0) + 7, class: 'tick' }), el('text', { x: X(m), y: Y(0) + 25, class: 'lab dim', 'text-anchor': m ? 'middle' : 'start' }, m + ' m'));
     svg.append(el('line', { x1: 0, x2: w, y1: Y(0), y2: Y(0), class: 'ink' }), el('polyline', { points: pts(ref.map(c => [X(c[0]), Y(c[1])])), class: 'ref' }), el('polyline', { points: pts(p.map(c => [X(c[0]), Y(c[1])])), class: 'path' }));
     const fx = X(q.land); svg.append(el('line', { x1: fx, x2: fx, y1: Y(0), y2: Y(0) - 46, class: 'ink' }), el('path', { d: `M${fx} ${Y(0) - 46}l26 8-26 9z`, class: 'flag' + (Math.abs(r - q.land) < .6 ? ' hit' : '') }), el('text', w < 560 ? { x: fx - 9, y: Y(0) - 12, class: 'lab sm', 'text-anchor': 'end' } : { x: fx + 6, y: Y(0) - 54, class: 'lab' }, `Landed, ${q.land} m`), el('circle', { cx: X(r), cy: Y(0), r: 7, class: 'land' }));
     const hit = Math.abs(r - q.land) < .6, st = $(root, '.state'); $(root, 'output').textContent = cd.toFixed(2); $(root, '[data-r]').textContent = r.toFixed(1) + ' m'; $(root, '[data-less]').textContent = hit ? 'predicted. That matches where it landed.' : `predicted, ${Math.abs(r - q.land).toFixed(1)} m ${r > q.land ? 'too far' : 'too short'}`;
-    if (hit && !st.classList.contains('hit')) buzz(12); st.classList.toggle('hit', hit);
+    if (hit && !st.classList.contains('hit')) navigator.vibrate?.(12); st.classList.toggle('hit', hit);
     bs.forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === n));
   };
   bs.forEach(b => b.onclick = () => { n = +b.dataset.n; draw(); }); S.oninput = draw; watch(svg, draw);
@@ -170,21 +170,17 @@ F.sprites = async root => {
   new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) wake(); }).observe(root);
 };
 
-// E-ink: change the page and it flashes like the real panel. Point at a tile to find it. Boxes are the 12 x 8 grid from config.toml.
+// E-ink: one page fades into the other. Point at a tile to find it. Boxes are the 12 x 8 grid the frame lays its tiles out on.
 F.screens = root => {
-  const im = $(root, 'img'), hl = $(root, '.hl'), fl = $(root, '.flash'), bs = $$(root, '[data-page]'), chips = $(root, '.chips');
-  const T = { today: [['Date', 0, 0, 7, 3], ['Weather', 7, 0, 5, 5], ['Calendar', 0, 3, 7, 3], ['To do', 7, 5, 5, 3], ['Quote', 0, 6, 7, 2]], week: [['Calendar', 0, 0, 7, 8], ['Countdown', 7, 0, 5, 3], ['Daylight', 7, 3, 5, 2], ['Quote', 7, 5, 5, 3]] };
-  const show = t => { hl.dataset.on = !!t; if (t) Object.assign(hl.style, { left: t[1] / .12 + '%', top: t[2] / .08 + '%', width: t[3] / .12 + '%', height: t[4] / .08 + '%' }); $$(chips, 'button').forEach(b => b.classList.toggle('on', !!t && b.textContent === t[0])); };
-  let page, busy;
-  const set = async (b, quick) => {
-    if (busy || b.dataset.page === page) return; page = b.dataset.page; bs.forEach(x => x.setAttribute('aria-pressed', x === b)); show();
-    chips.replaceChildren(...T[page].map(t => { const c = document.createElement('button'); c.type = 'button'; c.textContent = t[0]; c.onpointerenter = c.onfocus = c.onclick = () => show(t); c.onpointerleave = c.onblur = () => show(); return c; }));
-    if (quick) return; busy = true; const w = ms => new Promise(r => setTimeout(r, ms)), next = new Image(); next.src = b.dataset.src; await next.decode().catch(() => {});
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { im.src = b.dataset.src; busy = false; return; }
-    for (const [c, ms] of [['#111', 170], ['#e9e8e2', 190], ['#111', 170]]) { fl.style.background = c; fl.style.opacity = 1; await w(ms); } im.src = b.dataset.src; fl.style.opacity = 0; busy = false;
+  const paper = $(root, '.paper'), [day, wk] = $$(paper, 'img'), hl = $(root, '.hl'), bs = $$(root, '[data-page]'), chips = $(root, '.chips');
+  const T = { today: [['Date', 0, 0, 7, 3], ['Weather', 7, 0, 5, 5], ['Calendar', 0, 3, 7, 3], ['To do', 7, 5, 5, 3], ['Quote', 0, 6, 7, 2]], week: [['The week', 0, 0, 12, 5], ['Photo', 0, 5, 4.17, 3], ['Daylight', 4.17, 5, 3.57, 3], ['Moon', 7.74, 5, 2, 3], ['Countdown', 9.74, 5, 2.26, 3]] };
+  let page; const show = t => { hl.dataset.on = !!t; if (t) Object.assign(hl.style, { left: t[1] / .12 + '%', top: t[2] / .08 + '%', width: t[3] / .12 + '%', height: t[4] / .08 + '%' }); $$(chips, 'button').forEach(b => b.classList.toggle('lit', !!t && b.textContent === t[0])); };
+  const set = p => {
+    if (p === page) return; const first = !page; page = p; paper.dataset.page = p; day.ariaHidden = p !== 'today'; wk.ariaHidden = p === 'today'; bs.forEach(x => x.setAttribute('aria-pressed', x.dataset.page === p)); show();
+    chips.replaceChildren(...T[p].map(t => { const c = document.createElement('button'); c.type = 'button'; c.textContent = t[0]; c.onpointerenter = c.onfocus = c.onclick = () => show(t); c.onpointerleave = c.onblur = () => show(); return c; })); if (!first && !calm) chips.animate([{ opacity: 0 }, { opacity: 1 }], 420);
   };
-  const at = e => { const r = im.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 12, y = (e.clientY - r.top) / r.height * 8; show(T[page].find(t => x >= t[1] && x < t[1] + t[3] && y >= t[2] && y < t[2] + t[4])); };
-  im.parentElement.addEventListener('pointermove', at); im.parentElement.addEventListener('pointerleave', () => show()); bs.forEach(b => b.onclick = () => set(b)); set(bs[0], true);
+  const at = e => { const r = paper.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 12, y = (e.clientY - r.top) / r.height * 8; show(T[page].find(t => x >= t[1] && x < t[1] + t[3] && y >= t[2] && y < t[2] + t[4])); };
+  paper.addEventListener('pointermove', at); paper.addEventListener('pointerdown', at); paper.addEventListener('pointerleave', () => show()); bs.forEach(b => b.onclick = () => set(b.dataset.page)); set('today');
 };
 
 // The alarm: four quick beeps either side of 3 kHz, a pause, repeat. Held for a full second, it stops, like the real one.
@@ -245,5 +241,20 @@ F.model = async root => {
 const fill = i => i.style.setProperty('--v', (i.value - i.min) / ((i.max || 100) - i.min) * 100 + '%');
 document.addEventListener('input', e => e.target.type === 'range' && fill(e.target));
 
+// Under a thumb, a slider waits to see which way the finger goes: sideways moves it, up or down scrolls the page. It picks up from wherever it was grabbed, and redraws at most once a frame.
+const rail = i => {
+  if (i.closest('.rail,.cmp')) return; const w = document.createElement('span'), R = 13; w.className = 'rail'; i.replaceWith(w); w.append(i); let d, raf = 0;
+  const lo = () => +i.min || 0, hi = () => +(i.max || 100), put = x => {
+    const r = w.getBoundingClientRect(), k = Math.max(0, Math.min(1, (x - r.left - R) / (r.width - 2 * R))), was = i.value; i.value = lo() + k * (hi() - lo()); if (i.value !== was) i.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  const frame = () => { raf = 0; if (d) put(d.now - d.off); }, end = e => { if (!d || e.pointerId !== d.id) return; if (e.type === 'pointerup' && (d.on || Math.hypot(e.clientX - d.x, e.clientY - d.y) < 9)) put(e.clientX - d.off); d = null; cancelAnimationFrame(raf); raf = 0; i.classList.remove('held'); };
+  w.addEventListener('pointerdown', e => {
+    if (e.target === i || !e.isPrimary || e.button) return; const r = w.getBoundingClientRect(), at = r.left + R + (i.value - lo()) / (hi() - lo()) * (r.width - 2 * R), off = e.clientX - at;
+    d = { id: e.pointerId, x: e.clientX, y: e.clientY, off: Math.abs(off) < 30 ? off : 0, on: false }; if (d.off) i.classList.add('held');
+  });
+  w.addEventListener('pointermove', e => { if (!d || e.pointerId !== d.id) return; if (!d.on) { if (Math.abs(e.clientX - d.x) < 4) return; d.on = true; i.classList.add('held'); w.setPointerCapture(d.id); } d.now = e.clientX; raf ||= requestAnimationFrame(frame); });
+  w.addEventListener('pointerup', end); w.addEventListener('pointercancel', end); w.addEventListener('click', e => e.target !== i && e.preventDefault());
+};
+
 export const initFigures = (r = document) => $$(r, '[data-fig]').forEach(e => { if (!e.dataset.ready) { e.dataset.ready = 1; F[e.dataset.fig]?.(e); } });
-initFigures.fill = (r = document) => $$(r, 'input[type=range]').forEach(fill);
+initFigures.fill = (r = document) => $$(r, 'input[type=range]').forEach(i => { rail(i); fill(i); });

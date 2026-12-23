@@ -113,7 +113,15 @@ collections:
           - { label: 'Dark, with the balloon and clouds', value: balloon }
           - { label: 'Dark, with the dandelions', value: dandelion }
           - { label: 'Black, like the notes app', value: notes }
-        hint: 'The words underneath stay yours to edit in every look. In the balloon one, bold turns red and Code makes a grey box. In the notes one, a line of --- draws a long rule. The dark ones all have a button to switch the page to light.'
+          - { label: 'Night with teeth, then dawn (Incomplete)', value: dawn }
+          - { label: 'Grey, the seeds that grow into a tree (liar, Liar.)', value: seeds }
+          - { label: 'Desert night, the teapot and the stars (of cities and soul)', value: desert }
+          - { label: 'White, the gallery wall (Nostalgia)', value: gallery }
+          - { label: 'White, the rose (garden grief)', value: garden }
+          - { label: 'White, the bitten title and the crown (insatiable is my love)', value: bite }
+          - { label: 'White, the crossed out chemicals (i hate when...)', value: lab }
+          - { label: 'White, clay and wind with the phoenix (clay phoenix)', value: clay }
+        hint: 'The words underneath stay yours to edit in every look. In the balloon one, bold turns red and Code makes a grey box. In the notes one, a line of --- draws a long rule. The dark ones all have a button to switch the page to light. The drawings sit next to certain lines of each poem, so if you delete that line its drawing goes too.'
       - { name: body, label: The writing, widget: richtext, format: html, buttons: [bold, italic, underline, strikethrough, link, heading-two, heading-three, quote, align, code, bulleted-list, numbered-list], editor_components: [media, image] }
       - { name: time, widget: hidden }
 
@@ -424,11 +432,13 @@ singletons:
         required: false
         collapsed: true
         summary: '{{group}}: {{name}}'
-        hint: Prices always show as blacked out, so there is nowhere to type them. Delete every item to hide the receipt.
+        hint: Delete every item to hide the receipt. The total adds itself up.
         fields:
           - { name: group, label: Heading it goes under, widget: string, default: Camera }
           - { name: name, label: Item, widget: string }
           - { name: detail, label: Small words underneath, widget: string, required: false }
+          - { name: price, label: Price in dollars, widget: number, value_type: float, min: 0, step: 0.01, required: false }
+          - { name: rrp, label: 'That is the shop price, not what I paid', widget: boolean, default: false, required: false, hint: Puts a small star beside it. }
       - name: films
         label: Films
         label_singular: Film

@@ -8,78 +8,110 @@ films = []
 group = "Camera"
 name = "Sony a6700"
 detail = "Mirrorless camera"
+price = 1745.0
+rrp = false
 
 [[receipt]]
 group = "Camera"
 name = "Sigma 18-50mm f/2.8"
 detail = "Main lens"
+price = 628.0
+rrp = false
 
 [[receipt]]
 group = "Camera"
 name = "32mm f/10 Oreo lens"
 detail = "Retro pancake lens"
+price = 45.0
+rrp = true
 
 [[receipt]]
 group = "Camera"
 name = "K&F Black Diffusion 1/4"
 detail = "55mm mist filter"
+price = 34.99
+rrp = false
 
 [[receipt]]
 group = "Camera"
 name = "K&F Variable ND2-ND400"
 detail = "55mm filter"
+price = 35.99
+rrp = false
 
 [[receipt]]
 group = "Camera"
 name = "Godox iT30Pro"
 detail = "Flash"
+price = 129.0
+rrp = false
 
 [[receipt]]
 group = "Camera"
 name = "Lexar Silver V60 PRO"
 detail = "256GB SD card"
+price = 174.0
+rrp = false
 
 [[receipt]]
 group = "Camera"
 name = "SIRUI Traveler 7C"
 detail = "Tripod"
+price = 199.0
+rrp = false
 
 [[receipt]]
 group = "Camera"
 name = "Ulanzi mini tripod"
 detail = "Flexible legs"
+price = 28.99
+rrp = false
 
 [[receipt]]
 group = "Camera"
 name = "Ulanzi 4L bag"
 detail = "Camera bag"
+price = 39.95
+rrp = true
 
 [[receipt]]
 group = "Camera"
 name = "SmallRig PSW2398"
 detail = "Wrist strap"
+price = 19.9
+rrp = false
 
 [[receipt]]
 group = "Sketches"
 name = "iPad Pro (M1)"
 detail = ""
+price = 1199.0
+rrp = true
 
 [[receipt]]
 group = "Sketches"
 name = "Apple Pencil"
 detail = "2nd generation"
+price = 219.0
+rrp = true
 
 [[receipt]]
 group = "Sketches"
 name = "Paperlike"
 detail = "Screen protector"
+price = 64.95
+rrp = true
 
 [[receipt]]
 group = "Sketches"
 name = "Procreate"
 detail = "App"
+price = 19.99
+rrp = true
 
 [[receipt]]
 group = "Sketches"
 name = "Procreate Dreams"
 detail = "App"
+price = 19.99
+rrp = true

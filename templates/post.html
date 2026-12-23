@@ -1,13 +1,13 @@
-{% extends "base.html" %}{% block bodyclass %}plain post{% if p.look %} dark look-{{ p.look }}{% endif %}{% if p.wide %} wide{% endif %}{% endblock %}
+{% extends "base.html" %}{% block bodyclass %}plain post{% if p.look %}{% if p.dark %} dark{% endif %}{% if p.page %} page{% endif %} look-{{ p.look }}{% endif %}{% if p.wide %} wide{% endif %}{% endblock %}
 {% block head %}{% if p.look %}<link rel="stylesheet" href="{{ root }}static/css/poems.css">
-<script>try { if (localStorage.getItem("poems") === "light") document.documentElement.classList.add("lit"); } catch { /* private window */ }</script>
+{% endif %}{% if p.dark %}<script>try { if (localStorage.getItem("poems") === "light") document.documentElement.classList.add("lit"); } catch { /* private window */ }</script>
 {% endif %}{% endblock %}
-{% block theme %}{{ {"notes": "#000000"}.get(p.look, "#161616") if p.look else "#ffffff" }}{% endblock %}
+{% block theme %}{{ {"notes": "#000000"}.get(p.look, "#161616") if p.dark else "#ffffff" }}{% endblock %}
 {% block main %}
 {% macro tags() %}<p class="tags">{% if p.dated %}<span class="st">{{ p.date | nice }}</span>{% endif %}<span class="st {{ p.kind | lower }}-tag">{{ p.kind }}</span></p>{% endmacro %}
-{% macro on() %}<div class="on"><a class="go" href="{{ root }}writing/">All writing</a>{% if p.next %}<a class="then" href="{{ root }}writing/{{ p.next.slug }}/"><small>Next {{ p.next.kind | lower }}</small>{{ p.next.title }}</a>{% endif %}</div>{% endmacro %}
+{% macro on() %}<div class="onward"><a class="go" href="{{ root }}writing/">All writing</a>{% if p.next %}<a class="then" href="{{ root }}writing/{{ p.next.slug }}/"><small>Next {{ p.next.kind | lower }}</small>{{ p.next.title }}</a>{% endif %}</div>{% endmacro %}
 {% macro lamp() %}<button type="button" class="lamp" aria-pressed="false" aria-label="Light page"><span class="swap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M5.5 18.5L7 17M17 7l1.5-1.5"/></svg><svg viewBox="0 0 24 24"><path d="M19.5 14.3A8 8 0 0 1 9.7 4.5a8 8 0 1 0 9.800 9.800z"/></svg></span></button>{% endmacro %}
-{% if p.look and p.look != "notes" %}{{ lamp() }}
+{% if p.dark and p.look != "notes" %}{{ lamp() }}
 {% endif %}
 {% if p.look == "balloon" %}<div class="sky" aria-hidden="true">{{ art("clouds-left") }}{{ art("clouds-right") }}</div>
 {% endif %}
@@ -17,10 +17,10 @@
 <p class="stamp">{% if p.dated %}{{ p.date | nice }}{% endif %}{% if p.time %} at {{ p.time }}{% endif %}</p>
 {% endif %}
 <h1{% if p.look == "notes" %} class="hush"{% endif %}>{{ p.heading }}{% if p.look == "dandelion" %}<i class="seeds" aria-hidden="true"></i>{% endif %}</h1>
-{% if not p.look %}{{ tags() }}{% if p.subtitle %}<p class="sum">{{ p.subtitle }}</p>{% endif %}{% endif %}
-<div class="{{ 'poem' if p.poem else 'essay' }}{% if p.typed %} typed{% endif %}{% if p.split %} split{% endif %}">{{ p.html | root(root) }}{% if p.look == "balloon" %}<div class="balloon" aria-hidden="true">{{ art("balloon") }}</div>{% endif %}{% if p.look == "dandelion" %}<div class="field" aria-hidden="true"><i></i><i></i></div>{% endif %}</div>
+{% if not p.page %}{{ tags() }}{% if p.subtitle %}<p class="sum">{{ p.subtitle }}</p>{% endif %}{% endif %}
+<div class="{{ 'poem' if p.poem else 'essay' }}{% if p.typed %} typed{% endif %}{% if p.split %} split{% endif %}"{% if p.phone %} style="--phone:{{ p.phone }}"{% endif %}>{{ p.html | root(root) }}{% if p.look == "balloon" %}<div class="balloon" aria-hidden="true">{{ art("balloon") }}</div>{% endif %}{% if p.look == "dandelion" %}<div class="field" aria-hidden="true"><i></i><i></i></div>{% endif %}</div>
 {% if p.look in ("hare", "balloon", "dandelion") %}<p class="sign"><span class="hush">Mazen Helaly</span>{{ art("sign-" ~ p.look) }}</p>
 {% endif %}
-{% if p.look %}{{ tags() }}{% endif %}
+{% if p.page %}{{ tags() }}{% endif %}
 {{ on() }}
 {% endblock %}
