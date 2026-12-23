@@ -87,20 +87,22 @@ html:not(.unlit) .look-desert .sky-path{color:#6d5a43}
 /* insatiable is my love : a bite out of the title, and the crumbs falling away from it */
 .look-bite h1{color:var(--accent);font-size:3em}.bitten{position:relative;display:inline-block;width:.6em;height:.66em;margin-left:-.6em;vertical-align:-.075em}.bitten>svg{display:block;width:.66em;height:.66em;fill:var(--paper)}.crumbs{position:absolute;z-index:1;left:calc(100% + 2px);top:.16em;width:240px;pointer-events:none}.look-bite .poem{line-height:1.7}.crumbs{-webkit-mask:linear-gradient(#000 45%,#0000 88%);mask:linear-gradient(#000 45%,#0000 88%)}
 
-/* i hate when... : the chemicals crossed out, and the word "unseen" nearly is */
-.look-lab .lab{position:relative;height:0;color:#8d8379}.look-lab .lab svg{position:absolute;left:calc(100% + 8px);top:-46px;width:min(200px,50vw - 404px);height:auto}.atoms text{font:600 14px var(--ui);fill:currentColor;stroke:none}.cross{stroke:var(--accent);stroke-width:2.1}.unseen{opacity:.3;transition:opacity .8s}.unseen:hover{opacity:1}
+/* i hate when... : all the working people do to explain a feeling, faint behind the lines it belongs to. The last sum has no answer. */
+.look-lab{overflow-x:clip}.look-lab .poem{position:relative;isolation:isolate}.working{position:relative;z-index:-1;height:0;pointer-events:none}.eq{position:absolute;left:clamp(50% - 50vw + 10px,50% + var(--x)*1px,50% + 50vw - 10px - var(--w)*var(--k,1)*1px);top:calc(var(--y)*1px);width:calc(var(--w)*var(--k,1)*1px);height:auto;overflow:visible;rotate:calc(var(--r,0)*1deg);opacity:var(--o,.17);fill:currentColor}.pen{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.glyphs{position:absolute}.unseen{opacity:.3;transition:opacity .8s}.unseen:hover{opacity:1}
+.eq-blood{--x:-612;--y:-66;--r:-3}.eq-dopamine{--x:262;--y:-104;--r:4}.eq-eye{--x:-552;--y:2;--r:0}.eq-pupil{--x:176;--y:8;--r:-2;--o:0.16}.eq-nerve{--x:-628;--y:44;--r:-4}.eq-chaos{--x:196;--y:-30;--r:2;--o:0.16}.eq-lens{--x:452;--y:-22;--r:-4}.eq-sparkle{--x:-590;--y:18;--r:3}.eq-tree{--x:268;--y:-46;--r:0}.eq-meaning{--x:44;--y:-40;--r:-2;--o:0.15}.eq-explain{--x:-630;--y:24;--r:-3}.eq-winding{--x:96;--y:-30;--r:-2;--o:0.14}.eq-pile{--x:374;--y:8;--r:2}.eq-weighed{--x:168;--y:0;--r:-3}.eq-love{--x:118;--y:-33;--r:-1.5}.eq-war{--x:118;--y:-7;--r:-1.5}.eq-kingdoms{--x:-612;--y:-6;--r:-3}.eq-rich{--x:388;--y:-8;--r:2}.eq-soul{--x:148;--y:-10;--r:-2;--o:0.38}
+.unlit .eq{--o:.19}.unlit :is(.eq-winding,.eq-meaning,.eq-pupil,.eq-chaos){--o:.17}.unlit .eq-soul{--o:.42}@media (max-width:1180px) and (min-width:641px){:is(.eq-blood,.eq-eye,.eq-nerve,.eq-lens,.eq-sparkle,.eq-explain,.eq-pile,.eq-kingdoms,.eq-rich){display:none}.eq-tree{--k:.75}}
 
 /* clay phoenix : clay on the left, wind on the right, ash down the middle */
 .look-clay{--clay:#8f4a2a;--wind:#4d6f84}.look-clay h1{font-style:italic;font-weight:600}.look-clay p.clay{color:var(--clay)}.look-clay p.wind{color:var(--wind)}.red{font-weight:400;color:#c0271f}.blue{font-weight:400;color:#2f7fb8}.look-clay p.ember{color:#5f5750}.look-clay .ash{color:#a79c90}.look-clay .art.ash>svg{left:0;top:-96px;width:100%}.look-clay .art.phoenix{width:min(330px,78%);margin:56px auto 10px}.look-clay .by{text-align:right;font-style:italic;font-size:.82em}
 
 @media (max-width:1060px) and (min-width:641px){.sky-path{right:0;opacity:.8}}
-@media (max-width:970px){.hung::before{inset:-26px -12px}.hung::after{inset:-21px -7px}.nail{bottom:calc(100% + 26px);width:96px;margin-left:-48px}.look-gallery .poem blockquote{margin-top:calc(26px + 1.7em)}.look-lab .lab svg{left:auto;right:0;top:-190px;width:150px}}
+@media (max-width:970px){.hung::before{inset:-26px -12px}.hung::after{inset:-21px -7px}.nail{bottom:calc(100% + 26px);width:96px;margin-left:-48px}.look-gallery .poem blockquote{margin-top:calc(26px + 1.7em)}}
 @media (max-width:640px){
 .night{padding-top:40px;border-radius:16px 16px 0 0}.look-dawn .poem{width:calc(100% + 24px)!important;margin-inline:-12px!important}
 .apple-3{margin-top:44px!important}
 .look-desert{overflow-x:clip}.look-bite main{overflow-x:clip}.sky-path{right:-6px;top:-250px;bottom:60px;width:200px}.sky-path svg{overflow:visible}.sky-path>svg>g{opacity:.5}.sky-path>svg>path,.sky-path>svg>path+path{opacity:.07}
 .look-gallery .poem{margin-top:4.6em}
-.look-lab .lab svg{top:-196px;width:108px}
+.eq{left:auto;right:0;top:calc(var(--y)/390*100vw);width:calc(var(--w)*var(--k)/390*100vw)}.pen{stroke-width:2}.eq-blood,.eq-eye,.eq-pupil,.eq-nerve,.eq-chaos,.eq-tree,.eq-explain,.eq-winding,.eq-kingdoms,.eq-rich{display:none}.eq-dopamine{--y:-80;--k:0.55;--r:4}.eq-lens{--y:20;--k:0.6;--r:-3}.eq-sparkle{--y:6;--k:0.6;--r:3}.eq-meaning{--y:-18;--k:0.8;--r:-2}.eq-pile{--y:-4;--k:0.4;--r:2}.eq-weighed{--y:20;--k:0.72;--r:-3}.eq-love{--y:18;--k:0.46;--r:-1.5}.eq-war{--y:20;--k:0.46;--r:-1.5}.eq-soul{--y:20;--k:0.68;--r:-2}
 .look-bite h1{font-size:2.6em}.crumbs{width:140px;-webkit-mask:linear-gradient(#000 38%,#0000 58%);mask:linear-gradient(#000 38%,#0000 58%)}
 .look-clay .art.ash>svg{top:-40px}}
 
@@ -108,6 +110,5 @@ html:not(.unlit) .look-desert .sky-path{color:#6d5a43}
 @media screen{
 .unlit .day{background:linear-gradient(#6d4c57,#4a3641 80px,#2a2126 230px,var(--paper))}
 .unlit .hung::before,.unlit .hung::after{border-color:#5d4f40}.unlit .hung::after{border-color:#40382f}.unlit .nail{color:#6e5e4c}.unlit .look-gallery .poem blockquote{color:var(--quiet)}
-.unlit .look-lab .lab{color:#8d8379}
 .unlit .look-clay{--clay:#d99772;--wind:#93b7ca}.unlit .look-clay .red{color:#ee7568}.unlit .look-clay .blue{color:#74b6e2}.unlit .look-clay p.ember{color:#a39b92}.unlit .look-clay .ash{color:#5d554d}
 }

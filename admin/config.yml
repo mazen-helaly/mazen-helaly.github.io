@@ -119,7 +119,7 @@ collections:
           - { label: 'White, the gallery wall (Nostalgia)', value: gallery }
           - { label: 'White, the rose (garden grief)', value: garden }
           - { label: 'White, the bitten title and the crown (insatiable is my love)', value: bite }
-          - { label: 'White, the crossed out chemicals (i hate when...)', value: lab }
+          - { label: 'White, the faint equations (i hate when...)', value: lab }
           - { label: 'White, clay and wind with the phoenix (clay phoenix)', value: clay }
         hint: 'The words underneath stay yours to edit in every look. In the balloon one, bold turns red and Code makes a grey box. In the notes one, a line of --- draws a long rule. The dark ones all have a button to switch the page to light. The drawings sit next to certain lines of each poem, so if you delete that line its drawing goes too.'
       - { name: body, label: The writing, widget: richtext, format: html, buttons: [bold, italic, underline, strikethrough, link, heading-two, heading-three, quote, align, code, bulleted-list, numbered-list], editor_components: [media, image] }
