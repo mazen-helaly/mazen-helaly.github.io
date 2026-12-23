@@ -399,6 +399,7 @@ def build(preview=False, serve=False):
         write("print.html", env.get_template("print.html").render(**ctx, title="Portfolio", root=""))
     write("resume-print.html", env.get_template("resume-print.html").render(**ctx, title="Resume", root=""))
     write("CNAME", site["domain"])
+    shutil.copy(ROOT / "static/img/favicon.ico", OUT / "favicon.ico")  # where search engines look first
     write(".nojekyll", "")
     write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /resume-print.html\nDisallow: /admin/\nSitemap: {site['url']}/sitemap.xml\n")
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{site['url']}/{u}</loc></url>" for u, *_ in pages) + "</urlset>\n")
