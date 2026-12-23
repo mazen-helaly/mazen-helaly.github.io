@@ -1,7 +1,7 @@
 +++
 title = "Incomplete,"
 kind = "Poem"
-line = "Much like the poem."
+line = "The anguish that derives from cognitive dissonance."
 date = "2026-09-25"
 hidden = false
 +++
