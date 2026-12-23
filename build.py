@@ -423,7 +423,10 @@ def shelf(about):
         except Exception as e:
             print(f"  No cover for {x['title']}: {e}")
             return x | {"cover": "", "w": 200, "h": 300}
-    return {"books": [dress_up(b) for b in now["books"]] if about.get("reading") else [], "films": [dress_up(f) for f in now["films"]] if about.get("watching") else []}
+    def public(b):  # the book's own page. The link Goodreads gives is to a review, and that one asks visitors to sign in
+        edition = re.search(r"/books/\d+\w*/(\d+)\.", b.get("cover") or "")
+        return b | {"url": f"https://www.goodreads.com/book/show/{edition[1]}" if edition else b["url"]}
+    return {"books": [dress_up(public(b)) for b in now["books"]] if about.get("reading") else [], "films": [dress_up(f) for f in now["films"]] if about.get("watching") else []}
 
 
 # The poems with their own design. The first four follow a picture Mazen made of the whole page, so their labels go underneath.
@@ -482,23 +485,19 @@ def dress(out, look):
         lines.insert(end, art("apple-3") + '<p class="by">Mazen Helaly</p>')
     if look == "desert":
         lines = [f'<div class="verse"><div class="dunes" aria-hidden="true">{drawing("desert-dunes")}</div><div class="sky-path" aria-hidden="true">{drawing("desert-sky")}</div>'] + lines[:end] + ['<p class="by">~ mazen helaly</p></div>'] + lines[end:]
-    if look == "gallery":
-        for k, some in enumerate((("but what of my wife",), ("labyrinthine",), ("sweet home food",), ("on many a knife",), ("infinite night",), ("had vanished",), ("nostalgia had",))):
-            n = find(*some)
-            if n is not None:
-                lines[n] = re.sub(r"(?=<p\b)", lambda m: art(f"gallery-{k + 1}", f"g{k + 1}"), lines[n], count=1)
-    if look == "garden":
-        for k, some in enumerate((("i tilled",), ("and i waited",), ("how shameful",), ("and so i waited",), ("how fleetingly",), ("morning dew",), ("passed again.",))):
-            n = find(*some)
-            if n is not None:
-                lines[n] = art(f"garden-{k + 1}", f"g{k + 1}") + lines[n]
-    if look == "bite":
-        lines.insert(end, art("crown"))
+    if look == "gallery":  # one frame around the poem. The definition underneath it is the label on the wall
+        last = next((n for n, x in enumerate(lines) if x.lstrip().startswith("<blockquote")), end)
+        after = last
+        while last and empty(lines[last - 1]):
+            last -= 1
+        lines = [f'<div class="hung"><i class="nail" aria-hidden="true">{drawing("nail")}</i>'] + lines[:last] + ["</div>"] + lines[after:]
+    if look == "garden":  # a line of small flowers above it, and two more at the end
+        while end and empty(lines[end - 1]):
+            end -= 1
+        lines.insert(end, art("garden-end", "sprig"))
+        lines.insert(0, art("garden", "vine"))
     if look == "lab":
-        for k, some in enumerate((("chemicals in vessels",), ("promise of defeat",), ("chemicals can",))):
-            n = find(*some)
-            if n is not None:
-                lines[n] = art(f"lab-{k + 1}") + lines[n]
+        lines.insert(first, art("lab"))
         lines = [re.sub(r"\bunseen\b", '<span class="unseen">unseen</span>', x) if "<figure" not in x else x for x in lines]
     if look == "clay":  # left is the clay, right is the wind, and the middle is ash
         side = lambda x: "wind" if "right" in x[:60] else "ember" if "center" in x[:60] else "clay"
@@ -566,6 +565,12 @@ def build(preview=False, serve=False):
             t = t.replace(n, f'<a class="firm" href="{html.escape(work.get("link") or "")}">{logo}{n}</a>' if work.get("link") else f'<span class="firm">{logo}{n}</span>', 1)
         return Markup(t)
 
+    def logos(resume):
+        """The small logo beside a title on the Resume page. It stays out of the PDF."""
+        for i in (i for s in resume.get("sections") or [] for i in s.get("entries") or []):
+            i["pic"] = picture(i.get("logo") or "", (160,))
+        return resume
+
     def linked(text, root):
         """One line that can have a [link](/work/arcade/) in it."""
         return Markup(re.sub(r"^<p>|</p>$", "", str(md(text)).strip()).replace("@@", root))
@@ -623,7 +628,7 @@ def build(preview=False, serve=False):
     films = [x | {"id": youtube(x.get("link"))} for x in kit.get("films") or [] if youtube(x.get("link"))]
     portrait = picture(site.get("portrait"))
     ctx = dict(site=site, projects=projects, writing=writing, front=front, words=words, gallery=gallery, films=films, kit=kit, portrait=portrait, own=own, shelf=shelf(about), about=[x | {"pic": picture(x.get("image") or "")} for x in about.get("sections") or []],
-               serve=serve, resume=page("resume"), reach=page("contact"),
+               serve=serve, resume=logos(page("resume")), reach=page("contact"),
                pdf=(ROOT / "static/Mazen_Helaly_Portfolio.pdf").exists() and not preview, cv=(ROOT / "static/Mazen_Helaly_Resume.pdf").exists())
     # Tells search engines who the site is about and which other profiles are his.
     def who(url):
@@ -639,7 +644,7 @@ def build(preview=False, serve=False):
     pages = [("", "home.html", {"title": site["name"], "desc": site["description"], "nav": "home"})]
     for i, p in enumerate(projects):
         pages.append((p["url"], "project.html", {"title": p["title"], "desc": p["summary"], "p": p, "next": projects[(i + 1) % len(projects)], "nav": "projects"}))
-    for u, t, d in (("writing", "Writing", "Essays, poems and research by Mazen Helaly."), ("photos", "Photos and sketches", "Photographs and digital sketches by Mazen Helaly."), ("about", "About", site["description"]), ("resume", "Resume", "Resume of Mazen Helaly, automation and robotics engineering student at the University of Western Australia.")):
+    for u, t, d in (("writing", "Writing", "Essays, poems and research by Mazen Helaly."), ("photos", "Photos and Sketches", "Photographs and digital sketches by Mazen Helaly."), ("about", "About", site["description"]), ("resume", "Resume", "Resume of Mazen Helaly, automation and robotics engineering student at the University of Western Australia.")):
         pages.append((u + "/", u + ".html", {"title": t, "desc": d, "nav": u}))
     pages.append(("contact/", "contact-page.html", {"title": "Contact", "desc": "How to reach Mazen Helaly.", "nav": "contact"}))
     for p in own:

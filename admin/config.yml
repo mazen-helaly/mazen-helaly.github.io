@@ -38,7 +38,7 @@ slug:
 
 collections:
   - name: photos
-    label: Photos and sketches
+    label: Photos and Sketches
     label_singular: Photo
     icon: photo_camera
     description: Use the red Add photos button to put lots up at once. Tick a few in this list to tag them as photographs or sketches together.
@@ -288,7 +288,7 @@ singletons:
           - { label: 'Four random photos, different every visit', value: random }
           - { label: 'Ones I pick', value: picked }
           - { label: 'The newest four', value: newest }
-        hint: 'To pick, open a photo under Photos and sketches and turn on Pick it for the front page. Pick more than four and they take turns. Pick fewer and the newest fill the gaps.'
+        hint: 'To pick, open a photo under Photos and Sketches and turn on Pick it for the front page. Pick more than four and they take turns. Pick fewer and the newest fill the gaps.'
       - name: work
         label: Where you work now
         widget: object
@@ -359,6 +359,7 @@ singletons:
               - { name: role, label: Second line, widget: string, required: false }
               - { name: where, label: Second line on the right, widget: string, required: false }
               - { name: link, label: Link the title to, widget: string, required: false, hint: 'For example: /work/sumobot/' }
+              - { name: logo, label: Logo beside the title, widget: image, required: false, hint: Shows on the page only and not in the PDF. A small square one works best. Check that the place lets you use its logo. }
               - { name: points, label: Bullets, widget: list, required: false, field: { name: point, label: Bullet, widget: string, hint: 'Start with what you did. One line each. To link some words, write them like this: [arcade machine](/work/arcade/)' } }
           - name: rows
             label: Rows, for a list like Skills

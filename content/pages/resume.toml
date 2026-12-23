@@ -5,6 +5,7 @@ heading = "Education"
 
 [[sections.entries]]
 title = "The University of Western Australia"
+logo = "/media/me/uwa.png"
 link = ""
 when = "Feb 2025 - Dec 2030 (expected)"
 role = "BE (Hons), Automation and Robotics Engineering + BPhil (Hons), Business Law"
@@ -118,6 +119,7 @@ points = ["Teach two-hour group classes at Educatta (since Aug 2025), including 
 
 [[sections.entries]]
 title = "City of Perth"
+logo = "/media/me/city-of-perth.png"
 link = ""
 when = "Aug 2025 - Feb 2026"
 role = "Customer Experience Officer (contract)"
@@ -157,7 +159,7 @@ link = ""
 when = "2025, 2026"
 role = "Co-counsel, team of two"
 where = "UWA"
-points = ["Prepared and argued defence and prosecution cases, getting significantly further in 2026 than in 2025"]
+points = ["Prepared and argued defence and prosecution cases, reaching the second round in 2026"]
 
 [[sections.entries]]
 title = "Human Appeal Australia"

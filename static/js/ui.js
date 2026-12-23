@@ -58,7 +58,7 @@ const form = f => {
 const liked = () => { try { return JSON.parse(localStorage.getItem('liked') || '[]'); } catch { return []; } };
 const heart = b => {
   const id = b.dataset.id, show = on => b.setAttribute('aria-pressed', on); show(liked().includes(id));
-  b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; show(on); b.classList.toggle('now', on); buzz(on ? [10, 60, 14] : 6); try { localStorage.setItem('liked', JSON.stringify(on ? [...liked(), id] : liked().filter(x => x !== id))); } catch { /* private window */ } });
+  b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; show(on); b.classList.toggle('beat', on); buzz(on ? [10, 60, 14] : 6); try { localStorage.setItem('liked', JSON.stringify(on ? [...liked(), id] : liked().filter(x => x !== id))); } catch { /* private window */ } });
 };
 
 // The Photos page: what to show, in what order and how it's laid out. The visitor's last choice is kept in their own browser.

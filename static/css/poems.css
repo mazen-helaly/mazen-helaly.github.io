@@ -62,47 +62,48 @@
 
 /* The other eight stay plain pages. Each one gets a single idea out of its own words, and nothing else changes. */
 .art{color:var(--brown)}.art svg{width:100%;height:auto;overflow:visible}.by{margin:0!important;color:var(--grey);font-size:.86em}
-@media (min-width:641px){.post:not(.page) .poem .art:not(.apple,.crown,.phoenix){position:relative;height:0}.post:not(.page) .poem .art:not(.apple,.crown,.phoenix)>svg{position:absolute}}
+.look-clay .art.ash{position:relative;height:0}.art.ash>svg{position:absolute}
 
 /* Incomplete, : it starts at night, and the morning comes up between the night's teeth */
-.comma{color:#c9545d}.look-dawn .sum{border:0;padding-bottom:0;margin-bottom:2.4em}.look-dawn .poem{width:100vw!important;margin-inline:calc(50% - 50vw)!important}.look-dawn .poem>*{padding-inline:20px}
-.night{position:relative;padding-top:92px;padding-bottom:58px;background:radial-gradient(circle at 12% 24%,#fff8 0 1px,#0000 1.6px),radial-gradient(circle at 23% 62%,#fff6 0 .8px,#0000 1.4px),radial-gradient(circle at 34% 15%,#fff9 0 1.1px,#0000 1.7px),radial-gradient(circle at 70% 20%,#fff7 0 .9px,#0000 1.5px),radial-gradient(circle at 81% 50%,#fff9 0 1.1px,#0000 1.7px),radial-gradient(circle at 91% 17%,#fff6 0 .8px,#0000 1.4px),radial-gradient(circle at 88% 78%,#fff7 0 .9px,#0000 1.5px),radial-gradient(circle at 7% 82%,#fff8 0 1px,#0000 1.6px),linear-gradient(#14131f,#262038 62%,#3d2743);color:#f3ecee}.night ::selection{background:#fff3}
-.teeth{position:absolute;z-index:1;left:0;right:0;top:calc(100% - 1px);height:150px;color:#3d2743;overflow:hidden}.teeth svg{width:max(100%,1100px);height:150px}
-.day{padding-top:206px;padding-bottom:40px;background:linear-gradient(#d9717a,#eb9e94 90px,#f4c5b0 240px,#fbe6d8 460px,#fff)}
+.comma{color:#c2727a}.look-dawn .sum{border:0;padding-bottom:0;margin-bottom:1.9em}.look-dawn .poem{width:min(620px,100%)!important}
+.night{position:relative;padding-top:48px;border-radius:20px 20px 0 0;background:radial-gradient(circle at 11% 22%,#fff6 0 .9px,#0000 1.5px),radial-gradient(circle at 87% 15%,#fff6 0 .8px,#0000 1.4px),radial-gradient(circle at 92% 58%,#fff5 0 .8px,#0000 1.4px),radial-gradient(circle at 7% 66%,#fff5 0 .8px,#0000 1.4px),linear-gradient(#2b2937,#3a3145 60%,#4e3e50);color:#f3ecee}.night ::selection{background:#fff3}
+.teeth{position:absolute;z-index:1;left:0;right:0;top:calc(100% - 1px);height:34px;color:#4e3e50}.teeth svg{display:block;width:100%;height:100%}
+.day{padding-top:58px;padding-bottom:26px;background:linear-gradient(#d9a09f,#ecc8b9 70px,#f7e4d9 210px,#fff)}
 
 /* liar, Liar. : the grey page he made it on. The swallowed seeds grow in the breaks. */
 .look-seeds{--paper:#faf7f1}:root:not(.lit) .look-seeds{--paper:#333;--cream:#3c3c3c;--wash:#3a3a3a;--line:#4a4846;--edge:#575451;--grey:#b9b1a8;--tan:#6a645e}html:has(.look-seeds){background:#333}.look-seeds .sum{text-align:center}.look-seeds .poem{line-height:1.5}
 .look-seeds .tags{margin:0 auto 1.35em}.art.apple{margin:14px auto;color:var(--ink)}.apple-1{width:104px}.apple-2{width:132px}.apple-3{width:min(330px,82%);margin:62px auto 8px!important}.apples{fill:#c9544a}.look-seeds .by{text-align:right;font-size:.84em}
 
-/* of cities and soul : the desert at night. The smoke from the teapot climbs until it's stars. */
+/* of cities and soul : the desert at night. The smoke of a fire climbs until it's stars. */
 @font-face{font-family:Lora;src:url(../fonts/lora-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
-.look-desert{--text:Lora,Georgia,serif;--dune1:#efe6d8;--dune2:#e6dac7}:root:not(.lit) .look-desert{--paper:#191919;--dune1:#24211e;--dune2:#2d2924}html:has(.look-desert){background:#191919}.look-desert h1{text-align:left;font-size:2.1em}.look-desert .tags{justify-content:flex-start;margin:0 auto 1.35em}.look-desert .poem{font-size:18px;line-height:1.72}.verse{position:relative;padding-bottom:78px}.verse>p{position:relative;z-index:1}.look-desert .by{margin-top:2.4em!important;color:var(--soft);font-size:1em}
-.sky-path{position:absolute;right:-70px;top:-190px;bottom:26px;width:330px;color:var(--ink);pointer-events:none}.sky-path svg{width:100%;height:100%}.sky-path .glow{opacity:.13;filter:blur(9px)}.fire{transform-origin:150px 846px;animation:flicker 2.6s ease-in-out infinite}@keyframes flicker{0%,100%{transform:none}22%{transform:scale(.96,1.05)}41%{transform:scale(1.03,.95)}63%{transform:scale(.98,1.07) skewX(1.5deg)}82%{transform:scale(1.02,.97) skewX(-1deg)}}
+.look-desert{--text:Lora,Georgia,serif;--dune1:#efe6d8;--dune2:#e6dac7}:root:not(.lit) .look-desert{--paper:#191919;--dune1:#24211e;--dune2:#2d2924}html:has(.look-desert){background:#191919}.look-desert h1{text-align:left;font-size:2.1em}.look-desert .tags{justify-content:flex-start;margin:0 auto 1.35em}.look-desert .poem{font-size:18px;line-height:1.72}.verse{position:relative;padding-bottom:64px}.verse>p{position:relative;z-index:1}.look-desert .by{margin-top:2.4em!important;color:var(--soft);font-size:1em}
+.sky-path{position:absolute;right:-70px;top:-190px;bottom:64px;width:330px;color:var(--ink);pointer-events:none;-webkit-mask:linear-gradient(#000 84%,#0000 99%);mask:linear-gradient(#000 84%,#0000 99%)}.sky-path svg{width:100%;height:100%}
 .dunes{position:absolute;bottom:0;left:calc(50% - 50vw);width:100vw;height:150px;pointer-events:none;-webkit-mask:linear-gradient(#000 40%,#0000 97%);mask:linear-gradient(#000 40%,#0000 97%)}.dunes svg{width:100%;height:100%;display:block}.look-desert .doc{margin-top:14px}
 .lit .look-desert .sky-path{color:#6d5a43}
 
-/* Nostalgia : pictures along the wall. The last frame is empty, and the door was never there. */
-.look-gallery .art.gallery>svg{left:calc(100% - 74px);top:-30px;width:64px}.look-gallery .g2>svg,.look-gallery .g4>svg,.look-gallery .g7>svg{left:calc(100% + 18px)!important}.look-gallery .g3>svg{width:76px!important;left:calc(100% - 80px)!important}.look-gallery .g4>svg{width:58px!important}.look-gallery .g7>svg{width:112px!important;top:-26px!important}
-.look-gallery .poem blockquote{margin-top:1.2em;padding:16px 20px!important;border:0;border-radius:var(--r-m);background:var(--wash);color:#4b423c;font:normal 15px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace}.look-gallery blockquote em{font-style:italic}
+/* Nostalgia : one frame around the poem, hung on the wall, with its definition underneath as the label */
+.look-gallery .sum{border:0;padding-bottom:0}.look-gallery .poem{margin-top:5.4em}.hung{position:relative}.hung::before,.hung::after{content:"";position:absolute;inset:-34px -44px;border:1px solid #cdb79a;pointer-events:none}.hung::after{inset:-27px -37px;border-color:#e2d5c2}.nail{position:absolute;left:50%;bottom:calc(100% + 34px);width:120px;margin-left:-60px;color:#cdb79a}.nail svg{display:block;width:100%}
+.look-gallery .poem blockquote{margin:calc(34px + 2em) 0 0;padding:16px 20px!important;border:0;border-radius:var(--r-m);background:var(--wash);color:#4b423c;font:normal 15px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace}.look-gallery blockquote em{font-style:italic}
 
-/* garden grief : one rose, from the seed to the bare ground */
-.look-garden .art.garden>svg{right:calc(100% + 26px);top:-62px;width:74px}.look-garden .art{color:#8a7a66}.leaf{stroke:#5d7355;color:#5d7355}.soil{stroke:#a58a6b}.seed{stroke:none;color:#8a5828}.bloom path{fill:#8b1d2a2b;stroke:#8b1d2a}.dry{color:#a07a4c}.petal path{stroke:#a4606a}.petal path:first-child{fill:#a4606a1f}.dew{stroke:#5b7a8d;fill:#5b7a8d22}
+/* garden grief : a thin line of small flowers in place of the rule */
+.look-garden .sum{border:0;padding-bottom:0;margin-bottom:1.1em}.look-garden .art{opacity:.8}.look-garden .art svg{display:block;width:100%;height:26px}.look-garden .vine{margin-bottom:2.2em}.look-garden .sprig{width:152px;margin:2.4em auto 0}
 
-/* insatiable is my love : a bite out of the title, and a trail of crumbs down to the crown */
-.look-bite h1{color:var(--accent);font-size:3em}.bitten{position:relative;display:inline-block;width:.6em;height:.66em;margin-left:-.6em;vertical-align:-.075em}.bitten>svg{display:block;width:.66em;height:.66em;fill:#fff}.crumbs{position:absolute;z-index:1;left:calc(100% + 2px);top:.16em;width:240px;pointer-events:none}.look-bite .poem{line-height:1.7}.look-bite .crown{position:relative;height:0;color:var(--brown)}.look-bite .crown>svg{position:absolute;right:26px;top:-58px;width:64px}.look-bite .gem{fill:var(--accent)}
+/* insatiable is my love : a bite out of the title, and the crumbs falling away from it */
+.look-bite h1{color:var(--accent);font-size:3em}.bitten{position:relative;display:inline-block;width:.6em;height:.66em;margin-left:-.6em;vertical-align:-.075em}.bitten>svg{display:block;width:.66em;height:.66em;fill:#fff}.crumbs{position:absolute;z-index:1;left:calc(100% + 2px);top:.16em;width:240px;pointer-events:none}.look-bite .poem{line-height:1.7}.crumbs{-webkit-mask:linear-gradient(#000 45%,#0000 88%);mask:linear-gradient(#000 45%,#0000 88%)}
 
 /* i hate when... : the chemicals crossed out, and the word "unseen" nearly is */
-.look-lab .art{color:#8d8379}.look-lab .art.lab>svg{left:calc(100% + 8px);top:-46px;width:min(200px,50vw - 404px)}.look-lab .lab-2>svg{top:-16px!important}.look-lab .lab-3>svg{top:44px!important}.atoms text{font:600 14px var(--ui);fill:currentColor;stroke:none}.cross{stroke:var(--accent);stroke-width:2.1;stroke-dasharray:1400;stroke-dashoffset:0}.unseen{opacity:.3;transition:opacity .8s}.unseen:hover{opacity:1}
+.look-lab .lab{position:relative;height:0;color:#8d8379}.look-lab .lab svg{position:absolute;left:calc(100% + 8px);top:-46px;width:min(200px,50vw - 404px);height:auto}.atoms text{font:600 14px var(--ui);fill:currentColor;stroke:none}.cross{stroke:var(--accent);stroke-width:2.1}.unseen{opacity:.3;transition:opacity .8s}.unseen:hover{opacity:1}
 
 /* clay phoenix : clay on the left, wind on the right, ash down the middle */
 .look-clay{--clay:#8f4a2a;--wind:#4d6f84}.look-clay h1{font-style:italic;font-weight:600}.look-clay p.clay{color:var(--clay)}.look-clay p.wind{color:var(--wind)}.red{font-weight:400;color:#c0271f}.blue{font-weight:400;color:#2f7fb8}.look-clay p.ember{color:#5f5750}.look-clay .ash{color:#a79c90}.look-clay .art.ash>svg{left:0;top:-96px;width:100%}.look-clay .art.phoenix{width:min(330px,78%);margin:56px auto 10px}.look-clay .by{text-align:right;font-style:italic;font-size:.82em}
 
-@media (max-width:1060px) and (min-width:641px){.look-gallery .art.g7.gallery>svg{left:auto!important;right:0}.sky-path{right:0;opacity:.8}}
-@media (max-width:970px) and (min-width:641px){.look-gallery .art.gallery>svg{left:auto!important;right:0;transform:scale(.78);transform-origin:100% 80%}.look-gallery .art:is(.g2,.g4),.look-lab .art.lab{display:none}.look-garden .art.garden>svg{right:0;opacity:.85}}
+@media (max-width:1060px) and (min-width:641px){.sky-path{right:0;opacity:.8}}
+@media (max-width:970px){.hung::before{inset:-26px -12px}.hung::after{inset:-21px -7px}.nail{bottom:calc(100% + 26px);width:96px;margin-left:-48px}.look-gallery .poem blockquote{margin-top:calc(26px + 1.7em)}.look-lab .lab svg{left:auto;right:0;top:-190px;width:150px}}
 @media (max-width:640px){
-.night{padding-top:62px}.teeth,.teeth svg{height:104px}.teeth svg{width:820px}.day{padding-top:140px}
+.night{padding-top:40px;border-radius:16px 16px 0 0}.look-dawn .poem{width:calc(100% + 24px)!important;margin-inline:-12px!important}
 .apple-3{margin-top:44px!important}
-.verse{padding-bottom:190px}.look-desert{overflow-x:clip}.look-bite main{overflow-x:clip}.sky-path{right:-6px;top:-250px;bottom:22px;width:200px}.sky-path svg{overflow:visible}.sky-path>svg>:is(g:first-child,path){opacity:.5}.verse .by{text-align:left}
-.poem .art:is(.gallery,.garden){width:62px;margin:4px 0 12px}.poem .art.gallery{display:inline-block;margin-right:20px;vertical-align:bottom}.poem .art.garden{width:56px}.poem .art.g7.gallery{width:84px}.poem .art.lab{width:170px;margin:0 0 10px}.poem .art.lab-2{margin-left:auto}.poem .art.lab svg{height:auto}
-.look-bite h1{font-size:2.6em}.crumbs{width:140px;-webkit-mask:linear-gradient(#000 38%,#0000 58%);mask:linear-gradient(#000 38%,#0000 58%)}.look-bite .crown{height:auto}.look-bite .crown>svg{position:static;margin:22px 0 0 auto}
-.look-clay .art.ash{position:relative;height:0}.look-clay .art.ash>svg{position:absolute;top:-40px}}
+.look-desert{overflow-x:clip}.look-bite main{overflow-x:clip}.sky-path{right:-6px;top:-250px;bottom:60px;width:200px}.sky-path svg{overflow:visible}.sky-path>svg>g{opacity:.5}.sky-path>svg>path{opacity:.17}
+.look-gallery .poem{margin-top:4.6em}
+.look-lab .lab svg{top:-196px;width:108px}
+.look-bite h1{font-size:2.6em}.crumbs{width:140px;-webkit-mask:linear-gradient(#000 38%,#0000 58%);mask:linear-gradient(#000 38%,#0000 58%)}
+.look-clay .art.ash>svg{top:-40px}}
