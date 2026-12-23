@@ -31,7 +31,7 @@ text = "Your photos of the real display go here"
 
 [[blocks]]
 type = "text"
-text = "## Goal\n\nPut the day ahead on the wall without another glowing screen. E-ink looks like paper, and it only uses power when the picture changes, so it can hang there with no cable.\n\n## The screen"
+text = "## Goal\n\nMake an E-ink display picture frame that, at a glance, tells me everything I would possibly want to know, and have it be my alarm, and have it be an aesthetic piece of furniture. E-ink looks like paper, and it only uses power when the picture changes, so it can hang there with no cable, it also perfectly suits a bedroom.\n\n## The screen"
 
 [[blocks]]
 type = "built_in"
@@ -40,7 +40,7 @@ name = "screens"
 
 [[blocks]]
 type = "text"
-text = "The panel is 1600 x 1200 in 16 greys. I looked at colour panels first, but they take 20 to 35 seconds of flashing to change. Grey is much faster.\n\n## The software"
+text = "The panel is 1600 x 1200 in 16 greys (4 bit). I looked at colour panels first, but they take 20 to 35 seconds of flashing to change. Grey is much faster at around under 1 second refresh rates.\n\n## The software"
 
 [[blocks]]
 type = "built_in"
@@ -58,29 +58,29 @@ name = "alarm"
 
 [[blocks]]
 type = "text"
-text = "At the time you set, it plays a tune for 30 seconds and then beeps until you walk over and hold the bottom edge for a full second. A quick brush doesn't count, and there's no snooze.\n\n- **It costs nothing when it's quiet.** The speaker runs straight off the battery through a transistor that's fully off between alarms.\n- **The wall would muffle it.** So the grille sits 3 mm down in a well, and a channel carries the sound out sideways into the gap behind the frame.\n- **It could set off its own touch pads.** So the board only checks them in 5 millisecond gaps between beeps.\n\n## What the parts taught me"
+text = "At the time you set, it plays a tune for 30 seconds and then beeps until you walk over and hold the bottom edge (copper tape beneath the plastic) for a full second. A quick brush doesn't count, and there's no snooze.\n\n- **Uses zero power when quiet.** The speaker runs straight off the battery through a transistor that's fully off between alarms.\n- **The wall would muffle it.** So the grille sits 3 mm down in a well, and a channel carries the sound out sideways into the gap behind the frame.\n\n## What the parts taught me"
 
 [[blocks]]
 type = "lessons"
 
 [[blocks.items]]
 image = "/media/projects/inkframe/empty-charger-spot.jpg"
-heading = "Look at the board before you plan around it"
+heading = "Look at the board and all inputs before acting"
 text = "The circled spot is where the charging chip should be. It was never fitted, so the board could run off a battery but never charge one. I'd planned the wiring around a part that wasn't there."
 
 [[blocks.items]]
 image = "/media/projects/inkframe/charger-module.jpg"
-heading = "Add a small part before you start again"
+heading = "Minimise Backtracking"
 text = "This little charger does the missing chip's job. Two wires go from the holes at the bottom to the batteries, and the frame's USB-C lead plugs in at the top. There was spare room in the housing, so nothing had to be printed again."
 
 [[blocks.items]]
 image = "/media/projects/inkframe/mosfet.jpg"
-heading = "A chip can't push a speaker"
-text = "A pin on the ESP32 only gives a trickle of current. So the pin switches this transistor, and the transistor switches the speaker straight from the battery. One resistor keeps it off while the board starts up, so it can't buzz by itself."
+heading = "Powering a Speaker while Saving Power"
+text = "A pin on the ESP32 only gives a tiny amount of current. So the pin switches this transistor, and the transistor switches the speaker straight from the battery. One resistor keeps it off while the board starts up, so it can't buzz by itself."
 
 [[blocks.items]]
 image = "/media/projects/inkframe/voltage-dial.jpg"
-heading = "Every panel wants its own voltage"
+heading = "Adjusting Voltage"
 text = "E-ink needs one exact voltage to show clean greys, and it's different for each panel. Mine says -1.90 V on a sticker. On this board you don't set that in the code. You turn a tiny dial with a screwdriver while you read a multimeter."
 
 [[blocks.items]]

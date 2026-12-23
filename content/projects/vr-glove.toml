@@ -14,8 +14,8 @@ type = "text"
 text = """
 ## Why
 
-Virtual reality is what got me into engineering. You can look around a place that doesn't exist and believe it. Then you pick something up, your hand closes on nothing, and it stops being real. That's the part I want to fix.
+Virtual reality is what got me into engineering. You can look around a place that doesn't exist and believe it. But to *really* believe it, I think the next best thing is to grant the ability to feel. Currently we have to make do with cheap feeling haptics, but what if you could really feel the resistance of an object in your hands?
 
 ## Where it leads
 
-I want my honours thesis to sit where VR, digital twins and industrial robots meet. If a glove can make a virtual ball feel solid, it could also let someone work a robot arm from another room and feel what it's touching."""
+I want my honours thesis to sit where VR, digital twins and industrial robots meet. If a glove could make a virtual ball feel solid, it could also let a surgeon work a robot arm from another room and feel what it's touching."""

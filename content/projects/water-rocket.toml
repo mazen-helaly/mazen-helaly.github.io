@@ -3,7 +3,7 @@ title = "Water rocket"
 hidden = false
 cover = "/media/projects/covers/water-rocket.webp"
 line = "We predicted 52 metres and it flew 29. I worked backwards from the data to show it was tumbling, and the video backs it up."
-summary = "We turned a drink bottle into a rocket, predicted how far it would fly, and got it very wrong. The interesting part was working out why. It was the group lab project for engineering mechanics at UWA."
+summary = "We turned a drink bottle into a rocket, predicted how far it would fly, and got it very wrong... time to find out why. It was the group lab project for engineering mechanics at UWA."
 pdf_pictures = [ "/media/projects/water-rocket/strobe.jpg", "/media/projects/water-rocket/tunnel.jpg" ]
 pdf_skip = []
 
@@ -33,7 +33,7 @@ It's a 600 mL plastic bottle with a bit of water in it, sitting upside down on a
 
 It's over really quickly. At 50 psi with 100 mL of water, the simulation says all the water is gone in about a hundredth of a second, and by then the rocket is doing about 130 km/h. After that it's just an empty bottle coasting through the air.
 
-The water is there for its weight. Air on its own weighs almost nothing, so throwing it out the back doesn't push you very hard. 100 mL of water weighs more than our whole rocket did, which was 77 g.
+The water is there for its weight. Air on its own weighs almost nothing, so throwing it out the back doesn't push you very hard. 100 mL of water weighs more than our whole rocket did, which was 77 g in the end.
 
 ## Working out how far it should go
 
@@ -74,13 +74,13 @@ type = "text"
 text = """
 The launch with no water was slow, and we were only a few metres out. The two with water were fast, and they went about half as far as we said.
 
-That was the first clue. Drag goes up with the square of your speed, so going twice as fast means four times the drag. If we had the drag wrong, the fast launches would miss by the most, and they did.
+In hindsight this makes sense since drag goes up with the square of your speed, so going twice as fast means four times the drag. If we had the drag wrong, the faster launches would miss by more, and so they did.
 
 ## What went wrong
 
-The same fin broke on all three launches. Fins do the same job as the feathers on a dart, which is keeping the pointy end at the front. Ours were 3D printed and taped on, and they weren't strong enough. You can see in the video that it starts flipping almost straight away.
+The same fin broke on landing for all three launches. Fins do the same job as the feathers on a dart, which is keeping the pointy end at the front. Ours were 3D printed and taped on, and they weren't strong enough. You can see in the video that it starts flipping almost straight away. We think this is also due to the fins being disproportionately thin, small, or low in number to cause any significant stabilising.
 
-A bottle flying sideways catches a lot more air than one flying nose first. In the wind tunnel it was held perfectly straight, so 0.63 was the right number for a flight we never got.
+A bottle flying sideways catches a lot more air than one flying nose first. In the wind tunnel it was held perfectly straight, so 0.63 was right for only a very small fraction of our real flight.
 
 To check that, I ran the simulation backwards. I left everything else alone and turned the drag up until the prediction landed where the rocket did."""
 
@@ -96,6 +96,4 @@ It took 1.59 for one launch and 1.98 for the other, which is two and a half to t
 
 ## What I'd do differently
 
-The maths was fine, and the spreadsheet matched the worked example UWA gave us. The mistake was assuming the rocket would always point forwards. Nothing in the simulation lets it spin.
-
-Next time I'd make the fins stronger, and do a test launch before trusting any of the numbers."""
+Next time I'd make the fins stronger and bigger. I'd do a test launch before trusting any of the numbers, and do it with several fin concepts to see which one gives the smoothest flight."""

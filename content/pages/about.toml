@@ -14,7 +14,7 @@ text = "New Colombo Plan Scholar, Japan. Language school, a semester at Nagoya U
 
 [[sections]]
 heading = "Where I'm heading"
-text = "Virtual reality is what got me into engineering. You put something on your face and you can be anywhere, and that still feels like magic to me. The problem underneath it is how a person and a machine actually meet, and that's what I want to work on. My honours thesis should sit where VR, digital twins and industrial robots overlap, which is a big part of why I chose Nagoya. My next build is a [VR glove](/work/vr-glove/) that lets you feel what you pick up."
+text = "Virtual reality is really what got me into 'mechatronics' engineering. You put something on your face and you can be anywhere, and that felt like magic to me; not to mention the infinite applications of such technologies in all human industries too. The problem beneath the surface is this: how do a person and a machine actually meet?\n\nMy honours thesis should hopefully sit where VR, digital twins and industrial robots overlap, which is a big part of why I chose Nagoya University for my exchange. My next build is a [VR glove](/work/vr-glove/) that lets you feel what you pick up."
 rows = []
 
 [[sections]]
@@ -42,16 +42,17 @@ heading = "Work and volunteering"
 text = ""
 
 [[sections.rows]]
-label = "Since 2023"
-text = "Tutoring high school maths and physics. Assistant coach at King's Boxing Gym, where I also train to compete."
-
-[[sections.rows]]
 label = "Now"
 text = "Business Development Manager at ACE Consulting & Engineering, a Perth development and project management consultancy. Marketing lead for the IMechE student chapter at UWA. Core team lead for Human Appeal Australia, helping run fundraisers for more than 1,500 guests."
 
 [[sections.rows]]
+label = "Since 2023"
+text = "Tutoring high school maths and physics. Assistant coach at King's Boxing Gym, where I also train to compete."
+
+
+[[sections.rows]]
 label = "2024"
-text = "Site work at the European Space Agency's New Norcia ground station. A friend's father got me on site, and I helped move heavy equipment into place to the engineers' instructions."
+text = "Site work at the European Space Agency's New Norcia ground station. A friend's father got me on site, and I helped move heavy specialised equipment into place to the engineers' instructions."
 
 [[sections.rows]]
 label = "Also"

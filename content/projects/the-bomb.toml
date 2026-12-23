@@ -43,15 +43,15 @@ text = """
 
 One robot had to handle six timed events, including opening a gate and hanging the Olympic rings. Industry engineers judged it on theme, creativity and whether it worked.
 
-We had two days, so we built it from LEGO Technic, small gearmotors and a breadboard. Four mecanum wheels let it slide sideways as well as drive, so we could line it up without turning around.
+We had two days, so we built it from LEGO Technic, small gearmotors and a breadboard. Four mecanum (omnidirectional) wheels let it slide sideways as well as drive, so we could line it up without turning around.
 
 ## The lift
 
 To hang the rings, the robot had to raise an arm well above its own height, stop at the right spot and hold there with a ring on the end. All of that had to fit inside the frame.
 
-I used a rack and pinion. The motor turns a small gear, the gear walks along a toothed rail, and the arm goes straight up between two guides. It only moves as far as the gear rolls, so the height is easy to judge from the controller.
+We used a rack and pinion. The motor turns a small gear, the gear walks along a toothed rail, and the arm goes straight up between two guides. It only moves as far as the gear rolls, so the height is easy to judge from the controller.
 
-The idea came quickly. The hard part was finding parts that would limit how far it travelled, hold the motor steady under load, and still fit inside the frame."""
+Surprisingly, we had the idea easily, but the hard part was finding parts that would limit how far it travelled, hold the motor steady under load, and still fit inside the frame.\n\nWe ended up adding a small servo arm with a hooked end on top of the rack and pinion for horizontal reach and added vertical pushing force as well, though this yielded diminishing results."""
 
 [[blocks]]
 type = "built_in"
@@ -63,7 +63,7 @@ type = "text"
 text = """
 ## The gate
 
-The gate hung from a cord wound around a wheel on its post. I put a motor on the front of the robot with a coupling that locks into that wheel. The robot drives up, spins the wheel to wind the gate up, backs off and goes through.
+The gate hung from a cord wound around a wheel on its post. We put a motor on the front of the robot with a coupling that locks into that wheel. The robot drives up, spins the wheel to wind the gate up, backs off and goes through (as seen in the video).
 
 ## The fault
 
@@ -74,7 +74,7 @@ Because it only happened at full load, we looked at the power before the code. T
 [[blocks]]
 type = "built_in"
 name = "brownout"
-caption = "Push the motors up and see what happens to the ESP32, then give it its own battery. This shows the idea. It isn't logged data."
+caption = "Push the motors up and see what happens to the ESP32, then give it its own battery - animation to help illustrate the concept."
 
 [[blocks]]
 type = "text"
