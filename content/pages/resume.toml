@@ -9,7 +9,7 @@ link = ""
 when = "Feb 2025 - Dec 2030 (expected)"
 role = "BE (Hons), Automation and Robotics Engineering + BPhil (Hons), Business Law"
 where = "Perth, WA"
-points = ["New Colombo Plan Scholar, Japan 2027 (Australian Government): language training, exchange semester and internship, Jun 2027 - Feb 2028", "High Distinctions in Data Structures & Algorithms and Introduction to Law", "Coursework: Embedded Systems (ESP32), Digital Systems, Engineering Dynamics, Data Structures & Algorithms, Python"]
+points = ["New Colombo Plan Scholar, Japan 2027 (Australian Government): language training, exchange semester and internship, Jun 2027 - Feb 2028", "High Distinctions in Data Structures & Algorithms, Introduction to Law and Commercial Law", "Coursework: Embedded Systems (ESP32), Digital Systems, Engineering Dynamics, Data Structures & Algorithms, Python"]
 
 [[sections.entries]]
 title = "Nagoya University (NUPACE exchange)"
@@ -60,7 +60,7 @@ link = ""
 when = "2024 - present"
 role = "Embedded, CAD and fabrication projects"
 where = "Perth, WA"
-points = ["Building a battery-powered 13.3-inch e-ink wall display: an ESP32 that sleeps between updates, 18650 cells and a 3D-printed housing", "Wired a Raspberry Pi arcade machine with a touch display, USB arcade controls and an RFID card reader. The case and game are in progress", "Built a Bluetooth force-measurement rig (ESP32, HX711 amplifier, S-type load cell) that streams readings to a phone app", "Designed a cantilevered steel bed frame for a 150 kg corner load, sized by hand and checked with finite element analysis", "Next: a VR glove that stops your fingers on virtual objects, so you can feel what you're holding"]
+points = ["Building a battery-powered 13.3-inch [e-ink wall display](/work/inkframe/): an ESP32 that sleeps between updates, 18650 cells and a 3D-printed housing", "Wired a Raspberry Pi [arcade machine](/work/arcade/) with a touch display, USB arcade controls and an RFID card reader. The case and game are in progress", "Built a Bluetooth force-measurement rig (ESP32, HX711 amplifier, S-type load cell) that streams readings to a phone app", "Designed a cantilevered [steel bed frame](/work/floating-bed/) for a 150 kg corner load, sized by hand and checked with finite element analysis", "Next: a [VR glove](/work/vr-glove/) that stops your fingers on virtual objects, so you can feel what you're holding"]
 
 [[sections.entries]]
 title = "Perth Housing Affordability Review"
@@ -125,12 +125,12 @@ where = "Council House, Perth"
 points = ["Staffed the City's main enquiry line and inbox, triaging phone, email and walk-in enquiries to the right team and logging each in the CRM"]
 
 [[sections.entries]]
-title = "European Space Agency deep-space antenna site"
+title = "FRERK Aggregatebau GmbH"
 link = ""
 when = "Aug - Oct 2024"
-role = "Site work with a German specialist team"
+role = "Contract, European Space Agency (NNO3 site)"
 where = "New Norcia, WA"
-points = ["Moved heavy equipment into place to the engineers' instructions, working across languages on a multilingual crew"]
+points = ["Unpacked and moved heavy machinery and equipment into place, making sure it was installed properly", "Mounted heavy beams and panels under safety protocols, and worked with other teams to make the most of the space"]
 
 [[sections.entries]]
 title = "Forner Group Marketing"
@@ -150,6 +150,14 @@ when = "Mar 2026 - present"
 role = "Marketing Executive Lead since Sep 2026, committee member before that"
 where = "UWA"
 points = ["Lead the chapter's social media and event campaigns. Co-planned and hosted the IMechE Quiz Night"]
+
+[[sections.entries]]
+title = "The Blackstone Society mock trials"
+link = ""
+when = "2025, 2026"
+role = "Co-counsel, team of two"
+where = "UWA"
+points = ["Prepared and argued defence and prosecution cases, getting significantly further in 2026 than in 2025"]
 
 [[sections.entries]]
 title = "Human Appeal Australia"
@@ -185,4 +193,4 @@ points = ["Plan and run training sessions and conditioning drills for individual
 
 [[sections.rows]]
 label = "Also"
-text = "Blackstone Society mock trials (2025, 2026), BPhil Summer Residency UniMentor (2026), Man Up education volunteer, Cat Haven volunteer, A$1,900+ raised for charity (2021 - 2025)"
+text = "BPhil Summer Residency UniMentor (2026), Man Up education volunteer, Cat Haven volunteer, A$1,900+ raised for charity (2021 - 2025)"

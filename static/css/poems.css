@@ -1,0 +1,61 @@
+/* The poems that have their own design. Each page follows the picture Mazen made of it. */
+@font-face{font-family:Garamond;src:url(../fonts/eb-garamond-latin.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:Garamond;src:url(../fonts/eb-garamond-latin-italic.woff2) format("woff2");font-weight:400 800;font-style:italic;font-display:swap}
+@font-face{font-family:Notes;src:url(../fonts/inter-notes.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Notes;src:url(../fonts/inter-notes-italic.woff2) format("woff2");font-weight:400 700;font-style:italic;font-display:swap}
+@font-face{font-family:Tethered;src:url(../fonts/open-sans-tethered.woff2) format("woff2");font-weight:300;font-style:italic;font-display:swap}
+
+/* Dark, like the pictures, bar and footer included. The lamp button turns the page light, and then the site's usual colours take over. */
+.dark{--paper:#faf7f1;--art:#1b1614;--art2:#6d635b;--sign:#8d847b;--soft:#7b7169;--rule:#b3a99e;--c1:#efeae1;--c2:#e9e3d8;--b1:#e8564c;--b2:#c02522;--b3:#8f1315;--b4:#8d847b;--b5:#ffc2b8;--box2:#cfc9c0;background:var(--paper)}
+:root:not(.lit) .dark{--paper:#161616;--accent:#e9dfd0;--ink:#f7f5f1;--grey:#a39b92;--line:#2d2b29;--edge:#3a3734;--cream:#201f1e;--wash:#1d1c1b;--brown:#c9b9a4;--tan:#4b4641;--art:#eeebe7;--art2:#b9b5af;--sign:#77726c;--soft:#918b85;--rule:#6b6763;--c1:#222;--c2:#272727;--b1:#5b2320;--b2:#3d1614;--b3:#241011;--b4:#3a3533;--b5:#7a3a34;--box2:#d2d2d2;color-scheme:dark}
+.dark{color:var(--ink)}html:has(.dark){background:#161616}html:has(.look-notes){background:#000}html.lit:has(.dark){background:#faf7f1}html.lit:has(.look-notes){background:#fff}
+.dark .top{background:color-mix(in srgb,var(--paper) 82%,#0000)}.dark .top.stuck{box-shadow:0 1px 0 var(--line)}
+:root:not(.lit) .dark ::selection{background:#fff3}:root:not(.lit) .dark .btn.main{background:#e9dfd0;border-color:#e9dfd0;color:#161616}
+:root:not(.lit) .dark :is(.soc i,.more){background:none}:root:not(.lit) .dark .reach :is(.soc i,.more){border-color:var(--edge)}:root:not(.lit) .dark .copy[data-done]{color:#7fc793}:root:not(.lit) .dark .copy em{background:#f7f5f1;color:#161616}
+.dark .tags{justify-content:center;margin:30px auto 0}.dark :is(.top,footer,.on){--text:Stix,"Times New Roman",serif;font-family:var(--text);font-feature-settings:normal}:root:not(.lit) .dark .tags .st{background:#242322;color:#b5aca2}
+@media (max-width:640px){:root:not(.lit) .dark nav{background:#201f1e}:root:not(.lit) .dark nav :is(a[aria-current],a:active){background:#2d2b29}}
+@media (hover:hover) and (pointer:fine){:root:not(.lit) .dark .btn.main:hover{background:#fff;border-color:#fff}:root:not(.lit) .dark .copy:hover{background:#ffffff14!important}.lamp:hover{color:var(--ink)}}
+.lamp{position:absolute;z-index:2;right:0;top:12px;display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid var(--edge);border-radius:var(--r-m);background:none;color:var(--grey);transition:color .2s,transform .4s var(--spring)}.lamp:active{transform:scale(.88)}.lamp .swap>*{width:21px;height:21px}
+.lit .lamp .swap>:first-child{opacity:0;filter:blur(5px);transform:scale(.45) rotate(-60deg)}.lit .lamp .swap>:nth-child(2){opacity:1;filter:none;transform:none}
+/* The new colour spreads out from the button */
+.flip .top{view-transition-name:none}.flip::view-transition-old(root),.flip::view-transition-new(root){animation:none;mix-blend-mode:normal}.flip::view-transition-new(root){z-index:1}
+
+.dark main{position:relative}.dark h1{position:relative;font-weight:700;text-align:center;letter-spacing:0}.dark .poem{position:relative}
+.look-hare,.look-balloon,.look-dandelion{--text:Garamond,Garamond,"EB Garamond",Georgia,serif}.look-hare .poem,.look-balloon .poem,.look-dandelion .poem{font-size:21px}
+.sign{width:min(var(--col),100%);margin:0 auto}.sign svg{height:34px;width:auto;margin-left:auto;color:var(--sign)}
+.art svg{width:100%;height:auto}
+
+/* Strike me down, God of Happiness */
+.look-hare h1{margin:150px auto 1.7em;font-size:2.55em}.perch{position:relative}.perch i{position:absolute;left:50%;bottom:.735em;width:1.32em;transform:translateX(-46%);color:var(--art)}.perch svg{width:100%;height:auto}
+.look-hare .poem{line-height:1.62}.look-hare .poem p{text-align:center}
+.look-hare .art{position:relative;height:0;color:var(--art2)}.look-hare .art svg{position:absolute;width:142px}.running svg{right:calc(50% + 194px);top:18px}.leopard svg{left:calc(50% + 112px);bottom:-14px;width:206px!important;color:var(--art)}.look-hare .sign{margin-top:110px}
+
+/* Of Rubber Skin and Tethered-Souls */
+.sky{position:absolute;inset:0 calc(50% - 50vw) auto;height:0;pointer-events:none}.sky svg{position:absolute;top:-20px;width:min(27vw,340px);height:auto}.sky svg+svg{right:0}.sky path{fill:var(--c1)}.sky path+path{fill:var(--c2)}
+.look-balloon h1{margin:26px auto 1.25em;font-size:2.35em}.rubber{display:inline-block;vertical-align:-.1em}.rubber>svg{height:.82em;width:auto;color:#b80000}.tethered{font-family:Tethered,sans-serif;font-style:italic;font-weight:300;font-size:.72em;color:#8b8b8b;margin-right:.03em}.nobr{white-space:nowrap}
+.look-balloon .poem{line-height:1.45;padding-bottom:20px}.look-balloon .poem>p{font-size:calc(1em*var(--k,1))}.look-balloon .poem strong{font-weight:400;color:#c40a0a}.look-balloon .poem :is(strong em,em strong){font-weight:600;font-style:normal;color:var(--ink)}
+.look-balloon code{font:inherit;padding:.16em 0 .14em;background:#a9a9a9;color:#fff}.look-balloon .poem>p:last-of-type code{background:var(--box2)}.look-balloon u{white-space:nowrap;text-underline-offset:.16em;text-decoration-thickness:1.5px}
+.balloon{position:absolute;right:-62px;bottom:-54px;width:92px;pointer-events:none;transform-origin:50% 0;animation:drift 9s ease-in-out infinite}@keyframes drift{0%,100%{transform:translateY(0) rotate(-1.6deg)}50%{transform:translateY(-16px) rotate(1.8deg)}}.look-balloon .sign{margin-top:64px}.look-balloon .sign svg{height:26px;opacity:.8}
+
+/* a bouquet of dandelions */
+.look-dandelion h1{margin:42px auto 1.5em;font-size:2.35em;width:fit-content!important}.look-dandelion .poem{font-size:20px;line-height:1.95;font-weight:500;padding-bottom:150px}
+.seeds{position:absolute;left:61%;top:-.35em;width:212px;aspect-ratio:420/452;background:url(../img/poems/seeds-title.webp) 0 0/100% 100%;pointer-events:none}
+.look-dandelion blockquote{position:relative;width:min(350px,100%);margin:44px auto 0!important;padding:14px 0 0!important;border:0;border-top:2px solid var(--rule);color:var(--soft);font-style:normal;text-align:center;line-height:1.4;font-size:.86em}
+.field{position:absolute;left:0;bottom:-34px;pointer-events:none}.field i{position:absolute;left:0;bottom:0;width:196px;aspect-ratio:420/700;background:url(../img/poems/dandelions.webp) 0 0/100% 100%}.field i+i{left:112px;bottom:350px;width:176px;aspect-ratio:520/191;background-image:url(../img/poems/seeds-drift.webp)}.look-dandelion .sign{margin-top:-52px;position:relative}.look-dandelion .sign svg{height:42px}
+
+.lit :is(.seeds,.field){filter:brightness(.4)}
+
+/* it's not a stretch to say... A page of the notes app it was written in. */
+.look-notes{--paper:#fff;--gold:#c48f00;--words:#1c1c1e;--faint:#c7c7cc;--text:Notes,-apple-system,"Helvetica Neue",Arial,sans-serif;font-feature-settings:"cv11"}.look-notes .tags{font-feature-settings:normal}.look-notes .poem.typed p{text-wrap-style:auto}:root:not(.lit) .look-notes{--paper:#000;--cream:#161616;--gold:#dfb13a;--words:#e4e4e4;--faint:#5a5a5c}
+.look-notes main{padding-top:6px}.noted{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:0 -6px;color:var(--gold)}.noted>span,.noted .dim{display:flex;align-items:center;gap:26px}.noted>span:last-child{justify-content:flex-end;gap:16px}.noted svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.noted .off{color:var(--faint)}.noted :is(button,a){display:grid;place-items:center;min-width:44px;height:44px;padding:0;border:0;background:none;color:inherit;font:400 19px Notes,sans-serif;transition:opacity .2s}.noted :is(button,a):active{opacity:.4}.noted a{font-weight:600;font-size:17px;padding:0 6px}.noted .lamp{position:static;color:inherit}.noted .lamp .swap>*{width:23px;height:23px}
+.stamp{margin:2px auto 0!important;text-align:center;font-size:13.5px;color:#8e8e93}.look-notes .poem{--z:1;margin-top:48px;font-size:calc(17.2px*var(--z));letter-spacing:-.008em;line-height:1.55;color:var(--words);transition:font-size .25s var(--out)}.look-notes .poem :is(h2,h3){margin:.25em 0 .1em;font-size:1.28em;font-weight:700;letter-spacing:-.01em;line-height:1.4}.look-notes .poem strong{font-weight:600}.look-notes .poem u{text-underline-offset:.14em}.look-notes .poem hr{height:1.5px;margin:.5em 0 .9em;border:0;background:var(--words);opacity:.85}
+.caret{display:block;width:2px;height:1.35em;margin-top:.15em;background:var(--gold);animation:caret 1.15s steps(1) infinite}@keyframes caret{50%{opacity:0}}.look-notes .tags{margin-top:70px}
+
+@media (max-width:860px){.balloon{right:-6px}}
+@media (max-width:640px){
+.look-hare .poem,.look-balloon .poem,.look-dandelion .poem{font-size:18px}
+.lamp{top:4px;right:-4px;border-color:#0000}.look-hare h1{margin-top:128px;font-size:2.15em}.look-hare .art{height:auto;margin:2px 0 20px}.look-hare .art svg{position:static;width:112px;margin-left:4px}.leopard{margin:26px 0 0!important}.leopard svg{width:158px!important;margin:0 0 0 auto!important}.look-hare .sign{margin-top:54px}
+.sky svg{width:40vw;top:-14px}.sky svg+svg{width:34vw}.look-balloon h1{margin-top:62px;font-size:2.05em;line-height:1.25}.look-balloon .poem{padding-bottom:0}.look-balloon .poem>p{font-size:calc(1em*(1 + (var(--k,1) - 1)*.5))}.balloon{position:static;width:70px;margin:34px 0 0 12px}.look-balloon .sign{margin-top:-34px}
+.look-dandelion h1{font-size:2.1em}.seeds{width:150px;left:auto;right:-10px;top:.55em}.look-dandelion .poem{padding-bottom:300px}.field{bottom:0}.field i{width:142px}.field i+i{left:84px;bottom:252px;width:128px}.look-dandelion .sign{margin-top:-62px}
+.noted{grid-template-columns:auto 1fr}.noted>.dim{gap:18px}.noted .mid{display:none}.noted svg{width:23px;height:23px}.look-notes .poem{margin-top:34px;font-size:calc(17px*var(--z))}}
+@media print{.dark{--ink:#000;background:#fff}}

@@ -51,11 +51,11 @@ F.brownout = root => {
 export const gear = (cx, cy, r, n, m) => { const o = [], a = m, b = 1.25 * m; for (let i = 0; i < n; i++) { const t = i / n * 2 * Math.PI, s = 2 * Math.PI / n; for (const [f, q] of [[-.27, -b], [-.13, a], [.13, a], [.27, -b]]) { const x = t + f * s; o.push([cx + (r + q) * Math.cos(x), cy + (r + q) * Math.sin(x)]); } } return o; };
 F.lift = root => {
   const svg = $(root, 'svg'), S = $(root, 'input'), r = 66, n = 22, m = 2 * r / n, pitch = Math.PI * m, cx = 210, cy = 250;
-  const rackX = cx + r, teeth = []; const T = 15, H = T * pitch; for (let i = 0; i < T; i++) { const y = i * pitch; teeth.push([rackX + 1.25 * m, y], [rackX + 1.25 * m, y + pitch * .23], [rackX - m, y + pitch * .37], [rackX - m, y + pitch * .63], [rackX + 1.25 * m, y + pitch * .77]); }
+  const rackX = cx + r, teeth = []; const T = 14, H = T * pitch; for (let i = 0; i < T; i++) { const y = i * pitch; teeth.push([rackX + 1.25 * m, y], [rackX + 1.25 * m, y + pitch * .23], [rackX - m, y + pitch * .37], [rackX - m, y + pitch * .63], [rackX + 1.25 * m, y + pitch * .77]); }
   const rack = el('g'); rack.append(el('polygon', { points: pts([...teeth, [rackX + 1.25 * m, H], [rackX + 32, H], [rackX + 32, 0]]), class: 'solid' }), el('path', { d: `M${rackX + 32} 6h112v18`, class: 'arm' }), el('path', { d: `M${rackX + 144} 24a27 27 0 1 1 -.1 0z`, class: 'ring' }));
   const g = el('g'); g.append(el('polygon', { points: pts(gear(0, 0, r, n, m)), class: 'solid b' }), el('circle', { r: 20, class: 'hole' }), el('circle', { cx: 0, cy: -40, r: 8, class: 'hole' }), el('circle', { cx: 35, cy: 20, r: 8, class: 'hole' }), el('circle', { cx: -35, cy: 20, r: 8, class: 'hole' }));
   svg.append(el('rect', { x: rackX + 34, y: 150, width: 20, height: 250, class: 'guide' }), rack, g, el('line', { x1: 60, x2: 560, y1: 436, y2: 436, class: 'ink' }));
-  const draw = () => { const up = +S.value / 100 * 130, y0 = 172; rack.setAttribute('transform', `translate(0 ${y0 - up})`); const mesh = (cy - y0) / pitch - .5; g.setAttribute('transform', `translate(${cx} ${cy}) rotate(${(-up / r - (mesh - Math.floor(mesh)) * 2 * Math.PI / n + Math.PI / n) * 180 / Math.PI})`); $(root, 'output').textContent = Math.round(up / r * 180 / Math.PI) + ' degrees of gear'; };
+  const draw = () => { const up = +S.value / 100 * 130, y0 = 434 - H; rack.setAttribute('transform', `translate(0 ${y0 - up})`); const mesh = (cy - y0) / pitch - .5; g.setAttribute('transform', `translate(${cx} ${cy}) rotate(${(-up / r - (mesh - Math.floor(mesh)) * 2 * Math.PI / n + Math.PI / n) * 180 / Math.PI})`); $(root, 'output').textContent = Math.round(up / r * 180 / Math.PI) + ' degrees of gear'; };
   S.oninput = draw; draw();
 };
 

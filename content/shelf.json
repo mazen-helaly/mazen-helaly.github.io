@@ -1,0 +1,40 @@
+{
+ "books": [
+  {
+   "title": "Piranesi",
+   "author": "Susanna Clarke",
+   "url": "https://www.goodreads.com/review/show/8919909593",
+   "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1616526689l/57507862._SY475_.jpg"
+  }
+ ],
+ "films": [
+  {
+   "title": "Avengers: Doomsday",
+   "year": "2026",
+   "stars": 3.5,
+   "url": "https://letterboxd.com/mazenhelaly/film/avengers-doomsday/",
+   "cover": "https://a.ltrbxd.com/resized/film-poster/9/0/3/8/8/9/903889-avengers-doomsday-0-600-0-900-crop.jpg?v=200498b411"
+  },
+  {
+   "title": "Eternal Sunshine of the Spotless Mind",
+   "year": "2004",
+   "stars": 4.0,
+   "url": "https://letterboxd.com/mazenhelaly/film/eternal-sunshine-of-the-spotless-mind/",
+   "cover": "https://a.ltrbxd.com/resized/sm/upload/ay/bp/kl/1y/uBfQ7IGpi0jXSP3GPCzp9Pzm10v-0-600-0-900-crop.jpg?v=116621c401"
+  },
+  {
+   "title": "Taste of Cherry",
+   "year": "1997",
+   "stars": 3.5,
+   "url": "https://letterboxd.com/mazenhelaly/film/taste-of-cherry/",
+   "cover": "https://a.ltrbxd.com/resized/film-poster/3/2/3/4/5/32345-taste-of-cherry-0-600-0-900-crop.jpg?v=64fada0a9a"
+  },
+  {
+   "title": "The Secret Life of Walter Mitty",
+   "year": "2013",
+   "stars": 3.0,
+   "url": "https://letterboxd.com/mazenhelaly/film/the-secret-life-of-walter-mitty-2013/",
+   "cover": "https://a.ltrbxd.com/resized/film-poster/9/2/6/1/9/92619-the-secret-life-of-walter-mitty-0-600-0-900-crop.jpg?v=990770ac1c"
+  }
+ ]
+}

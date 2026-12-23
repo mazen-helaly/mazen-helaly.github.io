@@ -38,18 +38,21 @@ slug:
 
 collections:
   - name: photos
-    label: Photos
+    label: Photos and sketches
     label_singular: Photo
     icon: photo_camera
-    description: Use the red Add photos button to put lots up at once. Open one here to give it a title, change its date, hide it or delete it.
+    description: Use the red Add photos button to put lots up at once. Tick a few in this list to tag them as photographs or sketches together.
     folder: content/photos
     extension: toml
     format: toml
     create: true
     slug: '{{year}}-{{month}}-{{day}}-{{uuid_short}}'
-    summary: "{{title | default('No title')}}, {{date | date('MMMM YYYY')}}"
+    summary: "{{title | default('No title')}}, {{date | date('MMMM YYYY')}}, {{kind | default('Photograph')}} `{{slug}}`"
     thumbnail: [image.0, image]
-    sortable_fields: { fields: [date, title], default: { field: date, direction: descending } }
+    sortable_fields: { fields: [date, title, added], default: { field: date, direction: descending } }
+    view_filters:
+      - { label: Photographs, field: kind, pattern: Photograph }
+      - { label: Sketches, field: kind, pattern: Sketch }
     media_folder: /media/photos
     public_folder: /media/photos
     fields:
@@ -66,21 +69,24 @@ collections:
               slugify_filename: true
               transformations:
                 raster_image: { format: webp, quality: 82, width: 2000, height: 2000 }
+      - { name: kind, label: What is it, widget: select, options: [Photograph, Sketch], default: Photograph, hint: 'To tag a lot at once, tick them in the list and use the bar that appears at the bottom.' }
       - { name: title, label: Title, widget: string, required: false, hint: Leave it empty if it doesn't need one. }
       - { name: place, label: Where, widget: string, required: false, hint: 'For example: Perth. Leave it empty if the title already says.' }
       - { name: date, label: When, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}', hint: Only the month and year show. The date sets the order. }
       - { name: hidden, label: Hide it for now, widget: boolean, default: false, required: false }
       - { name: front, label: Pick it for the front page, widget: boolean, default: false, required: false, hint: 'Only counts when Front page and email > Photos on the front page is set to Ones I pick.' }
+      - { name: added, widget: hidden, default: '{{datetime}}' }
 
   - name: writing
     label: Writing
     label_singular: Piece of writing
     icon: edit_note
-    description: Essays, poems and research that live on this site. Substack posts arrive by themselves, so don't add those here.
+    description: Essays, poems and research that live on this site. Press Reorder to drag them into the order you want on the Writing page. Substack posts arrive by themselves.
     folder: content/writing
     extension: md
     format: toml-frontmatter
     create: true
+    reorder: true
     slug: '{{title}}'
     summary: '{{title}}'
     thumbnail: false
@@ -91,9 +97,25 @@ collections:
       - { name: title, label: Title, widget: string }
       - { name: kind, label: What is it, widget: select, options: [Essay, Poem, Research], default: Essay, hint: 'In a poem, Enter starts the next line and a second Enter leaves a blank one. In an essay, Enter starts a new paragraph.' }
       - { name: line, label: One line under the title, widget: string, required: false }
-      - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}' }
+      - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}', required: false, hint: Leave it empty and no date shows. }
       - { name: hidden, label: Hide it for now, widget: boolean, default: false, required: false, hint: Turn this on to save a draft without anyone seeing it. }
-      - { name: body, label: The writing, widget: richtext, format: html, buttons: [bold, italic, underline, strikethrough, link, heading-two, heading-three, quote, align, bulleted-list, numbered-list], editor_components: [media, image] }
+      - { name: pinned, label: Pin it to the top, widget: boolean, default: false, required: false, hint: Pinned pieces sit above the rest on the Writing page with a small Pinned label. }
+      - { name: divider, label: Line between the writing and the picture, widget: boolean, default: false, required: false }
+      - { name: wide, label: Spread it wider, widget: boolean, default: false, required: false, hint: For poems with lines on the left and the right. They reach further out to each side. }
+      - name: look
+        label: Look
+        widget: select
+        required: false
+        default: ''
+        options:
+          - { label: Normal page, value: '' }
+          - { label: 'Dark, with the hares and the leopard', value: hare }
+          - { label: 'Dark, with the balloon and clouds', value: balloon }
+          - { label: 'Dark, with the dandelions', value: dandelion }
+          - { label: 'Black, like the notes app', value: notes }
+        hint: 'The words underneath stay yours to edit in every look. In the balloon one, bold turns red and Code makes a grey box. In the notes one, a line of --- draws a long rule. The dark ones all have a button to switch the page to light.'
+      - { name: body, label: The writing, widget: richtext, format: html, buttons: [bold, italic, underline, strikethrough, link, heading-two, heading-three, quote, align, code, bulleted-list, numbered-list], editor_components: [media, image] }
+      - { name: time, widget: hidden }
 
   - name: projects
     label: Projects
@@ -258,12 +280,29 @@ singletons:
           - { label: 'Four random photos, different every visit', value: random }
           - { label: 'Ones I pick', value: picked }
           - { label: 'The newest four', value: newest }
-        hint: 'To pick, open a photo under Photos and turn on Pick it for the front page. Pick more than four and they take turns. Pick fewer and the newest fill the gaps.'
+        hint: 'To pick, open a photo under Photos and sketches and turn on Pick it for the front page. Pick more than four and they take turns. Pick fewer and the newest fill the gaps.'
+      - name: work
+        label: Where you work now
+        widget: object
+        collapsed: true
+        hint: Shows in small letters under your intro, and puts the logo beside the company's name on the About and Resume pages.
+        fields:
+          - { name: show, label: Show it, widget: boolean, default: true, required: false }
+          - { name: name, label: Company, widget: string, hint: Written the same way as on the About and Resume pages. }
+          - { name: role, label: Your role, widget: string, required: false }
+          - { name: link, label: Link, widget: string, required: false }
+          - { name: logo, label: Logo, widget: image, required: false, hint: A small square one with a see-through background works best. }
   - name: about
     label: About page
     icon: person
     file: content/pages/about.toml
+    media_folder: /media/me
+    public_folder: /media/me
     fields:
+      - { name: reading, label: Show what I'm reading, widget: boolean, default: true, required: false, hint: 'Everything on your Currently Reading shelf on Goodreads, with your page if you log it there. It updates once a day and every time you save something here.' }
+      - { name: goodreads, label: Goodreads number, widget: string, required: false, hint: The number in the address of your Goodreads profile. }
+      - { name: watching, label: Show the films I've reviewed, widget: boolean, default: true, required: false, hint: Your last four reviews on Letterboxd. }
+      - { name: letterboxd, label: Letterboxd name, widget: string, required: false }
       - name: sections
         label: Sections
         label_singular: Section
@@ -273,6 +312,7 @@ singletons:
         fields:
           - { name: heading, label: Heading, widget: string }
           - { name: text, label: Paragraph, widget: richtext, required: false, buttons: [bold, italic, link], editor_components: [] }
+          - { name: image, label: Photo beside it, widget: image, required: false }
           - name: rows
             label: Rows
             label_singular: Row
@@ -311,7 +351,7 @@ singletons:
               - { name: role, label: Second line, widget: string, required: false }
               - { name: where, label: Second line on the right, widget: string, required: false }
               - { name: link, label: Link the title to, widget: string, required: false, hint: 'For example: /work/sumobot/' }
-              - { name: points, label: Bullets, widget: list, required: false, field: { name: point, label: Bullet, widget: string, hint: Start with what you did. One line each. } }
+              - { name: points, label: Bullets, widget: list, required: false, field: { name: point, label: Bullet, widget: string, hint: 'Start with what you did. One line each. To link some words, write them like this: [arcade machine](/work/arcade/)' } }
           - name: rows
             label: Rows, for a list like Skills
             label_singular: Row
@@ -329,11 +369,13 @@ singletons:
     fields:
       - { name: intro, label: Words at the top, widget: text }
       - { name: form_key, label: Form key, widget: string, required: false, hint: 'Get a free one at web3forms.com by typing in your email. Paste it here and the form sends straight to your inbox. It is fine for this key to be public. Until then the button opens the visitor''s own email app.' }
+      - { name: post, label: Postal address, widget: text, required: false, hint: 'Shows at the bottom of the Contact page. Anyone can see it, so leave it empty unless you want your suburb public.' }
   - name: links
-    label: Social links
+    label: Social links and new tabs
     icon: link
     file: content/pages/links.toml
     fields:
+      - { name: new_tab, label: Open links to other sites in a new tab, widget: boolean, default: true, required: false, hint: Turn it off and they open in the same tab. Links within your site always stay in the same tab. }
       - name: links
         label: Links
         label_singular: Link
@@ -372,6 +414,21 @@ singletons:
     file: content/pages/films.toml
     fields:
       - { name: setup, label: Your camera setup, widget: text, required: false, hint: 'Shows at the top of the Photos page. Leave it empty to hide it.' }
+      - { name: sketch_setup, label: What you draw with, widget: text, required: false }
+      - { name: layout, label: How photos are laid out at first, widget: select, default: columns, options: [{ label: Columns, value: columns }, { label: Full width, value: wall }, { label: List, value: list }], hint: Visitors can switch between all three. This is what they see first. }
+      - { name: sort, label: The order at first, widget: select, default: new, options: [{ label: Newest first, value: new }, { label: Oldest first, value: old }, { label: Last added, value: added }, { label: By name, value: name }] }
+      - name: receipt
+        label: The receipt at the bottom
+        label_singular: Item
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{group}}: {{name}}'
+        hint: Prices always show as blacked out, so there is nowhere to type them. Delete every item to hide the receipt.
+        fields:
+          - { name: group, label: Heading it goes under, widget: string, default: Camera }
+          - { name: name, label: Item, widget: string }
+          - { name: detail, label: Small words underneath, widget: string, required: false }
       - name: films
         label: Films
         label_singular: Film

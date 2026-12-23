@@ -8,7 +8,7 @@ const once = e => e.dataset.ui ? false : (e.dataset.ui = 1);
 const glide = seg => {
   const pill = document.createElement('span'); pill.className = 'pill'; seg.prepend(pill); seg.classList.add('glide');
   const put = quick => { const b = $(seg, '[aria-pressed=true]'); if (!b || !b.offsetWidth) return; if (quick) pill.style.transition = 'none'; Object.assign(pill.style, { width: b.offsetWidth + 'px', height: b.offsetHeight + 'px', transform: `translate(${b.offsetLeft}px,${b.offsetTop}px)` }); if (quick) { pill.offsetWidth; pill.style.transition = ''; } };
-  new MutationObserver(() => put()).observe(seg, { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] }); new ResizeObserver(() => put(true)).observe(seg); put(true);
+  new MutationObserver(() => put()).observe(seg, { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] }); new ResizeObserver(() => put(true)).observe(seg); put(true); seg.addEventListener('click', e => e.target.closest('button') && buzz());
 };
 
 // Icons lean towards the pointer.
@@ -58,11 +58,42 @@ const form = f => {
 const liked = () => { try { return JSON.parse(localStorage.getItem('liked') || '[]'); } catch { return []; } };
 const heart = b => {
   const id = b.dataset.id, show = on => b.setAttribute('aria-pressed', on); show(liked().includes(id));
-  b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; show(on); b.classList.toggle('now', on); if (on) buzz(); try { localStorage.setItem('liked', JSON.stringify(on ? [...liked(), id] : liked().filter(x => x !== id))); } catch { /* private window */ } });
+  b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; show(on); b.classList.toggle('now', on); buzz(on ? [10, 60, 14] : 6); try { localStorage.setItem('liked', JSON.stringify(on ? [...liked(), id] : liked().filter(x => x !== id))); } catch { /* private window */ } });
+};
+
+// The Photos page: what to show, in what order and how it's laid out. The visitor's last choice is kept in their own browser.
+const gallery = bar => {
+  const box = $(document, '.photos'), sort = $(bar, 'select'), kinds = $$(bar, '[data-kind]'), lays = $$(bar, '.lay button'), figs = $$(box, 'figure'); let kept = {}; try { kept = JSON.parse(localStorage.getItem('gallery') || '{}'); } catch { /* private window */ }
+  const now = { lay: kept.lay || bar.dataset.lay, sort: kept.sort || bar.dataset.sort, kind: '' }; if (!lays.some(b => b.dataset.lay === now.lay)) now.lay = 'columns'; if (![...sort.options].some(o => o.value === now.sort)) now.sort = 'new';
+  const by = { new: (a, b) => b.dataset.new.localeCompare(a.dataset.new), old: (a, b) => a.dataset.new.localeCompare(b.dataset.new), added: (a, b) => b.dataset.added.localeCompare(a.dataset.added) || by.new(a, b), name: (a, b) => !a.dataset.name - !b.dataset.name || a.dataset.name.localeCompare(b.dataset.name) };
+  const show = () => {
+    box.classList.toggle('wall', now.lay === 'wall'); box.classList.toggle('list', now.lay === 'list'); sort.value = now.sort; box.append(...figs.sort(by[now.sort])); for (const f of figs) f.hidden = !!now.kind && f.dataset.kind !== now.kind;
+    lays.forEach(b => b.setAttribute('aria-pressed', b.dataset.lay === now.lay)); kinds.forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === now.kind));
+  };
+  const pick = (k, v) => { if (now[k] === v) return; now[k] = v; if (k !== 'kind') try { localStorage.setItem('gallery', JSON.stringify({ lay: now.lay, sort: now.sort })); } catch { /* private window */ } morph(show); };
+  lays.forEach(b => b.addEventListener('click', () => pick('lay', b.dataset.lay))); kinds.forEach(b => b.addEventListener('click', () => pick('kind', b.dataset.kind))); sort.addEventListener('change', () => { buzz(); pick('sort', sort.value); }); show();
+};
+
+// The poem set out like a note: Aa makes the words bigger, and the share button shares the page or copies its address.
+const note = bar => {
+  const poem = $(document, '.poem'), z = [1, 1.14, 1.3, .9]; let n = 0;
+  $(bar, '[data-size]').addEventListener('click', () => { buzz(); n = (n + 1) % z.length; poem.style.setProperty('--z', z[n]); });
+  $(bar, '[data-share]').addEventListener('click', async e => { buzz(); const b = e.currentTarget; try { if (navigator.share && !mouse) await navigator.share({ title: document.title, url: location.href }); else { await navigator.clipboard.writeText(location.href); b.setAttribute('aria-label', 'Link copied'); b.animate([{ transform: 'none' }, { transform: 'translateY(-5px)' }, { transform: 'none' }], 320); } } catch { /* closed without sharing */ } });
+};
+
+// The dark poems have a lamp. The choice is kept in the visitor's own browser and holds for all of them.
+const lamp = b => {
+  const h = document.documentElement, meta = $(document, 'meta[name=theme-color]'), set = lit => { h.classList.toggle('lit', lit); b.setAttribute('aria-pressed', lit); b.setAttribute('aria-label', lit ? 'Dark page' : 'Light page'); meta.content = getComputedStyle(document.body).getPropertyValue('--paper').trim(); };
+  const kept = () => { try { return localStorage.getItem('poems') === 'light'; } catch { return h.classList.contains('lit'); } }, again = () => set(kept()); again(); addEventListener('pageshow', again); document.addEventListener('prerenderingchange', again);
+  b.addEventListener('click', async () => {
+    buzz(); const lit = !h.classList.contains('lit'); try { localStorage.setItem('poems', lit ? 'light' : 'dark'); } catch { /* private window */ } if (!document.startViewTransition || calm) { set(lit); return; }
+    const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)); h.classList.add('flip'); const t = document.startViewTransition(() => set(lit));
+    try { await t.ready; h.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 620, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' }); await t.finished; } catch { /* skipped */ } h.classList.remove('flip');
+  });
 };
 
 // The plus opens the rest of the profiles in place.
-const more = b => { const rest = b.previousElementSibling; $$(rest, '.soc').forEach((e, i) => e.style.setProperty('--n', i)); b.addEventListener('click', () => { const on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Show fewer profiles' : 'Show my other profiles'); rest.classList.toggle('open', on); }); };
+const more = b => { const rest = b.previousElementSibling; $$(rest, '.soc').forEach((e, i) => e.style.setProperty('--n', i)); b.addEventListener('click', () => { buzz(); const on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Show fewer profiles' : 'Show my other profiles'); rest.classList.toggle('open', on); }); };
 
 // Pictures wipe in over a cream block, so the page never jumps.
 const settle = im => { if (im.complete) return; im.classList.add('wait'); const go = () => { im.classList.remove('wait'); im.classList.add('in'); }; im.addEventListener('load', go, { once: true }); im.addEventListener('error', go, { once: true }); };
@@ -92,7 +123,7 @@ let list = [], at = 0, busy = false; const dlg = () => $(document, '#photo'), pi
 const load = async n => { const a = list[(n + list.length) % list.length], i = new Image(); i.src = a.href; await i.decode().catch(() => {}); return a; };
 const put = a => { at = list.indexOf(a); const im = pic(); im.src = a.href; im.alt = $(a, 'img').alt; im.style.transform = im.style.opacity = ''; $(dlg(), 'p').textContent = a.dataset.caption || ''; for (const b of $$(dlg(), '.nx')) b.hidden = list.length < 2; if (list.length > 1) { load(at + 1); load(at - 1); } };
 const open = async a => {
-  if (busy) return; busy = true; const box = a.closest('.photos,.strip,.fig') || document; list = $$(box, 'a[data-photo]'); put(await load(list.indexOf(a))); const d = dlg(), im = pic(), th = $(a, 'img'); d.style.setProperty('--dim', 1);
+  if (busy) return; busy = true; const box = a.closest('.photos,.strip,.fig') || document; list = $$(box, 'a[data-photo]').filter(x => x.offsetWidth); put(await load(list.indexOf(a))); const d = dlg(), im = pic(), th = $(a, 'img'); d.style.setProperty('--dim', 1);
   th.style.viewTransitionName = 'photo'; const t = morph(() => { th.style.viewTransitionName = ''; im.style.viewTransitionName = 'photo'; d.showModal(); }); await t?.finished.catch(() => {}); im.style.viewTransitionName = ''; busy = false;
 };
 const shut = async () => {
@@ -144,7 +175,7 @@ const jump = doc => {
 
 export const initUI = (r = document) => {
   const each = (s, f) => $$(r, s).forEach(e => once(e) && f(e));
-  each('.seg', glide); each('.copy', copy); each('.getpdf', pdf); each('.heart', heart); each('.more', more); each('.menu', menu); each('.note-form', form); each('#photo', swipe); each('.written', jump); each('.th img,.strip img,.photos img,.pics img,.duo img,.less img', settle); if (mouse && !calm) each('.soc', magnet);
+  each('.seg', glide); each('.copy', copy); each('.getpdf', pdf); each('.heart', heart); each('.more', more); each('.menu', menu); each('.show', gallery); each('.noted', note); each('.lamp', lamp); each('.kit>summary', k => k.addEventListener('click', () => buzz())); each('.note-form', form); each('#photo', swipe); each('.written', jump); each('.th img,.strip img,.photos img,.pics img,.duo img,.less img', settle); if (mouse && !calm) each('.soc', magnet);
   initSheets(r); last = scrollY; bar();
   // The name and photo reveal themselves once per visit, not on every return to the front page.
   if ($(r, '.intro') && !calm) try { if (!sessionStorage.getItem('seen')) { sessionStorage.setItem('seen', 1); document.body.classList.add('fresh'); setTimeout(() => document.body.classList.remove('fresh'), 1300); } } catch { /* private window */ }

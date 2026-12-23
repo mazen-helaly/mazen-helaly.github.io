@@ -4,7 +4,8 @@
 <div class="intro"><div><h1><span class="line"><span>{{ site.name }}</span></span></h1>
 <p>{{ site.intro }}</p>
 <p>{{ site.looking }} {{ site.where }}</p>
-<div class="act">{% if pdf %}{{ pdfbtn(root) }}{% endif %}<a class="btn{% if not pdf %} main{% endif %}" href="{{ root }}resume/">Resume</a>{{ mail() }}</div></div>
+<div class="act">{% if pdf %}{{ pdfbtn(root) }}{% endif %}<a class="btn{% if not pdf %} main{% endif %}" href="{{ root }}resume/">Resume</a>{{ mail() }}</div>{% if site.work %}
+<p class="now">{{ ((site.work.role ~ " at ") if site.work.role else "") ~ site.work.name | string | named(root) }}</p>{% endif %}</div>
 <aside>{% if portrait %}<img class="face" src="{{ root }}{{ portrait.small }}" width="{{ portrait.w }}" height="{{ portrait.h }}" alt="{{ site.name }}" fetchpriority="high">{% endif %}{{ icons(4, false) }}</aside></div>
 <h2 id="projects">Projects</h2>
 <ul class="grid">
@@ -13,9 +14,9 @@
 {% for p in projects if p.later %}{% if loop.first %}<h2>What's next</h2>
 {% endif %}<a class="nextp" href="{{ root }}{{ p.url }}">{% if p.cover %}{{ thumb(p, root, true) }}{% endif %}<span>{% if p.stage %}<small>{{ p.stage | capitalize }}</small>{% endif %}<b>{{ p.title }}</b><em>{{ p.line }}</em></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 {% endfor %}
-<div class="two"><section><h2>Writing</h2><ul class="posts">{% for w in front.writing %}<li><a href="{% if w.here %}{{ root }}{% endif %}{{ w.url }}">{{ w.title }}</a><span>{{ w.kind }}{% if not w.here %} on Substack{% endif %}, {{ w.date | month }}</span></li>{% endfor %}</ul><p><a class="go" href="{{ root }}writing/">All writing</a></p></section>
-<section><h2>Photos</h2><div class="strip">{% for f in front.photos[:4] %}<a data-photo data-caption="{{ f.caption }}" href="{{ root }}{{ f.large }}"><img src="{{ root }}{{ f.small }}" width="{{ f.w }}" height="{{ f.h }}" alt="{{ f.caption }}" loading="lazy"></a>{% endfor %}</div>{% if front.mix and front.photos|length > 4 %}<template>{% for f in front.photos[4:] %}<a data-photo data-caption="{{ f.caption }}" href="{{ root }}{{ f.large }}"><img src="{{ root }}{{ f.small }}" width="{{ f.w }}" height="{{ f.h }}" alt="{{ f.caption }}" loading="lazy"></a>{% endfor %}</template>
-<script>/* Four different photos on every visit. */(() => { const t = document.currentScript.previousElementSibling, s = t.previousElementSibling, all = [...s.children, ...t.content.children]; for (let i = 0; i < 4; i++) { const j = i + Math.floor(Math.random() * (all.length - i)); [all[i], all[j]] = [all[j], all[i]]; } s.replaceChildren(...all.slice(0, 4)); })()</script>{% endif %}<p><a class="go" href="{{ root }}photos/">All photos</a></p></section></div>
+<div class="two"><section><h2>Writing</h2><ul class="posts">{% for w in front.writing %}<li><a href="{% if w.here %}{{ root }}{% endif %}{{ w.url }}">{{ w.title }}</a><span>{{ w.kind }}{% if not w.here %} on Substack{% endif %}{% if not w.here or w.dated %}, {{ w.date | month }}{% endif %}</span></li>{% endfor %}</ul><p><a class="go" href="{{ root }}writing/">All writing</a></p></section>
+<section><h2>Photos{% if gallery | selectattr("kind", "equalto", "Sketch") | list %} and sketches{% endif %}</h2><div class="strip">{% for f in front.photos[:4] %}<a data-photo data-caption="{{ f.caption }}" href="{{ root }}{{ f.large }}"><img src="{{ root }}{{ f.small }}" width="{{ f.w }}" height="{{ f.h }}" alt="{{ f.caption }}" loading="lazy"></a>{% endfor %}</div>{% if front.mix and front.photos|length > 4 %}<template>{% for f in front.photos[4:] %}<a data-photo data-caption="{{ f.caption }}" href="{{ root }}{{ f.large }}"><img src="{{ root }}{{ f.small }}" width="{{ f.w }}" height="{{ f.h }}" alt="{{ f.caption }}" loading="lazy"></a>{% endfor %}</template>
+<script>/* Four different photos on every visit. */(() => { const t = document.currentScript.previousElementSibling, s = t.previousElementSibling, all = [...s.children, ...t.content.children]; for (let i = 0; i < 4; i++) { const j = i + Math.floor(Math.random() * (all.length - i)); [all[i], all[j]] = [all[j], all[i]]; } s.replaceChildren(...all.slice(0, 4)); })()</script>{% endif %}<p><a class="go" href="{{ root }}photos/">See them all</a></p></section></div>
 <h2>Elsewhere</h2>
 {{ elsewhere() }}
 {% endblock %}

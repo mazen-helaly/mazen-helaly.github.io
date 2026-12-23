@@ -1,6 +1,15 @@
 // Small shared movements. Each one does nothing if the visitor has asked for less motion.
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
-export const buzz = (ms = 8) => { try { navigator.vibrate?.(ms); } catch { /* not a phone */ } };
+// A small tap under the thumb. Android does it when asked. iPhones only tick when a switch flips, so a hidden one gets flipped, on the versions that allow it.
+let tick;
+export const buzz = (ms = 8) => {
+  try {
+    if (navigator.vibrate) { navigator.vibrate(ms); return; }
+    if (!matchMedia('(pointer: coarse)').matches) return;
+    if (!tick) { tick = document.createElement('label'); tick.setAttribute('aria-hidden', 'true'); tick.style.display = 'none'; const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); tick.append(i); document.head.append(tick); }
+    tick.click();
+  } catch { /* not a phone */ }
+};
 
 // Change some words: the old ones slide out behind a mask while the new ones slide in.
 export const say = (el, text) => {

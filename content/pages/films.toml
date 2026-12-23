@@ -1,2 +1,85 @@
 setup = "I use a Sony a6700 with a Sigma 18-50mm f/2.8. I also have a 32mm f/10 retro lens, and a mist filter for softer light."
+sketch_setup = "I draw on an M1 iPad Pro with an Apple Pencil 2 and a Paperlike screen protector, in Procreate and Procreate Dreams."
+layout = "columns"
+sort = "new"
 films = []
+
+[[receipt]]
+group = "Camera"
+name = "Sony a6700"
+detail = "Mirrorless camera"
+
+[[receipt]]
+group = "Camera"
+name = "Sigma 18-50mm f/2.8"
+detail = "Main lens"
+
+[[receipt]]
+group = "Camera"
+name = "32mm f/10 Oreo lens"
+detail = "Retro pancake lens"
+
+[[receipt]]
+group = "Camera"
+name = "K&F Black Diffusion 1/4"
+detail = "55mm mist filter"
+
+[[receipt]]
+group = "Camera"
+name = "K&F Variable ND2-ND400"
+detail = "55mm filter"
+
+[[receipt]]
+group = "Camera"
+name = "Godox iT30Pro"
+detail = "Flash"
+
+[[receipt]]
+group = "Camera"
+name = "Lexar Silver V60 PRO"
+detail = "256GB SD card"
+
+[[receipt]]
+group = "Camera"
+name = "SIRUI Traveler 7C"
+detail = "Tripod"
+
+[[receipt]]
+group = "Camera"
+name = "Ulanzi mini tripod"
+detail = "Flexible legs"
+
+[[receipt]]
+group = "Camera"
+name = "Ulanzi 4L bag"
+detail = "Camera bag"
+
+[[receipt]]
+group = "Camera"
+name = "SmallRig PSW2398"
+detail = "Wrist strap"
+
+[[receipt]]
+group = "Sketches"
+name = "iPad Pro (M1)"
+detail = ""
+
+[[receipt]]
+group = "Sketches"
+name = "Apple Pencil"
+detail = "2nd generation"
+
+[[receipt]]
+group = "Sketches"
+name = "Paperlike"
+detail = "Screen protector"
+
+[[receipt]]
+group = "Sketches"
+name = "Procreate"
+detail = "App"
+
+[[receipt]]
+group = "Sketches"
+name = "Procreate Dreams"
+detail = "App"

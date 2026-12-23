@@ -1,4 +1,7 @@
-
+reading = true
+goodreads = "187426761"
+watching = true
+letterboxd = "mazenhelaly"
 
 [[sections]]
 heading = "Study"
@@ -18,6 +21,11 @@ text = "Virtual reality is really what got me into 'mechatronics' engineering. Y
 rows = []
 
 [[sections]]
+heading = "Business Law"
+text = "Law is the other half of my degree. The long-term plan is to run my own engineering business, so I want to understand the contracts and commercial law as well as I understand the machines. So far I've done Introduction to Law and Commercial Law, both with High Distinctions, and my semester in Nagoya will be engineering and law together.\n\nI've also done the Blackstone Society's mock trials two years running. The first year we didn't make it very far. In 2026 we went in knowing what it takes, and got significantly further. We picked one core message for each case and built the whole defence or prosecution around it before we even thought about witnesses. We cross-examined by listening and adapting instead of running through a script, and spent a lot of time on statutory interpretation and courtroom etiquette. The crossover between engineering problem-solving and legal advocacy still surprises me."
+rows = []
+
+[[sections]]
 heading = "Skills"
 text = ""
 
@@ -32,6 +40,10 @@ text = "ESP32, Raspberry Pi, motor drivers, distance sensors, load cells, solder
 [[sections.rows]]
 label = "Software"
 text = "C++, Python, MATLAB, Lua, Linux"
+
+[[sections.rows]]
+label = "Law"
+text = "Commercial law, statutory interpretation, building a case, cross-examination"
 
 [[sections.rows]]
 label = "Learning"
@@ -52,11 +64,11 @@ text = "Tutoring high school maths and physics. Assistant coach at King's Boxing
 
 [[sections.rows]]
 label = "2024"
-text = "Site work at the European Space Agency's New Norcia ground station. A friend's father got me on site, and I helped move heavy specialised equipment into place to the engineers' instructions."
+text = "Contract site work with FRERK Aggregatebau at the European Space Agency's New Norcia ground station. I unpacked and moved heavy machinery and equipment into place, handled and mounted heavy beams and panels under the site's safety protocols, and worked with the crew to make the best use of the space."
 
 [[sections.rows]]
 label = "Also"
-text = "Teaching with Teach Learn Grow in Kalgoorlie-Boulder, leading kids' camps with Uni Camp for Kids, and two years of mock trials with the Blackstone Society, UWA's law students' society."
+text = "Teaching with Teach Learn Grow in Kalgoorlie-Boulder, leading kids' camps with Uni Camp for Kids, and volunteering with Man Up and Cat Haven."
 
 [[sections]]
 heading = "Writing and film"

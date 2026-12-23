@@ -4,5 +4,5 @@
 <h1>Resume</h1>
 <p>{{ resume.intro }}</p>
 {% if cv %}<p class="act">{{ pdfbtn(root, "Mazen_Helaly_Resume.pdf", "Download PDF") }}</p>{% endif %}
-{% include "resume-body.html" %}
+{% set paper = false %}{% include "resume-body.html" %}
 {% endblock %}

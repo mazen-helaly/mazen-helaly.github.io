@@ -13,5 +13,7 @@
 <h2>Or directly</h2>
 <p>{{ mail() }}</p>
 <p>{{ site.looking }} {{ site.where }}</p>
-{{ elsewhere() }}
+{% if reach.post %}<h2>By post</h2>
+<p class="postal">{{ reach.post }}</p>
+{% endif %}{{ elsewhere() }}
 {% endblock %}

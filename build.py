@@ -6,7 +6,7 @@
 
 You never need to edit this file. Use the editor at /admin instead.
 """
-import datetime as dt, email.utils, functools, html, json, re, shutil, subprocess, sys, tomllib, urllib.request
+import base64, datetime as dt, email.utils, functools, html, io, json, re, shutil, subprocess, sys, tomllib, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 import markdown
@@ -73,19 +73,44 @@ def typed(text):
     return finish("".join(out))
 
 
+def lines(out):
+    """Several lines of a poem in one paragraph each get their own block, so a long one breaks evenly on a phone."""
+    def part(m):
+        bits = m[2].split("<br>")
+        whole = all(len(re.findall(r"<(?!/)", x)) == len(re.findall(r"</", x)) for x in bits)
+        if not whole or sum(bool(x.strip()) for x in bits) < 2:
+            return m[0]
+        return m[1] + "".join(f"<span>{x or '<br>'}</span>" for x in bits) + "</p>"
+    return re.sub(r"(<p\b[^>]*>)((?:(?!</p>).)*)</p>", part, out, flags=re.S)
+
+
 def finish(out):
     """Photos and documents in the middle of some writing. Press a photo or a page to see it big."""
     def photo(m):
-        x = picture(m[2])
+        x = picture(m[2], BIG)
         if not x:
             return ""
         alt = (re.search(r'alt="([^"]*)"', m[0]) or ["", ""])[1]
-        img = f'<img src="@@{x["small"]}" width="{x["w"]}" height="{x["h"]}" alt="{alt}" loading="lazy">'
+        img = sharp(m[2], alt)
         return f"{m[1]}{img}" if m[1] else f'<a data-photo data-caption="{alt}" href="@@{x["large"]}">{img}</a>'
 
     out = re.sub(r'(<a [^>]*>\s*)?<img [^>]*?src="(/media/[^"]+)"[^>]*>', photo, out)
     out = re.sub(r'<aside class="file">.*?</aside>', lambda m: attached(m[0]), out, flags=re.S)
     return Markup(re.sub(r'(href|src)="/(?!/)', r'\1="@@', out))
+
+
+BIG = (900, 1500, 2400)
+
+
+def sharp(path, alt="", cls=""):
+    """A picture in the middle of some writing. A tiny blurred copy shows at once, then the browser picks the size that's sharp on that screen."""
+    x = picture(path, BIG)
+    im = ImageOps.exif_transpose(Image.open(ROOT / str(path).lstrip("/"))).convert("RGB")
+    im.thumbnail((24, 24))
+    tiny = io.BytesIO()
+    im.save(tiny, "webp", quality=40)
+    sizes = ", ".join(f'@@{f} {w}w' for f, w in x["all"])
+    return f'<img{cls} src="@@{x["small"]}" srcset="{sizes}" sizes="(max-width:800px) 100vw, 760px" width="{x["w"]}" height="{x["h"]}" alt="{alt}" loading="lazy" style="background:url(data:image/webp;base64,{base64.b64encode(tiny.getvalue()).decode()}) 0 0/100% 100%">'
 
 
 @functools.cache
@@ -114,7 +139,7 @@ def picture(path, sizes=(900, 1800)):
         name = f"{re.sub(r'[^a-z0-9]+', '-', src.stem.lower()).strip('-')}-{s}.webp"
         c.save(OUT / where / name, quality=82, method=4)
         made.append(((where / name).as_posix(), c.width, c.height))
-    return {"small": made[0][0], "large": made[-1][0], "w": made[0][1], "h": made[0][2], "ratio": round(im.width / im.height, 4), "stem": src.stem, "src": path}
+    return {"small": made[0][0], "large": made[-1][0], "all": list(dict((w, (f, w)) for f, w, _ in made).values()), "w": made[0][1], "h": made[0][2], "ratio": round(im.width / im.height, 4), "stem": src.stem, "src": path}
 
 
 def attached(block):
@@ -128,8 +153,8 @@ def attached(block):
             continue
         page = lambda big, small, w, h, alt: f'<a data-photo data-caption="{alt}" href="@@{big}"><img src="@@{small}" width="{w}" height="{h}" alt="{alt}" loading="lazy"></a>'
         if kind in (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"):
-            if x := picture(path):
-                show.append(page(x["large"], x["large"], x["w"], x["h"], name))
+            if x := picture(path, BIG):
+                show.append(f'<a data-photo data-caption="{name}" href="@@{x["large"]}">{sharp(path, name)}</a>')
             continue
         (OUT / "files").mkdir(parents=True, exist_ok=True)
         shutil.copy(src, OUT / "files" / src.name)
@@ -284,6 +309,93 @@ def substack(site, words):
     return out
 
 
+def get(url):
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (personal site build)"}), timeout=20).read()
+
+
+def shelf(about):
+    """What I'm reading on Goodreads and the last films I reviewed on Letterboxd. If either can't be reached, the last good copy is used."""
+    cache = ROOT / "content" / "shelf.json"
+    saved = json.loads(cache.read_text("utf-8")) if cache.exists() else {"books": [], "films": []}
+    now, plain = dict(saved), lambda x: html.unescape(re.sub(r"<[^>]+>", "", x or "")).strip()
+    if about.get("reading") and about.get("goodreads"):
+        try:
+            who = re.search(r"\d+", str(about["goodreads"]))[0]
+            raw = get(f"https://www.goodreads.com/review/custom_widget/{who}.widget?shelf=currently-reading&num_books=3&show_author=1&show_cover=1&show_title=1").decode("utf-8")
+            if "gr_custom_container_" not in raw:
+                raise ValueError("Goodreads sent something else")
+            raw = raw.replace('\\"', '"').replace("\\/", "/").replace("\\'", "'").replace("\\n", "\n")
+            news, books = get(f"https://www.goodreads.com/widgets/user_update_widget?height=400&num_updates=20&user={who}&width=250").decode("utf-8"), []
+            for b in raw.split("gr_custom_each_container_")[1:]:
+                link, cover = re.search(r'gr_custom_title_">\s*<a[^>]*href="([^"?]+)[^"]*"[^>]*>(.*?)</a>', b, re.S), re.search(r'<img[^>]*src="([^"]+/books/[^"]+)"', b)
+                book = {"title": plain(link[2]), "author": plain((re.search(r'gr_custom_author_">(.*?)</div>', b, re.S) or ["", ""])[1]).removeprefix("by").strip(), "url": link[1], "cover": re.sub(r"\._S[XY]\d+_", "._SY475_", cover[1]) if cover else ""}
+                # The newest progress update about this book, if there's been one.
+                for m in re.finditer(r'is (?:on page (\d+) of (\d+) of|(\d+)% done with)\s*<a[^>]*>(.*?)</a>', news, re.S):
+                    if plain(m[4]).split(" (")[0] == book["title"].split(" (")[0]:
+                        book |= {"page": int(m[1]), "pages": int(m[2])} if m[1] else {"percent": int(m[3])}
+                        break
+                books.append(book)
+            now["books"] = books
+        except Exception as e:
+            print("  Goodreads can't be reached, using the saved list:", e)
+    if about.get("watching") and about.get("letterboxd"):
+        try:
+            ns, films = "{https://letterboxd.com}", []
+            for i in ET.fromstring(get(f"https://letterboxd.com/{str(about['letterboxd']).strip('/').split('/')[-1]}/rss/")).iter("item"):
+                name, poster = i.findtext(ns + "filmTitle"), re.search(r'<img src="([^"]+)"', i.findtext("description") or "")
+                if name and poster and (i.findtext("guid") or "").startswith("letterboxd-review"):
+                    films.append({"title": name, "year": i.findtext(ns + "filmYear") or "", "stars": float(i.findtext(ns + "memberRating") or 0), "url": i.findtext("link"), "cover": html.unescape(poster[1])})
+            now["films"] = films[:4] or saved["films"]
+        except Exception as e:
+            print("  Letterboxd can't be reached, using the saved list:", e)
+    if now != saved:
+        cache.write_text(json.dumps(now, indent=1, ensure_ascii=False), "utf-8")
+    (OUT / "photos/shelf").mkdir(parents=True, exist_ok=True)
+
+    def dress_up(x):  # a small copy of the cover kept on this site
+        name = f"photos/shelf/{re.sub(r'[^a-z0-9]+', '-', x['title'].lower()).strip('-')}.webp"
+        try:
+            im = Image.open(io.BytesIO(get(x["cover"]))).convert("RGB")
+            im.thumbnail((320, 480), Image.LANCZOS)
+            im.save(OUT / name, quality=82)
+            return x | {"cover": "@@" + name, "w": im.width, "h": im.height}
+        except Exception as e:
+            print(f"  No cover for {x['title']}: {e}")
+            return x | {"cover": "", "w": 200, "h": 300}
+    return {"books": [dress_up(b) for b in now["books"]] if about.get("reading") else [], "films": [dress_up(f) for f in now["films"]] if about.get("watching") else []}
+
+
+def drawing(name):
+    return (ROOT / "templates/art" / f"{name}.svg").read_text("utf-8")
+
+
+def heading(title, look):
+    """The titles of the poems that have their own design."""
+    t = html.escape(title)
+    if look == "hare":
+        t = re.sub(r"\bme\b", f'<span class="perch">me<i aria-hidden="true">{drawing("hare")}</i></span>', t, count=1)
+    if look == "balloon":
+        t = t.replace("Rubber", f'<span class="rubber"><span class="hush">Rubber</span>{drawing("rubber")}</span>', 1).replace("Tethered-", '<span class="nobr"><span class="tethered">Tethered</span>-', 1).replace("Souls", "Souls</span>" if "Tethered-" in title else "Souls", 1)
+    return Markup(t)
+
+
+def dress(out, look):
+    """The poems with their own design. The words stay ordinary writing, so they can be edited. This adds the drawings around them."""
+    lines = [x for x in re.split(r"(?<=</p>)|(?<=</h2>)|(?<=</h3>)|(?<=</blockquote>)|(?<=</figure>)", str(out)) if x.strip()]
+    empty = lambda x: not re.sub(r"<[^>]+>|&nbsp;|\s", "", x)
+    if look == "hare":
+        gaps = [n for n, x in enumerate(lines) if empty(x)]
+        at = next((n for n, x in enumerate(lines) if "All of it drowned" in x), gaps[1] + 1 if len(gaps) > 1 else 0)
+        lines.insert(at, f'<div class="art running" aria-hidden="true">{drawing("hare-run")}</div>')
+        lines.append(f'<div class="art leopard" aria-hidden="true">{drawing("leopard")}</div>')
+    if look == "balloon":  # the words grow as the balloon lets go
+        size = lambda n: 1 + .5 * max(0, (n / max(1, len(lines) - 1) - .5) / .5)
+        lines = [re.sub(r"^\s*<(p|h2|h3|blockquote)\b(?: style=\"([^\"]*)\")?", lambda m: f'<{m[1]} style="{m[2] or ""}{"" if not m[2] or m[2].rstrip().endswith(";") else ";"}--k:{size(n):.3f}"', x) for n, x in enumerate(lines)]
+    if look == "notes":
+        lines = ["<hr>" if re.fullmatch(r"<p[^>]*>\s*[-\u2013\u2014_]{3,}\s*</p>", x.strip()) else x for x in lines] + ['<i class="caret" aria-hidden="true"></i>']
+    return Markup("".join(lines))
+
+
 def own_writing(check=False):
     """Essays and poems written in the editor."""
     out = []
@@ -298,9 +410,14 @@ def own_writing(check=False):
         if check or head.get("hidden"):
             continue
         poem, new = head.get("kind") == "Poem", parts[2].lstrip().startswith("<")
+        look = head.get("look") if head.get("look") in ("hare", "balloon", "notes", "dandelion") else ""
         body = re.sub(r"(?<=\S)[ \t]*\n(?=\S)", "  \n", parts[2]) if poem else parts[2]
-        out.append({"title": head.get("title") or f.stem, "subtitle": head.get("line") or "", "date": day(head.get("date")) or dt.date.today(), "slug": f.stem, "url": f"writing/{f.stem}/", "here": True, "kind": head.get("kind") or "Essay", "poem": poem, "typed": new, "html": typed(parts[2]) if new else md(body)})
-    return out
+        out.append({"title": head.get("title") or f.stem, "subtitle": head.get("line") or "", "date": day(head.get("date")) or dt.date.min, "dated": bool(day(head.get("date"))), "wide": bool(head.get("wide")), "slug": f.stem, "url": f"writing/{f.stem}/", "here": True, "kind": head.get("kind") or "Essay", "poem": poem, "typed": new, "html": Markup(lines(typed(parts[2])) if poem else typed(parts[2])) if new else md(body),
+                    "look": look, "heading": heading(head.get("title") or f.stem, look), "split": bool(head.get("divider")), "pinned": bool(head.get("pinned")), "order": head.get("order"), "time": head.get("time") or ""})
+        if look:
+            out[-1]["html"] = dress(out[-1]["html"], look)
+    # The order on the Writing page: pinned first, then the order set in the editor. Anything that hasn't been given a place yet goes above the rest, newest first.
+    return sorted(out, key=lambda p: (not p["pinned"], p["order"] if isinstance(p["order"], (int, float)) else -1, -p["date"].toordinal()))
 
 
 def youtube(link):
@@ -318,13 +435,31 @@ def build(preview=False, serve=False):
     site["social"] = [s for s in page("links").get("links") or [] if s.get("show", True) and s.get("url")]
     site["youtube"] = next((s["url"] for s in site["social"] if s.get("icon") == "youtube"), "")
     site["linkedin"] = next((s["url"] for s in site["social"] if s.get("icon") == "linkedin"), "")
-    env.globals |= {"preview": preview, "study": page("beam-tests").get("beams") or [], "small": small,
+    env.globals |= {"preview": preview, "art": lambda n: Markup(drawing(n)), "study": page("beam-tests").get("beams") or [], "small": small,
                     "icon": lambda n: Markup((ROOT / "templates" / "icons" / f"{n}.svg").read_text("utf-8")) if (ROOT / "templates" / "icons" / f"{n}.svg").exists() else Markup((ROOT / "templates/icons/link.svg").read_text("utf-8"))}
-    env.filters |= {"nice": lambda d: f"{d.day} {d:%B %Y}", "month": lambda d: f"{d:%B %Y}", "md": md, "root": lambda h, r: Markup(str(h).replace("@@", r))}
+    work = home.get("work") or {}
+    work = dict(work) if work.get("name") and work.get("show", True) else {}
+    site["work"] = work
+
+    def named(text, root, paper=False):
+        """Wherever the company I work for is mentioned, its logo sits beside the name and takes you to it."""
+        t = html.escape(str(text or ""), quote=False)
+        if work and not paper:
+            n = html.escape(work["name"], quote=False)
+            logo = f'<img src="{root}{work["pic"]["small"]}" width="{work["pic"]["w"]}" height="{work["pic"]["h"]}" alt="">' if work["pic"] else ""
+            t = t.replace(n, f'<a class="firm" href="{html.escape(work.get("link") or "")}">{logo}{n}</a>' if work.get("link") else f'<span class="firm">{logo}{n}</span>', 1)
+        return Markup(t)
+
+    def linked(text, root):
+        """One line that can have a [link](/work/arcade/) in it."""
+        return Markup(re.sub(r"^<p>|</p>$", "", str(md(text)).strip()).replace("@@", root))
+    env.filters |= {"named": named, "linked": linked, "nice": lambda d: f"{d.day} {d:%B %Y}", "month": lambda d: f"{d:%B %Y}", "md": md, "root": lambda h, r: Markup(str(h).replace("@@", r))}
     folder("photos"), folder("projects"), own_writing(check=True)  # anything unreadable stops here, before the old site is cleared away
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(ROOT / "static", OUT / "static")
+    if work:
+        work["pic"] = picture(work.get("logo") or "", (96,))
 
     projects = []
     for f, d in folder("projects"):
@@ -354,10 +489,13 @@ def build(preview=False, serve=False):
         paths = [paths] if isinstance(paths, str) else paths
         title, taken = d.get("title") or "", f.stem if re.match(r"\d{4}-\d\d-\d\d-", f.stem) else ""
         for x in [] if d.get("hidden") else filter(None, map(picture, paths)):
-            gallery.append(x | {"id": f.stem if len(paths) == 1 else f"{f.stem}-{x['stem']}", "title": title, "front": bool(d.get("front")), "taken": taken, "date": when or dt.date.min, "caption": ", ".join(t for t in (title, d.get("place"), f"{when:%B %Y}" if when else "") if t)})
+            gallery.append(x | {"id": f.stem if len(paths) == 1 else f"{f.stem}-{x['stem']}", "title": title, "front": bool(d.get("front")), "taken": taken, "kind": d.get("kind") or "Photograph", "added": str(d.get("added") or taken or when or ""), "place": d.get("place") or "", "date": when or dt.date.min, "caption": ", ".join(t for t in (title, d.get("place"), f"{when:%B %Y}" if when else "") if t)})
     gallery.sort(key=lambda x: (x["date"], x["taken"]), reverse=True)
 
-    own = own_writing()
+    own, about, kit = own_writing(), page("about"), page("films")
+    for n, w in enumerate(own):  # what to read next: the one below it on the Writing page that's the same kind
+        rest = [x for x in own[n + 1:] + own[:n] if x["kind"] == w["kind"]]
+        w["next"] = {k: rest[0][k] for k in ("title", "slug", "kind")} if rest else None
     writing = sorted(own + substack(site, words), key=lambda p: p["date"], reverse=True)
     # What the front page shows: the writing picked in the editor first, then the newest, four in all.
     key = lambda w: w.get("slug") or w["url"].rstrip("/").split("/")[-1]
@@ -366,9 +504,9 @@ def build(preview=False, serve=False):
     how, chosen = home.get("front_photos") or "random", [x for x in gallery if x["front"]]
     shown = gallery if how != "picked" else chosen if len(chosen) > 3 else (chosen + [x for x in gallery if x not in chosen])[:4]
     front = dict(writing=(picked + [w for w in writing if w not in picked])[:max(4, len(picked))], mix=how != "newest", photos=shown)
-    films = [x | {"id": youtube(x.get("link"))} for x in page("films").get("films") or [] if youtube(x.get("link"))]
+    films = [x | {"id": youtube(x.get("link"))} for x in kit.get("films") or [] if youtube(x.get("link"))]
     portrait = picture(site.get("portrait"))
-    ctx = dict(site=site, projects=projects, writing=writing, front=front, words=words, gallery=gallery, films=films, setup=page("films").get("setup") or "", portrait=portrait, about=page("about").get("sections") or [],
+    ctx = dict(site=site, projects=projects, writing=writing, front=front, words=words, gallery=gallery, films=films, kit=kit, portrait=portrait, own=own, shelf=shelf(about), about=[x | {"pic": picture(x.get("image") or "")} for x in about.get("sections") or []],
                serve=serve, resume=page("resume"), reach=page("contact"),
                pdf=(ROOT / "static/Mazen_Helaly_Portfolio.pdf").exists() and not preview, cv=(ROOT / "static/Mazen_Helaly_Resume.pdf").exists())
     # Tells search engines who the site is about and which other profiles are his.
@@ -385,15 +523,17 @@ def build(preview=False, serve=False):
     pages = [("", "home.html", {"title": site["name"], "desc": site["description"], "nav": "home"})]
     for i, p in enumerate(projects):
         pages.append((p["url"], "project.html", {"title": p["title"], "desc": p["summary"], "p": p, "next": projects[(i + 1) % len(projects)], "nav": "projects"}))
-    for u, t, d in (("writing", "Writing", "Essays, poems and research by Mazen Helaly."), ("photos", "Photos", "Photographs by Mazen Helaly."), ("about", "About", site["description"]), ("resume", "Resume", "Resume of Mazen Helaly, automation and robotics engineering student at the University of Western Australia.")):
+    for u, t, d in (("writing", "Writing", "Essays, poems and research by Mazen Helaly."), ("photos", "Photos and sketches", "Photographs and digital sketches by Mazen Helaly."), ("about", "About", site["description"]), ("resume", "Resume", "Resume of Mazen Helaly, automation and robotics engineering student at the University of Western Australia.")):
         pages.append((u + "/", u + ".html", {"title": t, "desc": d, "nav": u}))
     pages.append(("contact/", "contact-page.html", {"title": "Contact", "desc": "How to reach Mazen Helaly.", "nav": "contact"}))
     for p in own:
         pages.append((p["url"], "post.html", {"title": p["title"], "desc": p["subtitle"] or p["title"], "p": p, "nav": "writing"}))
+    new_tab, ours = page("links").get("new_tab", True), re.compile(rf'<a (?![^>]*\btarget=)(?=[^>]*\bhref="https?://(?!{re.escape(site["domain"])}))')
+    outward = lambda h: ours.sub('<a target="_blank" rel="noopener" ', h) if new_tab else h
     if preview:
         return pages, ctx
     for url, tpl, extra in pages:
-        write(url + "index.html", env.get_template(tpl).render(**ctx, **extra, url=url, root="../" * url.count("/")))
+        write(url + "index.html", outward(env.get_template(tpl).render(**ctx, **extra, url=url, root="../" * url.count("/"))))
     write("404.html", env.get_template("404.html").render(**ctx, title="Page not found", desc="", url="404.html", root="/", nav=""))
     if ctx["pdf"]:
         write("print.html", env.get_template("print.html").render(**ctx, title="Portfolio", root=""))
@@ -440,7 +580,7 @@ def serve():
         def log_message(self, *a):
             pass
 
-    look = lambda: max((f.stat().st_mtime for d in ("content", "media", "static", "templates", "admin") for f in (ROOT / d).rglob("*") if f.is_file() and f.name != "substack.json"), default=0)
+    look = lambda: max((f.stat().st_mtime for d in ("content", "media", "static", "templates", "admin") for f in (ROOT / d).rglob("*") if f.is_file() and f.name not in ("substack.json", "shelf.json")), default=0)
     files = lambda: sum(1 for d in ("content", "media") for f in (ROOT / d).rglob("*"))
     threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", 8000), Handler).serve_forever, daemon=True).start()
     print("\nYour site:    http://localhost:8000\nThe editor:   http://localhost:8000/admin/\n\nLeave this window open. Press Ctrl+C to stop.\n")

@@ -6,3 +6,10 @@ email = "mazenmhelaly@gmail.com"
 portrait = "/media/me/mazen.jpg"
 front_writing = [ "perth-housing-affordability-review", "a-bouquet-of-dandelions-the-pathology", "mazens-introduction-to-philosophy" ]
 front_photos = "random"
+
+[work]
+show = true
+name = "ACE Consulting & Engineering"
+role = "Business Development Manager"
+link = "https://www.linkedin.com/company/ace-ce/"
+logo = "/media/me/ace.png"

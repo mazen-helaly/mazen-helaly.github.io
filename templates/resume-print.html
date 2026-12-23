@@ -4,5 +4,5 @@
 {% set paper = true %}{% include "resume-body.html" %}
 </main><script>
 // Fits two pages: the text shrinks a little if it has to. If that isn't enough it runs on to a third.
-addEventListener('load', () => document.fonts.ready.then(() => { const m = document.querySelector('main'), page = (297 - 24) * 96 / 25.4; let k = 10.3; const set = () => { m.style.fontSize = k + 'pt'; }; set(); while (m.getBoundingClientRect().height > page * 2 - 70 && k > 9) { k -= .1; set(); } }));
+addEventListener('load', () => document.fonts.ready.then(() => { const m = document.querySelector('main'), page = (297 - 24) * 96 / 25.4; let k = 10.3; const set = () => { m.style.fontSize = k + 'pt'; }; set(); while (m.getBoundingClientRect().height > page * 2 - 130 && k > 9) { k -= .1; set(); } }));
 </script></body></html>

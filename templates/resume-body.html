@@ -1,6 +1,6 @@
 {% for s in resume.sections %}<section class="part{% if s.rows and not s.entries %} skills{% endif %}{% if s.entries and not s.entries | selectattr('points') | list %} short{% endif %}"><h2>{{ s.heading }}</h2>
-{% for i in s.entries or [] %}<div class="job"><h3>{% if i.link %}<a href="{% if paper %}{{ site.url }}{{ i.link }}{% else %}{{ root }}{{ i.link.lstrip('/') }}{% endif %}">{{ i.title }}</a>{% else %}{{ i.title }}{% endif %}</h3><span class="when">{{ i.when }}</span>
+{% for i in s.entries or [] %}<div class="job"><h3>{% if i.link %}<a href="{% if paper %}{{ site.url }}{{ i.link }}{% else %}{{ root }}{{ i.link.lstrip('/') }}{% endif %}">{{ i.title }}</a>{% else %}{{ i.title | named(root, paper) }}{% endif %}</h3><span class="when">{{ i.when }}</span>
 {% if i.role %}<p class="role">{{ i.role }}</p>{% endif %}{% if i.where %}<span class="where">{{ i.where }}</span>{% endif %}
-{% if i.points %}<ul>{% for p in i.points if p %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}</div>
+{% if i.points %}<ul>{% for p in i.points if p %}<li>{{ p | linked(site.url ~ "/" if paper else root) }}</li>{% endfor %}</ul>{% endif %}</div>
 {% endfor %}{% if s.rows %}<table class="facts">{% for r in s.rows %}<tr><th>{{ r.label }}</th><td>{{ r.text }}</td></tr>{% endfor %}</table>{% endif %}</section>
 {% endfor %}

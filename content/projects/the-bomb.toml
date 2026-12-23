@@ -43,8 +43,23 @@ text = """
 
 One robot had to handle six timed events, including opening a gate and hanging the Olympic rings. Industry engineers judged it on theme, creativity and whether it worked.
 
-We had two days, so we built it from LEGO Technic, small gearmotors and a breadboard. Four mecanum (omnidirectional) wheels let it slide sideways as well as drive, so we could line it up without turning around.
+We had two days, so we built it from LEGO Technic, small gearmotors and a breadboard. Four mecanum (omnidirectional) wheels let it slide sideways as well as drive, so we could line it up without turning around."""
 
+[[blocks]]
+type = "photos"
+caption = "Two more of the events: pushing up against a button to light the torch, and a run down the table."
+
+[[blocks.items]]
+video = "/media/videos/torch.mp4"
+caption = "The robot driving up to a button that lights the torch above it"
+
+[[blocks.items]]
+video = "/media/videos/run.mp4"
+caption = "The robot on its run down the table"
+
+[[blocks]]
+type = "text"
+text = """
 ## The lift
 
 To hang the rings, the robot had to raise an arm well above its own height, stop at the right spot and hold there with a ring on the end. All of that had to fit inside the frame.

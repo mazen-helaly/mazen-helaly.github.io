@@ -4,7 +4,8 @@ const REPO = 'mazen-helaly/mazen-helaly.github.io', BRANCH = 'main', HEIC = 'htt
 
 // Browsers drop spaces at the start of a line and squash doubles. Lock them in on every save, so a poem's layout survives being opened again.
 CMS.registerEventListener({ name: 'preSave', handler: ({ entry }) => {
-  const data = entry.get('data'), body = data.get('body');
+  let data = entry.get('data'); const body = data.get('body');
+  if (entry.get('collection') === 'writing' && entry.get('newRecord')) data = data.set('order', -Math.floor(Date.now() / 1000)); // a new piece starts at the top of the Writing page, not the bottom
   if (typeof body !== 'string' || !body.trimStart().startsWith('<')) return data;
   let start = true;
   return data.set('body', body.split(/(<[^>]*>)/).map(bit => {
@@ -72,6 +73,9 @@ const css = document.createElement('style'); css.textContent = `
 .addd::backdrop{background:#0009}.addd h2{margin:0 0 4px;font-size:20px}.addd p{margin:0 0 14px;color:#5a504a}.addd .bar{height:8px;border-radius:4px;background:#eee;overflow:hidden;margin-bottom:14px}.addd .bar i{display:block;height:100%;width:0;background:#8b1d2a;transition:width .3s}
 .addd .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin-bottom:16px}.addd .g img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;opacity:.4;transition:opacity .3s;background:#eee}.addd .g img.ok{opacity:1}.addd .g img.bad{outline:3px solid #c0392b;outline-offset:-3px}
 .addd button{position:sticky;bottom:0;box-shadow:0 0 0 8px #fff;width:100%;height:48px;border:0;border-radius:12px;background:#8b1d2a;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer}.addd button.quiet{background:#eee;color:#1c1614}
+/* Tag a batch: this bar appears once some photos are ticked. The name of each photo's file rides along in the list, out of sight. */
+[role=row] code,[role=option] code,[role=gridcell] code{display:none}
+.tagp{position:fixed;z-index:51;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:8px;max-width:calc(100vw - 20px);padding:8px 8px 8px 18px;border-radius:18px;background:#1c1614;color:#fff;font:500 15px/1.2 system-ui,sans-serif;box-shadow:0 10px 30px -8px #0008;white-space:nowrap}.tagp.on{display:flex}.tagp button{height:44px;padding:0 16px;border:0;border-radius:12px;background:#fff;color:#1c1614;font:600 15px system-ui,sans-serif;cursor:pointer}.tagp[data-busy] button{opacity:.5;pointer-events:none}.tagp.on~.addp{display:none}
 /* Insert > Photos or files does the same job with fewer boxes to fill in. */
 [role=toolbar] button[aria-label=Image]{display:none!important}
 /* Lines in a poem sit as close together here as they do on the site. */
@@ -81,7 +85,27 @@ const add = Object.assign(document.createElement('button'), { className: 'addp',
 const pick = Object.assign(document.createElement('input'), { type: 'file', multiple: true, hidden: true });
 // iPhones turn their own photo format into JPEG if you only ask for JPEG. Everything else gets the full list.
 pick.accept = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 ? 'image/jpeg,image/png,image/webp' : 'image/*,.heic,.heif';
-document.body.append(add, pick); add.onclick = () => pick.click();
+const tag = Object.assign(document.createElement('div'), { className: 'tagp', innerHTML: '<span></span><button type="button" data-kind="Photograph">Photographs</button><button type="button" data-kind="Sketch">Sketches</button>' });
+document.body.append(tag, add, pick); add.onclick = () => pick.click();
+
+// Tag a batch: tick photos in the list, then say what they all are. It goes up as one change.
+const ticked = () => /^#\/collections\/photos(\?|$)/.test(location.hash) ? [...document.querySelectorAll('[role=checkbox][aria-checked=true]')].map(c => c.closest('[role=row],[role=option]')?.querySelector('code')?.textContent.trim()).filter(Boolean) : [];
+const wanted = () => +(document.body.innerText.match(/(\d+) of \d+ selected/)?.[1] || 0);
+const label = tag.querySelector('span');
+setInterval(() => { if (tag.dataset.busy) return; const n = wanted() || ticked().length, on = !!token() && ticked().length > 0; tag.classList.toggle('on', on); if (on) label.textContent = `Tag ${n} as`; }, 300);
+tag.onclick = async e => {
+  const kind = e.target.closest('button')?.dataset.kind; if (!kind || tag.dataset.busy) return; tag.dataset.busy = 1;
+  try {
+    // A long list only loads as you scroll, so after Select all, scroll it down until everything ticked is there.
+    for (let go = 0; ticked().length < wanted() && go < 60; go++) { [...document.querySelectorAll('[role=row],[role=option]')].at(-1)?.scrollIntoView(); await new Promise(f => setTimeout(f, 150)); }
+    const names = [...new Set(ticked())]; label.textContent = `Tagging ${names.length}...`;
+    const tree = await Promise.all(names.map(async n => {
+      const path = `content/photos/${n}.toml`, r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}`, { cache: 'no-store', headers: { Authorization: `Bearer ${token()}`, Accept: 'application/vnd.github.raw+json' } }); if (!r.ok) throw Error(`GitHub said ${r.status}.`);
+      const old = await r.text(), line = `kind = "${kind}"`; return { path, mode: '100644', type: 'blob', content: /^kind\s*=.*$/m.test(old) ? old.replace(/^kind\s*=.*$/m, line) : `${old.replace(/\s*$/, '')}\n${line}\n` };
+    }));
+    await commit(tree, `Tag ${names.length} photo${names.length === 1 ? '' : 's'} as ${kind.toLowerCase()}`); label.textContent = 'Done. On your site in about 3 minutes.'; setTimeout(() => location.reload(), 1600);
+  } catch (err) { label.textContent = `Nothing changed. ${err.message}`; setTimeout(() => { delete tag.dataset.busy; }, 5000); }
+};
 // Shown once you're signed in, and hidden while you're writing or a box is open.
 setInterval(() => add.classList.toggle('on', !!token() && !/\/(new|entries)\b/.test(location.hash) && !document.querySelector('dialog[open]')), 400);
 
@@ -97,7 +121,7 @@ pick.onchange = async () => {
       const bytes = new Uint8Array(await f.arrayBuffer()), when = taken(bytes, f), id = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].slice(0, 3).map(x => x.toString(16).padStart(2, '0')).join(''), small = await shrink(f, bytes);
       pics[i].src = URL.createObjectURL(small); if (stop) return;
       const name = `${when.slice(0, 3).join('-')}-${when.slice(3).join('')}-${id}`, img = `media/photos/${name}.${small.type === 'image/webp' ? 'webp' : 'jpg'}`, { sha } = await api('blobs', { content: await b64(small), encoding: 'base64' });
-      made[i] = [{ path: img, mode: '100644', type: 'blob', sha }, { path: `content/photos/${name}.toml`, mode: '100644', type: 'blob', content: `image = ["/${img}"]\ntitle = ""\ndate = ${when.slice(0, 3).join('-')}\nhidden = false\n` }]; pics[i].className = 'ok';
+      made[i] = [{ path: img, mode: '100644', type: 'blob', sha }, { path: `content/photos/${name}.toml`, mode: '100644', type: 'blob', content: `image = ["/${img}"]\ntitle = ""\ndate = ${when.slice(0, 3).join('-')}\nhidden = false\nkind = "Photograph"\nadded = "${new Date().toISOString().slice(0, 19)}"\n` }]; pics[i].className = 'ok';
     } catch (e) { if (e.status || /connection/.test(e.message)) throw e; lost.push(f.name); pics[i].className = 'bad'; console.warn(f.name, e); }
     bar.style.width = `${++done / n * 95}%`; if (!stop) h.textContent = `Adding ${many(n)}: ${done} done`;
   };
