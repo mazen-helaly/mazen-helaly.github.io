@@ -6,7 +6,7 @@
 
 You never need to edit this file. Use the editor at /admin instead.
 """
-import base64, datetime as dt, email.utils, functools, html, io, json, re, shutil, subprocess, sys, tomllib, urllib.parse, urllib.request
+import base64, datetime as dt, email.utils, functools, hashlib, html, io, json, re, shutil, subprocess, sys, tomllib, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 import markdown
@@ -678,7 +678,20 @@ def build(preview=False, serve=False):
     # The editor's list of writing for the front page, Substack posts included.
     cfg = OUT / "admin" / "config.yml"
     cfg.write_text(cfg.read_text("utf-8").replace("['filled in by build.py']", json.dumps([{"label": w["title"], "value": key(w)} for w in writing], ensure_ascii=False)), "utf-8")
+    stamp()
     print(f"Built {len(pages)} pages, {len(gallery)} photos and {len(writing)} pieces of writing.")
+
+
+def stamp():
+    """Browsers keep styles and scripts for ten minutes. This puts a code made from their contents in every address, so a new page never loads an old copy."""
+    files = sorted(f for d in ("css", "js", "models") for f in (OUT / "static" / d).glob("*.*") if f.suffix in (".css", ".js"))
+    code = hashlib.sha1(b"".join(f.read_bytes() for f in files)).hexdigest()[:8]
+    for f in files:
+        if f.parent.name == "js":
+            f.write_text(re.sub(r"((?:from |import\()')(\./[\w-]+\.js|\.\./models/[\w-]+\.js)'", rf"\1\2?v={code}'", f.read_text("utf-8")), "utf-8")
+    for f in OUT.rglob("*.html"):
+        if "admin" not in f.relative_to(OUT).parts and "game" not in f.relative_to(OUT).parts:
+            f.write_text(re.sub(r'(static/(?:css|js)/[\w-]+\.(?:css|js))"', rf'\1?v={code}"', f.read_text("utf-8")), "utf-8")
 
 
 def write(path, text):
