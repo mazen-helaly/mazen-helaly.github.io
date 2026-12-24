@@ -96,13 +96,13 @@ html:not(.unlit) .look-desert .sky-path{color:#6d5a43}
 
 @media (max-width:1060px) and (min-width:641px){.sky-path{right:0;opacity:.8}}
 @media (max-width:970px){.hung::before{inset:-26px -12px}.hung::after{inset:-21px -7px}.nail{bottom:calc(100% + 26px);width:96px;margin-left:-48px}.look-gallery .poem blockquote{margin-top:calc(26px + 1.7em)}}
-@media (max-width:860px) and (min-width:641px){.aside{display:none}}@media (max-width:349px){.molecule{display:none}}
+@media (max-width:860px) and (min-width:641px){.aside{display:none}.look-bite main{overflow-x:clip}}@media (max-width:1079px) and (min-width:641px){.daynight~.poem .molecule{right:calc(max(0px,50% - var(--col)/2) + 84px)}}@media (max-width:349px){.molecule{display:none}}
 @media (max-width:640px){
 .night{padding-top:40px;border-radius:16px 16px 0 0}.look-dawn .poem{width:calc(100% + 24px)!important;margin-inline:-12px!important}
 .apple-3{margin-top:44px!important}
-.look-desert{overflow-x:clip}.look-bite main{overflow-x:clip}.sky-path{right:-6px;top:-250px;bottom:60px;width:200px}.sky-path svg{overflow:visible}.sky-path>svg>g{opacity:.5}.sky-path>svg>path,.sky-path>svg>path+path{opacity:.07}
+.look-desert{overflow-x:clip}.sky-path{right:-6px;top:-250px;bottom:60px;width:200px}.sky-path svg{overflow:visible}.sky-path>svg>g{opacity:.5}.sky-path>svg>path,.sky-path>svg>path+path{opacity:.07}
 .look-gallery .poem{margin-top:4.6em}
-.molecule{top:80px;width:min(29vw,116px)}.aside{display:none}.unsolved{width:86px;margin-top:1.7em}
+.molecule{top:92px;width:min(29vw,116px)}.aside{display:none}.unsolved{width:86px;margin-top:1.7em}
 .look-bite h1{font-size:2.6em}.crumbs{width:140px;-webkit-mask:linear-gradient(#000 38%,#0000 58%);mask:linear-gradient(#000 38%,#0000 58%)}
 .look-clay .art.ash>svg{top:-40px}}
 

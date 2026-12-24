@@ -95,10 +95,12 @@ const note = bar => {
 // Dark or light. The button shows where the editor says (Dark mode button). Once someone presses it, that's how every page with the button looks. Until then a page keeps its own look, except that dark carries on to the next page.
 const lamp = b => {
   const h = document.documentElement, meta = $(document, 'meta[name=theme-color]');
-  const set = dark => { h.classList.toggle('unlit', dark); b.setAttribute('aria-label', dark ? 'Make the page light' : 'Make the page dark'); meta.content = getComputedStyle(document.body).getPropertyValue('--paper').trim(); };
+  const set = dark => { h.classList.toggle('unlit', dark); for (const l of document.querySelectorAll('.lamp')) l.setAttribute('aria-label', dark ? 'Make the page light' : 'Make the page dark'); meta.content = getComputedStyle(document.body).getPropertyValue('--paper').trim(); };
   const again = () => { let t; try { t = localStorage.getItem('tone') || sessionStorage.getItem('tone'); } catch { /* private window */ } set(t ? t === 'dark' : h.classList.contains('unlit')); try { if (!document.prerendering && h.classList.contains('unlit')) sessionStorage.setItem('tone', 'dark'); } catch { /* private window */ } }; again(); addEventListener('pageshow', again); document.addEventListener('prerenderingchange', again);
+  // A piece of writing has a big one by its title. The one in the bar waits until that has scrolled away, so there are never two. The big one gives a small glow until someone has tried it.
+  if (b.classList.contains('big')) { const spare = $(document, '.lamp.spare'); new IntersectionObserver(([e]) => spare.classList.toggle('needed', !e.isIntersecting), { rootMargin: '-64px 0px 0px' }).observe(b); try { if (!localStorage.getItem('tone')) b.classList.add('lure'); } catch { /* private window */ } }
   b.addEventListener('click', async () => {
-    buzz(); const dark = !h.classList.contains('unlit'); try { localStorage.setItem('tone', dark ? 'dark' : 'light'); } catch { /* private window */ } if (!document.startViewTransition || calm) { set(dark); return; }
+    $(document, '.lure')?.classList.remove('lure'); buzz(); const dark = !h.classList.contains('unlit'); try { localStorage.setItem('tone', dark ? 'dark' : 'light'); } catch { /* private window */ } if (!document.startViewTransition || calm) { set(dark); return; }
     const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)); h.classList.add('flip'); const t = document.startViewTransition(() => set(dark));
     try { await t.ready; h.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 620, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' }); await t.finished; } catch { /* skipped */ } h.classList.remove('flip');
   });
