@@ -43,7 +43,7 @@ body:not(.home,.photopage) main>:is(p,ul,ol,h1:not(:where(.hush)),h2,h3,pre,bloc
 @media (min-width:1080px){.lamp.big{right:-104px}.wide .lamp.big{right:0}}
 @media (max-width:1079px){.daynight~h1:not(.hush){padding-right:80px}:is(.look-seeds,.look-hare,.look-balloon,.look-dandelion) .daynight~h1{padding-left:80px}}
 /* The new colour spreads out from the button */
-.flip .top{view-transition-name:none}.flip::view-transition-old(root),.flip::view-transition-new(root){animation:none;mix-blend-mode:normal}.flip::view-transition-new(root){z-index:1}
+.flip .top{view-transition-name:none;transition:transform .34s var(--out),box-shadow .2s,background-color .26s}.flip .top :is(a,button){transition:color .26s}.flipped{view-transition-name:none}.flip::view-transition{pointer-events:none;clip-path:inset(var(--bar) 0 0)}.flip::view-transition-old(root){animation:none;mix-blend-mode:normal}
 .me{margin-right:auto}nav{display:flex;margin-right:-13px}nav:has(+.lamp){margin-right:0}nav a{position:relative;padding:12px 13px;color:var(--ink)}nav a::after{content:"";position:absolute;left:13px;right:13px;bottom:8px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform .32s var(--out)}nav a[aria-current]{color:var(--accent)}nav a[aria-current]::after{transform:none}nav a:active{opacity:.6}
 @supports (animation-timeline:scroll()){.project .top::after,.post .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;animation:read linear both;animation-timeline:scroll()}@keyframes read{to{transform:none}}}
 
