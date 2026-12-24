@@ -1,6 +1,7 @@
 order = 5
 title = "Arcade machine"
 hidden = false
+later = false
 cover = "/media/projects/covers/arcade.webp"
 line = "A Raspberry Pi arcade with a touch screen, joystick and RFID card reader. The hardware works. I'm finishing the case and the game."
 summary = "A small arcade machine built on a Raspberry Pi Zero 2 W, with a joystick, buttons, a 4-inch touch screen, a speaker and an RFID card reader. The hardware works. The case and the game are still drafts."
@@ -30,7 +31,7 @@ name = "model"
 
 [[blocks]]
 type = "photos"
-caption = "Trying the parts out on my desk: everything wired together, one of the buttons, and the joystick in a cardboard box, flying my ship. The game on the small screen isn't mine."
+caption = "Trying the parts out on my desk: everything wired together, one of the buttons, and the joystick in a cardboard box, flying my ship."
 
 [[blocks.items]]
 video = "/media/videos/arcade-bench.mp4"
