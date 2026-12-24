@@ -378,6 +378,7 @@ def shelf(about):
     """What I'm reading on Goodreads and the last films I reviewed on Letterboxd. If either can't be reached, the last good copy is used."""
     cache = ROOT / "content" / "shelf.json"
     saved = json.loads(cache.read_text("utf-8")) if cache.exists() else {"books": [], "films": []}
+    stamp_now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")  # when each list last came through, for the "Updated 5 hours ago" line
     now, plain = dict(saved), lambda x: html.unescape(re.sub(r"<[^>]+>", "", x or "")).strip()
     if about.get("reading") and about.get("goodreads"):
         try:
@@ -396,7 +397,7 @@ def shelf(about):
                         book |= {"page": int(m[1]), "pages": int(m[2])} if m[1] else {"percent": int(m[3])}
                         break
                 books.append(book)
-            now["books"] = books
+            now["books"], now["books_at"] = books, stamp_now
         except Exception as e:
             print("  Goodreads can't be reached, using the saved list:", e)
     if about.get("watching") and about.get("letterboxd"):
@@ -406,10 +407,11 @@ def shelf(about):
                 name, poster = i.findtext(ns + "filmTitle"), re.search(r'<img src="([^"]+)"', i.findtext("description") or "")
                 if name and poster and (i.findtext("guid") or "").startswith("letterboxd-review"):
                     films.append({"title": name, "year": i.findtext(ns + "filmYear") or "", "stars": float(i.findtext(ns + "memberRating") or 0), "url": i.findtext("link"), "cover": html.unescape(poster[1])})
-            now["films"] = films[:4] or saved["films"]
+            if films:
+                now["films"], now["films_at"] = films[:4], stamp_now
         except Exception as e:
             print("  Letterboxd can't be reached, using the saved list:", e)
-    if now != saved:
+    if any(now[k] != saved[k] for k in ("books", "films")):
         cache.write_text(json.dumps(now, indent=1, ensure_ascii=False), "utf-8")
     (OUT / "photos/shelf").mkdir(parents=True, exist_ok=True)
 
@@ -426,7 +428,8 @@ def shelf(about):
     def public(b):  # the book's own page. The link Goodreads gives is to a review, and that one asks visitors to sign in
         edition = re.search(r"/books/\d+\w*/(\d+)\.", b.get("cover") or "")
         return b | {"url": f"https://www.goodreads.com/book/show/{edition[1]}" if edition else b["url"]}
-    return {"books": [dress_up(public(b)) for b in now["books"]] if about.get("reading") else [], "films": [dress_up(f) for f in now["films"]] if about.get("watching") else []}
+    when = lambda k: dt.datetime.fromisoformat(now[k]).astimezone(dt.timezone(dt.timedelta(hours=8))) if now.get(k) else None  # Perth time
+    return {"books_at": when("books_at"), "films_at": when("films_at"), "books": [dress_up(public(b)) for b in now["books"]] if about.get("reading") else [], "films": [dress_up(f) for f in now["films"]] if about.get("watching") else []}
 
 
 # The poems with their own design. The first four follow a picture Mazen made of the whole page, so their labels go underneath.

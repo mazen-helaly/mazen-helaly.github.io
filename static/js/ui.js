@@ -118,6 +118,13 @@ const spread = async (dark, set) => {
   slide?.cancel(); hurry = null; removeEventListener('scroll', move); setTimeout(() => removeEventListener('click', miss), 400);
 };
 
+// "Updated 5 hours ago" beside the books and films, counted from when that list last came through. The dot is green for the first day, fades through yellow, and is red once it's a week old. It breathes until then.
+const asof = t => {
+  const h = Math.max(0, (Date.now() - Date.parse(t.dateTime)) / 36e5), d = h / 24, mix = (a, b, k) => `color-mix(in oklch,var(${b}) ${Math.round(Math.min(1, k) * 100)}%,var(${a}))`; if (isNaN(h)) return;
+  const [n, w] = h < 1 ? [Math.floor(h * 60), 'minute'] : d < 1 ? [Math.floor(h), 'hour'] : d < 7 ? [Math.floor(d), 'day'] : [Math.floor(d / 7), 'week'];
+  t.textContent = h < .1 ? 'Updated just now' : `Updated ${n} ${w}${n === 1 ? '' : 's'} ago`; t.style.setProperty('--dot', d <= 1 ? 'var(--good)' : d <= 3.5 ? mix('--good', '--mid', (d - 1) / 2.5) : mix('--mid', '--bad', (d - 3.5) / 3.5)); t.classList.toggle('live', d < 7);
+};
+
 // The plus opens the rest of the profiles in place.
 const more = b => { const rest = b.previousElementSibling; $$(rest, '.soc').forEach((e, i) => e.style.setProperty('--n', i)); b.addEventListener('click', () => { buzz(); const on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Show fewer profiles' : 'Show my other profiles'); rest.classList.toggle('open', on); }); };
 
@@ -200,7 +207,7 @@ const jump = doc => {
 
 export const initUI = (r = document) => {
   const each = (s, f) => $$(r, s).forEach(e => once(e) && f(e));
-  each('.seg', glide); each('.copy', copy); each('.getpdf', pdf); each('.heart', heart); each('.more', more); each('.menu', menu); each('.show', gallery); each('.noted', note); each('.lamp', lamp); each('.printer', till); each('.note-form', form); each('#photo', swipe); each('.written', jump); each('.th img,.strip img,.photos img,.pics img,.duo img,.less img', settle); if (mouse && !calm) each('.soc', magnet);
+  each('.seg', glide); each('.copy', copy); each('.getpdf', pdf); each('.heart', heart); each('.more', more); each('.asof', asof); each('.menu', menu); each('.show', gallery); each('.noted', note); each('.lamp', lamp); each('.printer', till); each('.note-form', form); each('#photo', swipe); each('.written', jump); each('.th img,.strip img,.photos img,.pics img,.duo img,.less img', settle); if (mouse && !calm) each('.soc', magnet);
   initSheets(r); last = scrollY; bar();
   // The name and photo reveal themselves once per visit, not on every return to the front page.
   if ($(r, '.intro') && !calm) try { if (!sessionStorage.getItem('seen')) { sessionStorage.setItem('seen', 1); document.body.classList.add('fresh'); setTimeout(() => document.body.classList.remove('fresh'), 1300); } } catch { /* private window */ }

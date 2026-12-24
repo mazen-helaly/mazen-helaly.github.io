@@ -6,7 +6,7 @@
 /* Colours come from Mazen's Archive: burgundy, cream and brown. Everything uses these names. */
 :root{
 --accent:#8b1d2a;--deep:#6d141f;--cream:#f6eee1;--wash:#faf6ee;--brown:#8a5828;--tan:#dcb98a;
---ink:#1b1614;--grey:#6b615a;--line:#e8dfd1;--edge:#d8ccba;--good:#2a6b3c;--bad:#c23a2b;
+--ink:#1b1614;--grey:#6b615a;--line:#e8dfd1;--edge:#d8ccba;--good:#2a6b3c;--mid:#dfa00f;--bad:#c23a2b;
 --paper:#fff;--card:#fff;--fill:#8b1d2a;--pale:#f6eee1;--quiet:#3b332e;--track:#e6dccc;--hair:#1b161412;--under:#8b1d2a4d;--glow:#8b1d2a1f;--floor:#faf6ee;--sheet:#fff;--done:#2a6b3c;
 --text:Stix,"Times New Roman",serif;--ui:"Helvetica Neue",Helvetica,Arial,sans-serif;
 --r-s:8px;--r-m:12px;--r-l:18px;--wide:1000px;--col:760px;--pad:max(20px,env(safe-area-inset-left));
@@ -259,7 +259,7 @@ nav{position:absolute;top:calc(100% - 2px);right:0;left:0;display:grid;grid-temp
 /* The company I work for, wherever it comes up */
 .firm{white-space:nowrap}.firm img{display:inline-block;width:auto;height:1.05em;margin-right:.36em;vertical-align:-.13em}a.firm{color:inherit;text-decoration:underline;text-decoration-color:var(--under);text-decoration-thickness:1px;text-underline-offset:.18em}.now{margin:22px 0 0;color:var(--grey);font:15px/1.5 var(--ui)}.now .firm{color:var(--ink)}
 /* On the go: books from Goodreads, films from Letterboxd */
-.shelf{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:20px 48px;width:min(var(--col),100%);margin:3.2em auto 0}.shelf:not(:has(section+section)){grid-template-columns:minmax(0,1fr)}.shelf h2{margin:0 0 .7em!important;font-size:1.3em}.shelf a{color:var(--ink)}.shelf :is(b,i,small){display:block;font-weight:400;font-style:normal;line-height:1.35}
+.shelf{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:20px 48px;width:min(var(--col),100%);margin:3.2em auto 0}.shelf:not(:has(section+section)){grid-template-columns:minmax(0,1fr)}.shelf h2{margin:0 0 .7em!important;font-size:1.3em}.asof{display:flex;align-items:center;gap:8px;margin-top:5px;color:var(--grey);font:400 14px/1.4 var(--ui);letter-spacing:0}.asof::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--dot,var(--grey))}.asof.live::before{animation:breathe 2.8s ease-in-out infinite}@keyframes breathe{0%,to{box-shadow:0 0 7px 0 color-mix(in srgb,var(--dot) 65%,#0000)}50%{opacity:.4;box-shadow:0 0 0 0 #0000}}.shelf a{color:var(--ink)}.shelf :is(b,i,small){display:block;font-weight:400;font-style:normal;line-height:1.35}
 .cover{display:block;overflow:hidden;border-radius:5px;background:var(--cream);box-shadow:0 0 0 1px #1b161414,0 10px 20px -10px #1b161466;transition:transform .5s var(--spring),box-shadow .3s}.cover img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}
 .book{display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px;align-items:center;perspective:600px}.book+.book{margin-top:18px}.reads:has(.book+.book) .book{grid-template-columns:78px minmax(0,1fr);gap:16px}.book .cover:empty{aspect-ratio:2/3;background:linear-gradient(90deg,var(--edge) 5%,var(--cream) 9%)}.shelf.many{grid-template-columns:minmax(0,1fr);gap:40px}.many .reel{max-width:600px}.many .reads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:22px 32px}.many .reads h2{grid-column:1/-1;margin-bottom:-.1em!important}.many .book+.book{margin:0}.book .cover{border-radius:2px 5px 5px 2px;transform-origin:0 50%}.book .cover img{aspect-ratio:auto}.book b{font-size:1.12em}.book i,.reel i{color:var(--grey);font-size:.92em}.book small{margin-top:6px;color:var(--grey);font:14px/1.4 var(--ui)}.book small.go{color:var(--accent)}.how-far{display:block;height:6px;margin-top:10px;border-radius:6px;background:linear-gradient(90deg,var(--accent) var(--p),var(--track) var(--p))}
 .reel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.reel b{margin-top:10px;font-size:.88em;line-height:1.3}.reel i{color:var(--brown);font-size:.8em;letter-spacing:.04em}
@@ -278,7 +278,7 @@ nav{position:absolute;top:calc(100% - 2px);right:0;left:0;display:grid;grid-temp
 /* The dark version of every page. Where its button shows is set in the editor, under Dark mode button. Only the names above change. On paper it always prints light. */
 @media screen{
 .unlit{--paper:#161616;--card:#1f1d1c;--sheet:#fff;--floor:radial-gradient(68% 74% at 50% 46%,#625a53,#3a3531 62%,#2a2624);--ink:#f3efe9;--quiet:#cfc6bc;--grey:#a39b92;--dull:#8b8279;--dim:#9a9188;--line:#2d2b29;--edge:#403b37;--rim:#403b37;--cream:#242120;--wash:#1d1b1a;--track:#3c3733;--off:#4d4742;--pill:#3a3532;--hair:#ffffff14;--sheen:#ffffff1c;
---accent:#e6a0a3;--under:#e6a0a366;--glow:#e6a0a326;--fill:#8f2030;--deep:#a52a3b;--brown:#d3b48c;--tan:#a5835a;--good:#7cc492;--bad:#ec7a69;--brand-github:#57524d;--brand-goodreads:#8a6238;color-scheme:dark}
+--accent:#e6a0a3;--under:#e6a0a366;--glow:#e6a0a326;--fill:#8f2030;--deep:#a52a3b;--brown:#d3b48c;--tan:#a5835a;--good:#7cc492;--mid:#ecc255;--bad:#ec7a69;--brand-github:#57524d;--brand-goodreads:#8a6238;color-scheme:dark}
 .unlit :is(.spk,.panel){fill:#666c73}.unlit .grille{stroke:#8b9299}.unlit .firm img[src*="ace"]{margin-left:3px;border-radius:3px;background:#f6f3ee;box-shadow:0 0 0 2px #f6f3ee}
 }
 @media (max-width:374px){a.firm{white-space:normal}}
