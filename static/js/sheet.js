@@ -1,7 +1,6 @@
 // Engineering drawings: press one to open it, then scroll, pinch or click to zoom in and drag to move around.
-import { calm } from './motion.js';
+import { calm, grow } from './motion.js';
 const $ = (r, s) => r.querySelector(s), $$ = (r, s) => [...r.querySelectorAll(s)], MAX = 9;
-const morph = fn => document.startViewTransition && !calm ? document.startViewTransition(fn) : (fn(), null);
 let k = 1, x = 0, y = 0, from, busy, drag, pinch; const fingers = new Map(), dlg = () => $(document, '#plan'), desk = () => $(dlg(), '.desk'), pic = () => $(desk(), 'img');
 
 const place = (smooth = false) => {
@@ -14,10 +13,10 @@ const zoom = (to, cx, cy, smooth) => { const r = desk().getBoundingClientRect(),
 const open = async a => {
   if (busy) return; busy = true; from = a; const d = dlg(), im = pic(), th = $(a, 'img'), full = new Image(); k = 1; x = y = 0; im.src = th.currentSrc || th.src; im.alt = th.alt; im.width = th.naturalWidth || 1200; im.height = im.width / (th.width / th.height || 1.414); im.style.transform = '';
   const link = $(d, '.tools a'); link.hidden = !a.dataset.pdf; if (a.dataset.pdf) link.href = a.dataset.pdf; await im.decode().catch(() => {});
-  th.style.viewTransitionName = 'photo'; const t = morph(() => { th.style.viewTransitionName = ''; im.style.viewTransitionName = 'photo'; d.showModal(); place(); }); await t?.finished.catch(() => {}); im.style.viewTransitionName = ''; busy = false;
+  await grow(d, th, im, true, place); busy = false;
   full.src = a.href; full.decode().then(() => { if (d.open && from === a) im.src = a.href; }).catch(() => {});
 };
-const shut = async () => { const d = dlg(), im = pic(), th = from && $(from, 'img'); if (busy || !d.open) return; busy = true; k = 1; x = y = 0; place(); if (th) im.style.viewTransitionName = 'photo'; const t = morph(() => { im.style.viewTransitionName = ''; if (th) th.style.viewTransitionName = 'photo'; d.close(); }); await t?.finished.catch(() => {}); if (th) th.style.viewTransitionName = ''; busy = false; from?.focus({ preventScroll: true }); };
+const shut = async () => { const d = dlg(), im = pic(), th = from && $(from, 'img'); if (busy || !d.open) return; busy = true; k = 1; x = y = 0; place(); await grow(d, th, im, false); busy = false; from?.focus({ preventScroll: true }); };
 
 const gap = () => { const [a, b] = [...fingers.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
 const wire = d => {

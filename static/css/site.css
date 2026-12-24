@@ -31,7 +31,7 @@ body:not(.home,.photopage) main>:is(p,ul,ol,h1:not(:where(.hush)),h2,h3,pre,bloc
 /* The bar at the top slips away while you read down and comes back when you scroll up. */
 .top{position:sticky;z-index:5;top:0;background:color-mix(in srgb,var(--paper) 94%,#0000);transition:transform .34s var(--out),box-shadow .2s;padding-top:env(safe-area-inset-top)}
 @supports (backdrop-filter:blur(1px)){.top{background:color-mix(in srgb,var(--paper) 79%,#0000);backdrop-filter:blur(14px) saturate(1.5)}}
-.top.stuck{box-shadow:0 1px 0 var(--line)}.top.away:not(:focus-within){transform:translateY(-101%)}
+.top.stuck{box-shadow:0 1px 0 var(--line)}.top.away:not(:focus-within,.held){transform:translateY(-101%)}
 .top>div{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
 .me{display:flex;align-items:center;gap:13px;color:var(--accent);font-weight:600;white-space:nowrap;padding:10px 0}.me svg{width:42px;height:auto;flex:none;translate:0 -2px;/* level with the middle of the capitals */transition:transform .45s var(--spring)}.me:active svg{transform:scale(.9)}.me span{transition:clip-path .4s var(--out),translate .4s var(--out),opacity .3s}.home .top:not(.named) .me span{clip-path:inset(0 100% 0 0);translate:-12px 0;opacity:0}.menu{display:none}
 .lamp{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0 -12px 0 4px;padding:0;border:0;border-radius:var(--r-m);background:none;color:var(--grey);transition:color .2s,background .2s,transform .4s var(--spring)}.lamp:active{transform:scale(.86)}.lamp .swap>*{width:21px;height:21px}:root:not(.unlit) .lamp .swap>:first-child{opacity:0;filter:blur(5px);transform:scale(.45) rotate(-60deg)}:root:not(.unlit) .lamp .swap>:nth-child(2){opacity:1;filter:none;transform:none}
@@ -43,7 +43,7 @@ body:not(.home,.photopage) main>:is(p,ul,ol,h1:not(:where(.hush)),h2,h3,pre,bloc
 @media (min-width:1080px){.lamp.big{right:-104px}.wide .lamp.big{right:0}}
 @media (max-width:1079px){.daynight~h1:not(.hush){padding-right:80px}:is(.look-seeds,.look-hare,.look-balloon,.look-dandelion) .daynight~h1{padding-left:80px}}
 /* The new colour spreads out from the button */
-.flip .top{view-transition-name:none;transition:transform .34s var(--out),box-shadow .2s,background-color .26s}.flip .top :is(a,button){transition:color .26s}.flipped{view-transition-name:none}.flip::view-transition{pointer-events:none;clip-path:inset(var(--bar) 0 0)}.flip::view-transition-old(root){animation:none;mix-blend-mode:normal}
+.flipped,.grow{view-transition-name:none}.flip *,.grow :not([style*="name: photo"]){view-transition-name:none!important}.flip .top{transition:transform .34s var(--out),box-shadow .2s,background-color .26s}.flip .top :is(a,button){transition:color .26s}.flip::view-transition{pointer-events:none;clip-path:var(--cut)}.flip::view-transition-image-pair(root){background:var(--was)}.flip::view-transition-old(root){animation:none;mix-blend-mode:normal;clip-path:inset(var(--lid) 0 0)}
 .me{margin-right:auto}nav{display:flex;margin-right:-13px}nav:has(+.lamp){margin-right:0}nav a{position:relative;padding:12px 13px;color:var(--ink)}nav a::after{content:"";position:absolute;left:13px;right:13px;bottom:8px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform .32s var(--out)}nav a[aria-current]{color:var(--accent)}nav a[aria-current]::after{transform:none}nav a:active{opacity:.6}
 @supports (animation-timeline:scroll()){.project .top::after,.post .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;animation:read linear both;animation-timeline:scroll()}@keyframes read{to{transform:none}}}
 
@@ -203,12 +203,12 @@ dialog#plan{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-heig
 dialog#photo{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:none;color:#fff;overflow:hidden;overscroll-behavior:contain}dialog#photo[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}dialog#photo::backdrop{background:rgb(20 14 12/calc(.94*var(--dim,1)))}
 #photo .pic{display:grid;place-items:center;min-height:0;padding:22px 84px 6px;touch-action:pinch-zoom}#photo img{max-width:100%;max-height:100%;width:auto;height:auto;min-height:0;border-radius:var(--r-s);user-select:none;-webkit-user-drag:none}#photo .pic{grid-template:minmax(0,1fr)/minmax(0,1fr)}#photo p{margin:0;padding:10px 20px max(18px,env(safe-area-inset-bottom));text-align:center;font-size:.94em;color:#e9dfd0}
 .nx,.x{position:absolute;display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:#fff1;color:#fff;transition:background .2s,transform .4s var(--spring),opacity .2s}.nx svg,.x svg{width:24px;height:24px}.nx{top:50%;margin-top:-26px}.nx::before{content:"";position:absolute;inset:-34vh -20px}.prev{left:16px}.next{right:16px}.x{top:max(14px,env(safe-area-inset-top));right:16px}.nx:active,.x:active{transform:scale(.88)}
-body:has(dialog[open]){overflow:hidden}
+body:has(dialog[open]:not(.going)){overflow:hidden}
 
 /* Pages and pictures grow into one another */
 @view-transition{navigation:auto}
 ::view-transition-group(*){animation-duration:.38s;animation-timing-function:cubic-bezier(.3,.9,.3,1)}::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}::view-transition-old(photo),::view-transition-new(photo){width:100%;height:100%;object-fit:cover}
-.top{view-transition-name:bar}::view-transition-group(bar){z-index:4}
+.top{view-transition-name:bar}::view-transition-group(bar){z-index:4}::view-transition-new(bar){animation:none}::view-transition-old(bar){animation:gone .16s both}@keyframes gone{to{opacity:0}}
 
 /* Only for a mouse: nothing here sticks after a tap on a phone */
 @media (hover:hover) and (pointer:fine){

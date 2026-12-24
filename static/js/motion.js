@@ -24,3 +24,32 @@ export const pulse = (el, colour = '#2a6b3c') => { buzz(); if (!calm) el.animate
 
 const S = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 export const ICON = { play: S('<path d="M8 5.5v13l11-6.5z"/>'), pause: S('<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>') };
+
+// Two movements that work on a picture of the page. The top bar is never in the picture, because Safari can't frost a picture and the bar would flicker. So the bar stays real, and so do its buttons.
+const h = document.documentElement, topBar = () => document.querySelector('.top'); let turns = 0;
+const barEnd = () => { const t = topBar(); return !t || t.matches('.away:not(.held)') ? 0 : t.offsetHeight + 1; };
+// Where the picture may show: below the bar, and not over the phone menu if that's open.
+export const cut = () => {
+  const y = barEnd(), t = topBar(), n = t?.classList.contains('open') && t.querySelector('nav'); let d = `M-99 ${y}H9999V9999H-99Z`;
+  if (n) { const o = n.offsetParent.getBoundingClientRect(), l = o.left + n.offsetLeft, u = o.top + n.offsetTop, r = l + n.offsetWidth, b = u + n.offsetHeight, c = parseFloat(getComputedStyle(n).borderTopLeftRadius) || 1, k = c - Math.sqrt(Math.max(0, c * c - Math.max(0, c - (y - u)) ** 2)), a = `A${c} ${c} 0 0 1 `; d += `M${l + k} ${y}H${r - k}${a}${r} ${u + c}V${b - c}${a}${r - c} ${b}H${l + c}${a}${l} ${b - c}V${u + c}${a}${l + k} ${y}Z`; }
+  h.style.setProperty('--cut', `path(evenodd,"${d}")`);
+};
+export const canMorph = () => !!document.startViewTransition && !calm;
+// Change the page behind a picture of how it looked, then take the picture away. play() does the taking away.
+export const peel = async (change, play) => {
+  if (!canMorph()) { change(); return; } const me = ++turns, bar = topBar(); if (!bar?.classList.contains('away')) bar?.classList.add('held'); cut(); h.style.setProperty('--lid', barEnd() + 'px'); h.style.setProperty('--was', getComputedStyle(document.body).backgroundColor); h.classList.remove('flipped'); h.classList.add('flip');
+  const t = document.startViewTransition(() => { change(); h.classList.add('flipped'); }); try { await t.ready; await play('::view-transition-image-pair(root)', '::view-transition-old(root)'); } catch { /* something else took over */ }
+  t.skipTransition(); await t.finished.catch(() => {}); if (me === turns) { h.classList.remove('flip', 'flipped'); bar?.classList.remove('held'); }
+};
+// A picture grows out of the small one you pressed, or shrinks back into it, while the dark behind it fades. If the small one is partly under the top bar, it slides out from under it.
+export const grow = async (d, small, big, on, ready = () => {}) => {
+  if (!canMorph()) { if (on) d.showModal(); else d.close(); ready(); return; }
+  const way = f => on ? f : f.reverse(), fade = () => { const f = way([{ opacity: 0 }, { opacity: 1 }]), k = { duration: 260, easing: 'ease', fill: 'both' }; return [d.animate(f, k), d.animate(f, { ...k, pseudoElement: '::backdrop' })]; }, ends = a => Promise.all(a.map(x => x.finished.catch(() => {}))); let f = [];
+  if (!small) { if (on) { d.showModal(); ready(); } f = fade(); await ends(f); } else {
+    const [a, b] = way([small, big]), r = small.getBoundingClientRect(), y = barEnd(), lid = r.top < y ? y : 0; h.classList.add('grow'); a.style.viewTransitionName = 'photo';
+    const t = document.startViewTransition(() => { a.style.viewTransitionName = ''; b.style.viewTransitionName = 'photo'; if (on) { d.showModal(); ready(); } else d.classList.add('going'); a.style.visibility = 'hidden'; f = fade(); });
+    t.ready.then(() => lid && h.animate({ clipPath: way([`inset(${lid}px 0 0)`, 'inset(0px 0 0)']) }, { duration: 380, easing: 'cubic-bezier(.3,.9,.3,1)', fill: 'both', pseudoElement: '::view-transition' })).catch(() => {});
+    await t.finished.catch(() => {}); await ends(f); b.style.viewTransitionName = ''; h.classList.remove('grow');
+  }
+  if (!on) { d.close(); d.classList.remove('going'); } if (small) small.style.visibility = big.style.visibility = ''; f.forEach(x => x.cancel());
+};
