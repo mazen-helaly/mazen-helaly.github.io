@@ -1,6 +1,7 @@
-image = ["/media/photos/2026-07-11-073847-04d63a.webp"]
-title = ""
+image = [ "/media/photos/2026-07-11-073847-04d63a.webp" ]
+kind = "Photograph"
+title = "Heavy Handed"
 date = 2026-07-11
 hidden = false
-kind = "Photograph"
+front = false
 added = "2026-12-24T08:36:58"
