@@ -41,15 +41,16 @@ export const peel = async (change, play) => {
   const t = document.startViewTransition(() => { change(); h.classList.add('flipped'); }); try { await t.ready; await play('::view-transition-image-pair(root)', '::view-transition-old(root)'); } catch { /* something else took over */ }
   t.skipTransition(); await t.finished.catch(() => {}); if (me === turns) { h.classList.remove('flip', 'flipped'); bar?.classList.remove('held'); }
 };
-// A picture grows out of the small one you pressed, or shrinks back into it, while the dark behind it fades. If the small one is partly under the top bar, it slides out from under it.
+// A picture grows out of the small one you pressed, or shrinks back into it, while the dark behind it fades. If the small one is partly under the top bar, it slides out from under it. Its place on the page stays empty until it comes back.
+export const lift = (was, now) => { if (was === now) return; const f = { duration: calm ? 1 : 300, easing: 'ease' }; if (was?.classList.contains('lifted')) { was.classList.remove('lifted'); was.animate({ opacity: [0, 1] }, f); } if (now && canMorph()) { now.classList.add('lifted'); now.animate({ opacity: [1, 0] }, f); } };
 export const grow = async (d, small, big, on, ready = () => {}) => {
   if (!canMorph()) { if (on) d.showModal(); else d.close(); ready(); return; }
   const way = f => on ? f : f.reverse(), fade = () => { const f = way([{ opacity: 0 }, { opacity: 1 }]), k = { duration: 260, easing: 'ease', fill: 'both' }; return [d.animate(f, k), d.animate(f, { ...k, pseudoElement: '::backdrop' })]; }, ends = a => Promise.all(a.map(x => x.finished.catch(() => {}))); let f = [];
   if (!small) { if (on) { d.showModal(); ready(); } f = fade(); await ends(f); } else {
     const [a, b] = way([small, big]), r = small.getBoundingClientRect(), y = barEnd(), lid = r.top < y ? y : 0; h.classList.add('grow'); a.style.viewTransitionName = 'photo';
-    const t = document.startViewTransition(() => { a.style.viewTransitionName = ''; b.style.viewTransitionName = 'photo'; if (on) { d.showModal(); ready(); } else d.classList.add('going'); a.style.visibility = 'hidden'; f = fade(); });
+    const t = document.startViewTransition(() => { a.style.viewTransitionName = ''; b.style.viewTransitionName = 'photo'; if (on) { d.showModal(); ready(); } else { d.classList.add('going'); big.style.visibility = 'hidden'; } small.classList.toggle('lifted', on); f = fade(); });
     t.ready.then(() => lid && h.animate({ clipPath: way([`inset(${lid}px 0 0)`, 'inset(0px 0 0)']) }, { duration: 380, easing: 'cubic-bezier(.3,.9,.3,1)', fill: 'both', pseudoElement: '::view-transition' })).catch(() => {});
     await t.finished.catch(() => {}); await ends(f); b.style.viewTransitionName = ''; h.classList.remove('grow');
   }
-  if (!on) { d.close(); d.classList.remove('going'); } if (small) small.style.visibility = big.style.visibility = ''; f.forEach(x => x.cancel());
+  if (!on) { d.close(); d.classList.remove('going'); big.style.visibility = ''; document.querySelectorAll('.lifted').forEach(x => x.classList.remove('lifted')); } f.forEach(x => x.cancel());
 };

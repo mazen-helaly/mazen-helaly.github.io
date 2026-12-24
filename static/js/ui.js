@@ -1,5 +1,5 @@
 // The small touches that sit on top of the pages. The interactive figures are in figures.js.
-import { calm, mouse, buzz, say, pulse, cut, peel, grow } from './motion.js';
+import { calm, mouse, buzz, say, pulse, cut, peel, grow, lift } from './motion.js';
 import { initSheets } from './sheet.js';
 const $ = (r, s) => r.querySelector(s), $$ = (r, s) => [...r.querySelectorAll(s)];
 const once = e => e.dataset.ui ? false : (e.dataset.ui = 1);
@@ -150,6 +150,9 @@ const menu = b => {
   document.addEventListener('pointerdown', e => open() && !t.contains(e.target) && set(false)); document.addEventListener('keydown', e => { if (e.key === 'Escape' && open()) { set(false); b.focus(); } });
 };
 
+// Outlines around links and buttons are for the keyboard. Safari also draws them after a tap opens or closes a photo, so they stay off until a key is pressed.
+addEventListener('pointerdown', () => document.documentElement.classList.add('byhand'), { capture: true, passive: true }); addEventListener('keydown', () => document.documentElement.classList.remove('byhand'), true);
+
 // Photos grow out of the one you pressed and shrink back into it. On a phone: swipe sideways for the next, or down to close.
 let list = [], at = 0, busy = false; const dlg = () => $(document, '#photo'), pic = () => $(dlg(), 'img');
 const load = async n => { const a = list[(n + list.length) % list.length], i = new Image(); i.src = a.href; await i.decode().catch(() => {}); return a; };
@@ -164,7 +167,7 @@ const shut = async () => {
 };
 const step = async (n, from = 0) => {
   if (busy || list.length < 2) return; busy = true; const im = pic(), w = calm ? 0 : from ? innerWidth : 46, k = { duration: calm ? 1 : from ? 210 : 150, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' }, next = load(at + n);
-  const out = im.animate([{ transform: `translateX(${from}px)`, opacity: 1 }, { transform: `translateX(${-n * w}px)`, opacity: from ? 1 : 0, filter: from ? 'none' : 'blur(6px)' }], k); await out.finished; put(await next); out.cancel();
+  const out = im.animate([{ transform: `translateX(${from}px)`, opacity: 1 }, { transform: `translateX(${-n * w}px)`, opacity: from ? 1 : 0, filter: from ? 'none' : 'blur(6px)' }], k); await out.finished; const was = $(list[at], 'img'); put(await next); lift(was, $(list[at], 'img')); out.cancel();
   await im.animate([{ transform: `translateX(${n * w}px)`, opacity: from ? 1 : 0, filter: from ? 'none' : 'blur(6px)' }, { transform: 'none', opacity: 1, filter: 'none' }], { ...k, duration: k.duration + 70, fill: 'none' }).finished; busy = false;
 };
 document.addEventListener('click', e => {
