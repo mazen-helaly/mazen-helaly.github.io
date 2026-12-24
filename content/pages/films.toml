@@ -1,8 +1,7 @@
 setup = "I use a Sony a6700 with a Sigma 18-50mm f/2.8. I also have a 32mm f/10 retro lens, and a mist filter for softer light."
 sketch_setup = "I draw on an M1 iPad Pro with an Apple Pencil 2 and a Paperlike screen protector, in Procreate and Procreate Dreams."
-layout = "columns"
+layout = "wall"
 sort = "new"
-films = []
 
 [[receipt]]
 group = "Camera"
@@ -84,7 +83,6 @@ rrp = false
 [[receipt]]
 group = "Sketches"
 name = "iPad Pro (M1)"
-detail = ""
 price = 1199.0
 rrp = true
 
