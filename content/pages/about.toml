@@ -4,20 +4,8 @@ watching = true
 letterboxd = "mazenhelaly"
 
 [[sections]]
-heading = "Study"
-text = ""
-
-[[sections.rows]]
-label = "2025 to 2030"
-text = "University of Western Australia. Bachelor of Engineering (Honours) in Automation and Robotics, and Bachelor of Philosophy (Honours) in Business Law."
-
-[[sections.rows]]
-label = "2027 to 2028"
-text = "New Colombo Plan Scholar, Japan. Language school, a semester at Nagoya University, then an internship in early 2028."
-
-[[sections]]
-heading = "Where I'm heading"
-text = "Virtual reality is really what got me into 'mechatronics' engineering. You put something on your face and you can be anywhere, and that felt like magic to me; not to mention the infinite applications of such technologies in all human industries too. The problem beneath the surface is this: how do a person and a machine actually meet?\n\nMy honours thesis should hopefully sit where VR, digital twins and industrial robots overlap, which is a big part of why I chose Nagoya University for my exchange. My next build is a [VR glove](/work/vr-glove/) that lets you feel what you pick up."
+heading = "Outside of engineering"
+text = "Another one of my ambitions is boxing. I've been boxing for the better part of a decade now, and I have big plans for it: I want to compete professionally, and one day I hope to reach an Olympic level. I train at King's Boxing Gym, where I'm also an assistant coach. Even the game I'm making for my [arcade machine](/work/arcade/) is a boxing one.\n\nVolunteering is a pretty big part of what I do too. I help run fundraisers with Human Appeal, I've led kids' camps with Uni Camp for Kids and taught maths in Kalgoorlie-Boulder with Teach Learn Grow, and I also volunteer with Man Up and Cat Haven.\n\nI write essays and poems on Substack as [Mazen's Archive](/writing/). The [YouTube channel](https://www.youtube.com/@mazen.archive) of the same name is where the films will go, starting with Japan.\n\nI'm also an avid consumer of media. I love reading and watching movies, so below is a live look at whatever book I'm currently reading, and the movies I've most recently reviewed."
 rows = []
 
 [[sections]]
@@ -26,51 +14,18 @@ text = "Law is the other half of my degree. The long-term plan is to run my own 
 rows = []
 
 [[sections]]
-heading = "Skills"
-text = ""
-
-[[sections.rows]]
-label = "Mechanical"
-text = "Fusion 360, tolerances and fits, 3D printing in PLA and PETG, beam calculations"
-
-[[sections.rows]]
-label = "Electronics"
-text = "ESP32, Raspberry Pi, motor drivers, distance sensors, load cells, soldering, fault-finding with a multimeter"
-
-[[sections.rows]]
-label = "Software"
-text = "C++, Python, MATLAB, Lua, Linux"
-
-[[sections.rows]]
-label = "Law"
-text = "Commercial law, statutory interpretation, building a case, cross-examination"
-
-[[sections.rows]]
-label = "Learning"
-text = "FEA in SolidWorks, control theory, Japanese"
-
-[[sections]]
-heading = "Work and volunteering"
-text = ""
-
-[[sections.rows]]
-label = "Now"
-text = "Business Development Manager at ACE Consulting & Engineering, a Perth development and project management consultancy. Marketing lead for the IMechE student chapter at UWA. Core team lead for Human Appeal Australia, helping run fundraisers for more than 1,500 guests."
-
-[[sections.rows]]
-label = "Since 2023"
-text = "Tutoring high school maths and physics. Assistant coach at King's Boxing Gym, where I also train to compete."
-
-
-[[sections.rows]]
-label = "2024"
-text = "Contract site work with FRERK Aggregatebau at the European Space Agency's New Norcia ground station. I unpacked and moved heavy machinery and equipment into place, handled and mounted heavy beams and panels under the site's safety protocols, and worked with the crew to make the best use of the space."
-
-[[sections.rows]]
-label = "Also"
-text = "Teaching with Teach Learn Grow in Kalgoorlie-Boulder, leading kids' camps with Uni Camp for Kids, and volunteering with Man Up and Cat Haven."
-
-[[sections]]
-heading = "Writing and film"
-text = "I write essays and poems on Substack as [Mazen's Archive](/writing/). The [YouTube channel](https://www.youtube.com/@mazen.archive) of the same name is where the films will go, starting with Japan."
+heading = "Where I'm heading"
+text = "Virtual reality is really what got me into 'mechatronics' engineering. You put something on your face and you can be anywhere, and that felt like magic to me; not to mention the infinite applications of such technologies in all human industries too. The problem beneath the surface is this: how do a person and a machine actually meet?\n\nMy honours thesis should hopefully sit where VR, digital twins and industrial robots overlap, which is a big part of why I chose Nagoya University for my exchange. My next build is a [VR glove](/work/vr-glove/) that lets you feel what you pick up."
 rows = []
+
+[[sections]]
+heading = "Study"
+text = "My jobs, volunteering and skills are all on my [resume](/resume/)."
+
+[[sections.rows]]
+label = "2025 to 2030"
+text = "University of Western Australia. Bachelor of Engineering (Honours) in Automation and Robotics, and Bachelor of Philosophy (Honours) in Business Law."
+
+[[sections.rows]]
+label = "2027 to 2028"
+text = "New Colombo Plan Scholar, Japan. Language school, a semester at Nagoya University, then an internship in early 2028."
