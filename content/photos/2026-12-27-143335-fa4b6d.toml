@@ -1,6 +1,7 @@
 video = "/media/videos/2026-12-27-143335-fa4b6d.mp4"
-title = ""
+kind = "Video"
+title = "Merry Night Drive"
 date = 2026-12-27
 hidden = false
-kind = "Video"
+front = false
 added = "2026-12-27T07:46:00"
