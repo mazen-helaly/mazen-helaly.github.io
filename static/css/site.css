@@ -291,3 +291,8 @@ nav{position:absolute;top:calc(100% - 2px);right:0;left:0;display:grid;grid-temp
 }
 @media (max-width:374px){a.firm{white-space:normal}}
 @media (max-width:349px){.lamp.big{width:46px;height:46px}}
+/* The stars line up along the bottom however long a film's name is, and the space above and below the books and films is the same to the eye. */
+.reel a{display:flex;flex-direction:column}.reel i{margin-top:auto;padding-top:3px}
+.shelf{margin-top:3.5em}.shelf+h2{margin-top:2.12em}@media (max-width:640px){.shelf{margin-top:2.75em}.shelf+h2{margin-top:1.87em}}
+/* On a phone the profile icons share the full width: five in a row, then two rows of four once they're all out. */
+@media (max-width:640px){.reach .ic{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:1 1 100%}.reach .soc i,.reach .more{width:100%}.reach .ic:has(.rest.open){grid-template-columns:repeat(4,minmax(0,1fr))}.reach .rest.open+.more{display:none}}
