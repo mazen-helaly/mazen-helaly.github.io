@@ -130,7 +130,6 @@ const asof = t => {
 };
 
 // The plus opens the rest of the profiles in place.
-const more = b => { const rest = b.previousElementSibling; $$(rest, '.soc').forEach((e, i) => e.style.setProperty('--n', i)); b.addEventListener('click', () => { buzz(); const on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Show fewer profiles' : 'Show my other profiles'); rest.classList.toggle('open', on); }); };
 
 // Pictures wipe in over a cream block, so the page never jumps.
 const settle = im => { if (im.complete) return; im.classList.add('wait'); const go = () => { im.classList.remove('wait'); im.classList.add('in'); }; im.addEventListener('load', go, { once: true }); im.addEventListener('error', go, { once: true }); };
@@ -248,7 +247,7 @@ const jump = doc => {
 
 export const initUI = (r = document) => {
   const each = (s, f) => $$(r, s).forEach(e => once(e) && f(e));
-  each('.seg', glide); each('.copy', copy); each('.getpdf', pdf); each('.heart', heart); each('.more', more); each('.asof', asof); each('.menu', menu); each('.show', gallery); each('.noted', note); each('.lamp', lamp); each('.printer', till); each('.note-form', form); each('#photo', swipe); each('#photo .vid', player); each('.written', jump); each('.th img,.strip img,.photos img,.pics img,.duo img,.less img', settle); if (mouse && !calm) each('.soc', magnet);
+  each('.seg', glide); each('.copy', copy); each('.getpdf', pdf); each('.heart', heart); each('.asof', asof); each('.menu', menu); each('.show', gallery); each('.noted', note); each('.lamp', lamp); each('.printer', till); each('.note-form', form); each('#photo', swipe); each('#photo .vid', player); each('.written', jump); each('.th img,.strip img,.photos img,.pics img,.duo img,.less img', settle); if (mouse && !calm) each('.soc', magnet);
   initSheets(r); last = scrollY; bar();
   // The name and photo reveal themselves once per visit, not on every return to the front page.
   if ($(r, '.intro') && !calm) try { if (!sessionStorage.getItem('seen')) { sessionStorage.setItem('seen', 1); document.body.classList.add('fresh'); setTimeout(() => document.body.classList.remove('fresh'), 1300); } } catch { /* private window */ }
