@@ -92,6 +92,8 @@ const note = bar => {
   $(bar, '[data-share]').addEventListener('click', async e => { buzz(); const b = e.currentTarget; try { if (navigator.share && !mouse) await navigator.share({ title: document.title, url: location.href }); else { await navigator.clipboard.writeText(location.href); b.setAttribute('aria-label', 'Link copied'); b.animate([{ transform: 'none' }, { transform: 'translateY(-5px)' }, { transform: 'none' }], 320); } } catch { /* closed without sharing */ } });
 };
 
+// Tapping one of the top buttons over and over shouldn't zoom the page on a phone. Pinching still works.
+const steady = () => { const h = document.documentElement; h.classList.add('tapping'); clearTimeout(steady.t); steady.t = setTimeout(() => h.classList.remove('tapping'), 1200); };
 // Dark or light. The button shows where the editor says (Dark mode button). Once someone presses it, that's how every page with the button looks. Until then a page keeps its own look, except that dark carries on to the next page.
 const lamp = b => {
   const h = document.documentElement, meta = $(document, 'meta[name=theme-color]');
@@ -100,7 +102,7 @@ const lamp = b => {
   // A piece of writing has a big one by its title. The one in the bar waits until that has scrolled away, so there are never two. The big one gives a small glow until someone has tried it.
   if (b.classList.contains('big')) { const spare = $(document, '.lamp.spare'); new IntersectionObserver(([e]) => spare.classList.toggle('needed', !e.isIntersecting), { rootMargin: '-64px 0px 0px' }).observe(b); try { if (!localStorage.getItem('tone')) b.classList.add('lure'); } catch { /* private window */ } }
   // Two quick taps would zoom the page in. While the circle spreads, a tap lands on the page itself instead of the button, so for a moment neither one zooms. Pinching always works.
-  const steady = () => { h.classList.add('tapping'); clearTimeout(steady.t); steady.t = setTimeout(() => h.classList.remove('tapping'), 1200); }; b.addEventListener('pointerdown', steady);
+  b.addEventListener('pointerdown', steady);
   b.addEventListener('click', async () => {
     steady(); $(document, '.lure')?.classList.remove('lure'); buzz(); want = !(want ?? h.classList.contains('unlit')); from = b; try { localStorage.setItem('tone', want ? 'dark' : 'light'); } catch { /* private window */ }
     if (hurry) { hurry(); return; } while (want !== h.classList.contains('unlit')) await spread(want, set); want = null;
@@ -148,7 +150,7 @@ addEventListener('scroll', bar, { passive: true });
 // On a phone the pages sit behind one button.
 const menu = b => {
   const t = b.closest('.top'), set = on => { b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Close the menu' : 'Menu'); t.classList.toggle('open', on); cut(); }, open = () => t.classList.contains('open');
-  b.addEventListener('click', () => { buzz(); set(!open()); }); $$(t, 'nav a').forEach(a => a.addEventListener('click', () => set(false))); addEventListener('scroll', () => open() && Math.abs(scrollY - b.y) > 40 && set(false), { passive: true }); b.addEventListener('click', () => { b.y = scrollY; });
+  b.addEventListener('pointerdown', steady); b.addEventListener('click', () => { buzz(); set(!open()); }); $$(t, 'nav a').forEach(a => a.addEventListener('click', () => set(false))); addEventListener('scroll', () => open() && Math.abs(scrollY - b.y) > 40 && set(false), { passive: true }); b.addEventListener('click', () => { b.y = scrollY; });
   document.addEventListener('pointerdown', e => open() && !t.contains(e.target) && set(false)); document.addEventListener('keydown', e => { if (e.key === 'Escape' && open()) { set(false); b.focus(); } });
 };
 
