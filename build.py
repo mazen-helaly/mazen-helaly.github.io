@@ -12,7 +12,7 @@ from pathlib import Path
 import markdown
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
-from PIL import Image, ImageFont, ImageOps
+from PIL import Image, ImageFont, ImageOps, ImageStat
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
@@ -273,6 +273,55 @@ def video(path):
         (out / f"{name}.jpg").unlink(missing_ok=True)
     rel = lambda f: f.relative_to(OUT).as_posix()
     return {"src": rel(clip), "poster": rel(out / f"{name}.webp") if still else "", "w": w, "h": h, "ratio": round(w / h, 4)}
+
+
+@functools.cache
+def film(path, cover=""):
+    """A video for the gallery: it keeps its sound and quality, loses its hidden data (including where it was filmed), and gets a still for the page."""
+    src = ROOT / str(path).lstrip("/")
+    if not src.is_file():
+        print(f"  Missing video, left out: {path}")
+        return None
+    out, name, tools = OUT / "photos/clips", re.sub(r"[^a-z0-9]+", "-", src.stem.lower()).strip("-"), shutil.which("ffmpeg") and shutil.which("ffprobe")
+    out.mkdir(parents=True, exist_ok=True)
+    clip, still = out / f"{name}.mp4", picture(cover) if cover else None
+    try:
+        if not tools:
+            raise OSError("ffmpeg isn't installed")
+        run = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True, stdout=subprocess.PIPE).stdout
+        info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(src)], check=True, stdout=subprocess.PIPE).stdout)
+        v, a = (next((s for s in info["streams"] if s["codec_type"] == k), {}) for k in ("video", "audio"))
+        clean, long = ["-map", "0:v:0", "-map", "0:a:0?", "-map_metadata", "-1", "-map_chapters", "-1", "-movflags", "+faststart", str(clip)], max(v["width"], v["height"])
+        fine = v["codec_name"] == "h264" and v.get("pix_fmt") in ("yuv420p", "yuvj420p") and long <= 1920 and float(info["format"].get("bit_rate") or 9e9) < 9e6 and a.get("codec_name", "aac") == "aac"
+        if fine:  # every browser can already play it, so it's copied without losing anything
+            run("-i", str(src), "-c", "copy", *clean)
+        else:
+            bright = "zscale=t=linear:npl=100,tonemap=hable,zscale=p=bt709:t=bt709:m=bt709:r=tv," if v.get("color_transfer") in ("arib-std-b67", "smpte2084") else ""  # iPhone HDR
+            run("-i", str(src), "-vf", f"{bright}scale=w='if(gte(iw,ih),min(1920,iw),-2)':h='if(gte(iw,ih),-2,min(1920,ih))',format=yuv420p", "-c:v", "libx264", "-crf", "21", "-maxrate", "8M", "-bufsize", "16M", "-preset", "fast", "-c:a", "aac", "-b:a", "160k", *clean)
+        if not still:  # no cover was picked: try eight moments and keep the one with the most in it
+            secs = float(info["format"]["duration"])
+            shots = [Image.open(io.BytesIO(p)).convert("RGB") for n in range(8) if (p := run("-ss", f"{secs * (n + .6) / 8:.2f}", "-i", str(clip), "-frames:v", "1", "-c:v", "png", "-f", "image2pipe", "-"))]
+            best, made = max(shots, key=lambda im: ImageStat.Stat(im.convert("L")).stddev[0]), []
+            for s in (900, 1800):
+                c = best.copy()
+                c.thumbnail((s, s), Image.LANCZOS)
+                c.save(out / f"{name}-{s}.webp", quality=82, method=4)
+                made.append((f"photos/clips/{name}-{s}.webp", c.width, c.height))
+            still = {"small": made[0][0], "large": made[1][0], "w": made[0][1], "h": made[0][2], "ratio": round(best.width / best.height, 4), "stem": src.stem, "src": path}
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as e:
+        clip = out / (name + src.suffix.lower())
+        shutil.copy(src, clip)
+        if not still:
+            print(f"  No still for {path}, left out: {e}")
+            return None
+    # A much lighter copy for bad connections. The editor makes it when a video goes up. Otherwise it's made here.
+    thin, light = src.parent / "light" / f"{src.stem}.mp4", out / "light" / f"{name}.mp4"
+    light.parent.mkdir(exist_ok=True)
+    if thin.is_file():
+        shutil.copy(thin, light)
+    elif tools and clip.suffix == ".mp4":
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(clip), "-vf", "scale=w='if(gte(iw,ih),min(854,iw),-2)':h='if(gte(iw,ih),-2,min(854,ih))'", "-c:v", "libx264", "-crf", "27", "-maxrate", "700k", "-bufsize", "1400k", "-preset", "slow", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(light)])
+    return still | {"video": clip.relative_to(OUT).as_posix(), "light": light.relative_to(OUT).as_posix() if light.is_file() else ""}
 
 
 def sheet(i):
@@ -550,7 +599,7 @@ def youtube(link):
 
 
 def build(preview=False, serve=False):
-    for f in (picture, video):
+    for f in (picture, video, film):
         f.cache_clear()
     site = load(ROOT / "site.toml")
     home, words = page("home"), page("writing")
@@ -618,11 +667,13 @@ def build(preview=False, serve=False):
         paths, when = d.get("image") or [], day(d.get("date"))
         paths = [paths] if isinstance(paths, str) else paths
         title, taken = d.get("title") or "", f.stem if re.match(r"\d{4}-\d\d-\d\d-", f.stem) else ""
-        for x in [] if d.get("hidden") else filter(None, map(picture, paths)):
-            gallery.append(x | {"id": f.stem if len(paths) == 1 else f"{f.stem}-{x['stem']}", "title": title, "front": bool(d.get("front")), "taken": taken, "kind": d.get("kind") or "Photograph", "added": str(d.get("added") or taken or when or ""), "place": d.get("place") or "", "date": when or dt.date.min, "caption": ", ".join(t for t in (title, d.get("place"), f"{when:%B %Y}" if when else "") if t)})
+        # A video is one entry. The first photo in it, if there is one, is its cover.
+        pics = [] if d.get("hidden") else [film(d["video"], next(iter(paths), ""))] if d.get("video") else map(picture, paths)
+        for x in filter(None, pics):
+            gallery.append(x | {"id": f.stem if d.get("video") or len(paths) == 1 else f"{f.stem}-{x['stem']}", "title": title, "front": bool(d.get("front")), "taken": taken, "kind": "Video" if d.get("video") else "Sketch" if d.get("kind") == "Sketch" else "Photograph", "added": str(d.get("added") or taken or when or ""), "place": d.get("place") or "", "date": when or dt.date.min, "caption": ", ".join(t for t in (title, d.get("place"), f"{when:%B %Y}" if when else "") if t)})
     gallery.sort(key=lambda x: (x["date"], x["taken"]), reverse=True)
 
-    own, about, kit = own_writing(), page("about"), page("films")
+    own, about, kit = own_writing(), page("about"), {"name": "Gallery"} | {k: v for k, v in page("films").items() if v}
     for n, w in enumerate(own):  # what to read next: the one below it on the Writing page that's the same kind
         rest = [x for x in own[n + 1:] + own[:n] if x["kind"] == w["kind"]]
         w["next"] = {k: rest[0][k] for k in ("title", "slug", "kind")} if rest else None
@@ -653,7 +704,7 @@ def build(preview=False, serve=False):
     pages = [("", "home.html", {"title": site["name"], "desc": site["description"], "nav": "home"})]
     for i, p in enumerate(projects):
         pages.append((p["url"], "project.html", {"title": p["title"], "desc": p["summary"], "p": p, "next": projects[(i + 1) % len(projects)], "nav": "projects"}))
-    for u, t, d in (("writing", "Writing", "Essays, poems and research by Mazen Helaly."), ("photos", "Photos and Sketches", "Photographs and digital sketches by Mazen Helaly."), ("about", "About", site["description"]), ("resume", "Resume", "Resume of Mazen Helaly, automation and robotics engineering student at the University of Western Australia.")):
+    for u, t, d in (("writing", "Writing", "Essays, poems and research by Mazen Helaly."), ("photos", kit["name"], "Photographs, sketches and short videos by Mazen Helaly."), ("about", "About", site["description"]), ("resume", "Resume", "Resume of Mazen Helaly, automation and robotics engineering student at the University of Western Australia.")):
         pages.append((u + "/", u + ".html", {"title": t, "desc": d, "nav": u}))
     pages.append(("contact/", "contact-page.html", {"title": "Contact", "desc": "How to reach Mazen Helaly.", "nav": "contact"}))
     for p in own:
@@ -682,7 +733,7 @@ def build(preview=False, serve=False):
     cfg = OUT / "admin" / "config.yml"
     cfg.write_text(cfg.read_text("utf-8").replace("['filled in by build.py']", json.dumps([{"label": w["title"], "value": key(w)} for w in writing], ensure_ascii=False)), "utf-8")
     stamp()
-    print(f"Built {len(pages)} pages, {len(gallery)} photos and {len(writing)} pieces of writing.")
+    print(f"Built {len(pages)} pages, {len(gallery)} photos, sketches and videos, and {len(writing)} pieces of writing.")
 
 
 def stamp():

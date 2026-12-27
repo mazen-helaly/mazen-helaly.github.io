@@ -38,10 +38,10 @@ slug:
 
 collections:
   - name: photos
-    label: Photos and Sketches
-    label_singular: Photo
+    label: Gallery
+    label_singular: Photo or video
     icon: photo_camera
-    description: Use the red Add photos button to put lots up at once. Tick a few in this list to tag them as photographs or sketches together.
+    description: Use the red Add photos or videos button to put lots up at once. Tick a few in this list to tag them as photographs or sketches together.
     folder: content/photos
     extension: toml
     format: toml
@@ -53,6 +53,7 @@ collections:
     view_filters:
       - { label: Photographs, field: kind, pattern: Photograph }
       - { label: Sketches, field: kind, pattern: Sketch }
+      - { label: Videos, field: kind, pattern: Video }
     media_folder: /media/photos
     public_folder: /media/photos
     fields:
@@ -60,8 +61,8 @@ collections:
         label: Photos
         widget: image
         multiple: true
-        min: 1
-        hint: Pick one, or select lots at once. They get resized and their hidden location data is removed.
+        required: false
+        hint: Pick one, or select lots at once. They get resized and their hidden location data is removed. For a video, the first photo here is its cover.
         media_libraries:
           default:
             config:
@@ -69,7 +70,8 @@ collections:
               slugify_filename: true
               transformations:
                 raster_image: { format: webp, quality: 82, width: 2000, height: 2000 }
-      - { name: kind, label: What is it, widget: select, options: [Photograph, Sketch], default: Photograph, hint: 'To tag a lot at once, tick them in the list and use the bar that appears at the bottom.' }
+      - { name: video, label: Or a video, widget: file, required: false, accept: 'video/mp4,video/quicktime,.mp4,.mov', media_folder: /media/videos, public_folder: /media/videos, hint: 'The red Add photos or videos button is easier: it shrinks the video, picks a cover and takes out the location for you. In this box it has to be under 35 MB.' }
+      - { name: kind, label: What is it, widget: select, options: [Photograph, Sketch, Video], default: Photograph, hint: 'To tag a lot at once, tick them in the list and use the bar that appears at the bottom.' }
       - { name: title, label: Title, widget: string, required: false, hint: Leave it empty if it doesn't need one. }
       - { name: place, label: Where, widget: string, required: false, hint: 'For example: Perth. Leave it empty if the title already says.' }
       - { name: date, label: When, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}', hint: Only the month and year show. The date sets the order. }
@@ -303,7 +305,7 @@ singletons:
           - { label: 'Four random photos, different every visit', value: random }
           - { label: 'Ones I pick', value: picked }
           - { label: 'The newest four', value: newest }
-        hint: 'To pick, open a photo under Photos and Sketches and turn on Pick it for the front page. Pick more than four and they take turns. Pick fewer and the newest fill the gaps.'
+        hint: 'To pick, open a photo or video under Gallery and turn on Pick it for the front page. Pick more than four and they take turns. Pick fewer and the newest fill the gaps.'
       - name: work
         label: Where you work now
         widget: object
@@ -433,11 +435,12 @@ singletons:
           - { name: post, label: Link to the post, widget: string }
           - { name: line, label: Line to show instead, widget: string }
   - name: films
-    label: Photos page and films
+    label: Gallery page
     icon: movie
     file: content/pages/films.toml
     fields:
-      - { name: setup, label: Your camera setup, widget: text, required: false, hint: 'Shows at the top of the Photos page. Leave it empty to hide it.' }
+      - { name: name, label: What the page is called, widget: string, default: Gallery, hint: 'Shows in the menu, on the front page and at the top of the page.' }
+      - { name: setup, label: Your camera setup, widget: text, required: false, hint: 'Shows at the top of the page. Leave it empty to hide it.' }
       - { name: sketch_setup, label: What you draw with, widget: text, required: false }
       - { name: layout, label: How photos are laid out at first, widget: select, default: columns, options: [{ label: Columns, value: columns }, { label: Full width, value: wall }, { label: List, value: list }], hint: Visitors can switch between all three. This is what they see first. }
       - { name: sort, label: The order at first, widget: select, default: new, options: [{ label: Newest first, value: new }, { label: Oldest first, value: old }, { label: Last added, value: added }, { label: By name, value: name }] }
@@ -462,7 +465,7 @@ singletons:
         required: false
         collapsed: true
         summary: '{{title}}'
-        hint: These show at the bottom of the Photos page.
+        hint: 'YouTube videos, shown at the bottom of the page. Videos you upload go under Gallery instead.'
         fields:
           - { name: title, label: Title, widget: string }
           - { name: link, label: YouTube link, widget: string }

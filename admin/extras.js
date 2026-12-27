@@ -31,7 +31,7 @@ CMS.registerEditorComponent({
   htmlSelector: 'aside.file', fromBlockHTML: fromHTML, toPreview: fileHTML,
 });
 
-// Add photos: one button, pick as many as you like, done. Each photo becomes its own entry, dated from when it was taken.
+// Add photos or videos: one button, pick as many as you like, done. Each one becomes its own entry, dated from when it was taken.
 const token = () => { try { return JSON.parse(localStorage.getItem('sveltia-cms.user'))?.token; } catch { return ''; } };
 const api = async (path, body, method = body ? 'POST' : 'GET') => {
   for (let go = 0; ; go++) {
@@ -58,6 +58,59 @@ const shrink = async (file, bytes) => {
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(pic, 0, 0, c.width, c.height); pic.close?.();
   const make = (type, q) => new Promise(f => c.toBlob(f, type, q)); let out = await make('image/webp', .82); if (out?.type !== 'image/webp') out = await make('image/jpeg', .85); c.width = 0; return out;
 };
+// Videos of any size: they're shrunk to 1080p right here before anything is sent, and lose their hidden data on the way. A second, much lighter copy is made for visitors on bad connections. A cover is picked from whichever of eight moments has the most in it.
+const BUNNY = 'https://unpkg.com/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs', BIG = 35, LONG = 240, isFilm = f => /^video\//.test(f.type) || /\.(mp4|mov|m4v)$/i.test(f.name);
+const fault = why => Object.assign(Error(why), { why });
+const squash = async (file, long, rate, tell, stopped) => {
+  const { Input, Output, Conversion, BlobSource, BufferTarget, Mp4OutputFormat, ALL_FORMATS } = await import(BUNNY), input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
+  const track = await input.getPrimaryVideoTrack(), w = await track.getDisplayWidth(), h = await track.getDisplayHeight(), k = Math.min(1, long / Math.max(w, h)), even = n => Math.round(n * k / 2) * 2, target = new BufferTarget();
+  const job = await Conversion.init({ input, tracks: 'primary', tags: {}, showWarnings: false, output: new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target }), video: { codec: 'avc', width: even(w), height: even(h), fit: 'fill', bitrate: rate, keyFrameInterval: 2, forceTranscode: true, allowTransformationMetadata: false }, audio: { codec: 'aac' } });
+  if (!job.isValid || job.discardedTracks.some(t => ['no_encodable_target_codec', 'undecodable_source_codec', 'unknown_source_codec'].includes(t.reason))) throw Error('This browser can\'t convert it.');
+  job.onProgress = p => { if (stopped()) job.cancel(); else tell(p); }; await job.execute(); const made = new Blob([target.buffer], { type: 'video/mp4' }), was = await input.computeDuration(), now = await new Input({ source: new BlobSource(made), formats: ALL_FORMATS }).getPrimaryVideoTrack().then(t => t?.computeDuration());
+  if (!now || now < was - 1.5) throw Error('Part of the picture went missing.'); return made; // never put up half a video
+};
+const measure = async file => { const { Input, BlobSource, ALL_FORMATS } = await import(BUNNY), i = new Input({ source: new BlobSource(file), formats: ALL_FORMATS }), t = await i.getPrimaryVideoTrack(), a = await i.getPrimaryAudioTrack(); return { secs: await i.computeDuration(), long: Math.max(await t.getDisplayWidth(), await t.getDisplayHeight()), codec: await t.getCodec(), sound: a ? await a.getCodec() : 'aac' }; };
+const filmed = (text, bytes, file) => {
+  const own = /(20\d\d)-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)/.exec(text); if (own) return own.slice(1); // iPhones write the local time
+  const at = text.indexOf('mvhd'), v = new DataView(bytes.buffer), secs = at < 0 ? 0 : bytes[at + 4] ? Number(v.getBigUint64(at + 8)) : v.getUint32(at + 8), d = new Date((secs - 2082844800) * 1000), ok = d.getFullYear() > 1990 && d <= new Date(Date.now() + 864e5) ? d : new Date(file.lastModified || Date.now());
+  return [ok.getFullYear(), ...[ok.getMonth() + 1, ok.getDate(), ok.getHours(), ok.getMinutes(), ok.getSeconds()].map(two)].map(String);
+};
+const cover = async file => {
+  const v = document.createElement('video'), url = URL.createObjectURL(file), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), on = (e, ms = 8000) => new Promise((f, no) => { const t = setTimeout(() => no(Error('slow')), ms); v.addEventListener(e, () => { clearTimeout(t); f(); }, { once: true }); v.addEventListener('error', () => { clearTimeout(t); no(Error('unreadable')); }, { once: true }); });
+  c.width = c.height = 1; if (!c.toDataURL('image/webp').startsWith('data:image/webp')) return null; // Safari can't save the right kind of picture, so the site makes the cover
+  try {
+    v.muted = v.playsInline = true; v.preload = 'auto'; const ready = on('loadeddata', 15000); v.src = url; v.load(); await ready; if (!v.videoWidth) return null;
+    const k = Math.min(1, 1800 / Math.max(v.videoWidth, v.videoHeight)); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); let best = -1, still = null;
+    for (let i = 0; i < 8; i++) {
+      const there = on('seeked'); v.currentTime = v.duration * (i + .6) / 8; await there; x.drawImage(v, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0, s = 0, q = 0;
+      for (let p = 0; p < d.length; p += 388) { const l = d[p] * .3 + d[p + 1] * .59 + d[p + 2] * .11; n++; s += l; q += l * l; } const spread = q / n - (s / n) ** 2; if (spread > best) { best = spread; still = await new Promise(f => c.toBlob(f, 'image/webp', .86)); }
+    }
+    return best > 40 ? still : null; // some browsers hand over blank frames
+  } catch { return null; } finally { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); }
+};
+let line = Promise.resolve(); // one video at a time, so a phone doesn't run out of memory
+const clip = (...a) => { const go = line.then(() => film1(...a)); line = go.catch(() => {}); return go; };
+const film1 = async (file, pic, stopped, tell) => {
+  if (stopped()) return;
+  // The date it was filmed sits near the start or the end, so there's no need to read all of a huge file.
+  const ends = new Uint8Array(await new Blob([file.slice(0, 4e6), file.size > 4e6 ? file.slice(Math.max(4e6, file.size - 8e6)) : '']).arrayBuffer()), when = filmed(new TextDecoder('latin1').decode(ends), ends, file);
+  let main, light, is;
+  try { is = await measure(file); } catch { is = null; } if (is && is.secs > LONG) throw fault(`over ${LONG / 60} minutes, so put it on YouTube and add the link under Gallery page`);
+  const fine = is && /\.(mp4|m4v)$/i.test(file.name) && is.codec === 'avc' && is.sound === 'aac' && is.long <= 1920 && file.size < BIG * 1e6 && file.size * 8 / is.secs < 7e6;
+  try {
+    // About 6 Mbps, or less for a longer one, so it always comes out under the size GitHub takes.
+    const rate = is ? Math.round(Math.min(6e6, 30e6 * 8 / is.secs - 2e5)) : 0; main = fine ? file : await squash(file, rate < 2.5e6 ? 1280 : 1920, rate, p => tell(p * .7), stopped); if (stopped()) return;
+    light = await squash(main, 854, 7e5, p => tell((fine ? 0 : .7) + p * (fine ? 1 : .3)), stopped);
+  } catch (e) { if (stopped()) return; console.warn(file.name, e); if (!main) { if (file.size > BIG * 1e6) throw fault(`this browser couldn't shrink it. Try Safari or Chrome on a newer device, or export it under ${BIG} MB`); main = file; } }
+  if (main.size > BIG * 1.1e6) throw fault(`still too big after shrinking, so export it under ${BIG} MB`);
+  const bytes = new Uint8Array(await main.arrayBuffer());
+  for (const m of new TextDecoder('latin1').decode(bytes).matchAll(/[+-]\d\d\.\d{2,}[+-]\d{3}\.\d{2,}([+-]\d+(\.\d+)?)?\//g)) for (let i = 0; i < m[0].length; i++) if (/\d/.test(m[0][i])) bytes[m.index + i] = 48; // where it was filmed
+  const id = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].slice(0, 3).map(x => x.toString(16).padStart(2, '0')).join(''), name = `${when.slice(0, 3).join('-')}-${when.slice(3).join('')}-${id}`, still = await cover(main); if (still) pic.src = URL.createObjectURL(still); if (stopped()) return;
+  // Without a cover here, or if it couldn't be converted here, the site does that part itself when it builds.
+  const ready = still && (fine || main !== file), at = `media/videos/${name}`, out = [], put = async (path, b) => { try { out.push({ path, mode: '100644', type: 'blob', sha: (await api('blobs', { content: await b64(b), encoding: 'base64' })).sha }); } catch (e) { throw e.status === 413 || e.status === 422 ? fault(`too big for GitHub, so export it under ${BIG} MB`) : e; } };
+  const film = `${at}.${main === file && !fine ? file.name.split('.').pop().toLowerCase() : 'mp4'}`; await put(film, new Blob([bytes])); if (light) await put(`media/videos/light/${name}.mp4`, light); if (ready) await put(`${at}.webp`, still); if (stopped()) return;
+  return [...out, { path: `content/photos/${name}.toml`, mode: '100644', type: 'blob', content: `video = "/${film}"\n${ready ? `image = ["/${at}.webp"]\n` : ''}title = ""\ndate = ${when.slice(0, 3).join('-')}\nhidden = false\nkind = "Video"\nadded = "${new Date().toISOString().slice(0, 19)}"\n` }];
+};
 const commit = async (tree, message) => {
   for (let go = 0; ; go++) {
     const head = (await api(`ref/heads/${BRANCH}`)).object.sha, base = (await api(`commits/${head}`)).tree.sha, t = await api('trees', { base_tree: base, tree }), c = await api('commits', { message, tree: t.sha, parents: [head] });
@@ -81,10 +134,10 @@ const css = document.createElement('style'); css.textContent = `
 /* Lines in a poem sit as close together here as they do on the site. */
 body:has(button[value=Poem][aria-checked=true]) .lexical-root :is(p,blockquote){margin-block:0!important}`; document.head.append(css);
 
-const add = Object.assign(document.createElement('button'), { className: 'addp', type: 'button', innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add photos' });
+const add = Object.assign(document.createElement('button'), { className: 'addp', type: 'button', innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add photos or videos' });
 const pick = Object.assign(document.createElement('input'), { type: 'file', multiple: true, hidden: true });
 // iPhones turn their own photo format into JPEG if you only ask for JPEG. Everything else gets the full list.
-pick.accept = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 ? 'image/jpeg,image/png,image/webp' : 'image/*,.heic,.heif';
+pick.accept = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 ? 'image/jpeg,image/png,image/webp,video/mp4,video/quicktime' : 'image/*,.heic,.heif,video/mp4,video/quicktime,.mp4,.mov,.m4v';
 const tag = Object.assign(document.createElement('div'), { className: 'tagp', innerHTML: '<span></span><button type="button" data-kind="Photograph">Photographs</button><button type="button" data-kind="Sketch">Sketches</button>' });
 document.body.append(tag, add, pick); add.onclick = () => pick.click();
 
@@ -101,7 +154,7 @@ tag.onclick = async e => {
     const names = [...new Set(ticked())]; label.textContent = `Tagging ${names.length}...`;
     const tree = await Promise.all(names.map(async n => {
       const path = `content/photos/${n}.toml`, r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}`, { cache: 'no-store', headers: { Authorization: `Bearer ${token()}`, Accept: 'application/vnd.github.raw+json' } }); if (!r.ok) throw Error(`GitHub said ${r.status}.`);
-      const old = await r.text(), line = `kind = "${kind}"`; return { path, mode: '100644', type: 'blob', content: /^kind\s*=.*$/m.test(old) ? old.replace(/^kind\s*=.*$/m, line) : `${old.replace(/\s*$/, '')}\n${line}\n` };
+      const old = await r.text(), line = `kind = "${/^video\s*=/m.test(old) ? 'Video' : kind}"`; return { path, mode: '100644', type: 'blob', content: /^kind\s*=.*$/m.test(old) ? old.replace(/^kind\s*=.*$/m, line) : `${old.replace(/\s*$/, '')}\n${line}\n` };
     }));
     await commit(tree, `Tag ${names.length} photo${names.length === 1 ? '' : 's'} as ${kind.toLowerCase()}`); label.textContent = 'Done. On your site in about 3 minutes.'; setTimeout(() => location.reload(), 1600);
   } catch (err) { label.textContent = `Nothing changed. ${err.message}`; setTimeout(() => { delete tag.dataset.busy; }, 5000); }
@@ -111,25 +164,26 @@ setInterval(() => add.classList.toggle('on', !!token() && !/\/(new|entries)\b/.t
 
 pick.onchange = async () => {
   const files = [...pick.files]; pick.value = ''; if (!files.length) return;
-  const n = files.length, many = k => `${k} photo${k === 1 ? '' : 's'}`, d = document.createElement('dialog'); d.className = 'addd';
+  const n = files.length, film = files.map(isFilm), what = film.every(Boolean) ? 'video' : film.some(Boolean) ? 'file' : 'photo', many = k => `${k} ${what}${k === 1 ? '' : 's'}`, d = document.createElement('dialog'); d.className = 'addd';
   d.innerHTML = `<h2></h2><p>Keep this page open.</p><div class="bar"><i></i></div><div class="g"></div><button type="button" class="quiet">Cancel</button>`; document.body.append(d);
   const [h, p, bar, grid, btn] = ['h2', 'p', '.bar i', '.g', 'button'].map(q => d.querySelector(q)); let stop = false, busy = true, lock; h.textContent = `Adding ${many(n)}`; btn.onclick = () => { stop = true; d.close(); d.remove(); }; d.addEventListener('cancel', e => busy && e.preventDefault()); d.showModal();
   const warn = e => busy && e.preventDefault(); addEventListener('beforeunload', warn); try { lock = await navigator.wakeLock?.request('screen'); } catch { /* fine without it */ }
   const pics = files.map(() => grid.appendChild(new Image())), made = Array(n), lost = []; let done = 0, ok = false;
   const one = async i => {
     const f = files[i]; try {
+      if (film[i]) { made[i] = await clip(f, pics[i], () => stop, k => { if (!stop) p.textContent = `Shrinking ${f.name}: ${Math.round(k * 100)}%. Keep this page open.`; }); if (made[i]) pics[i].className = 'ok'; bar.style.width = `${++done / n * 95}%`; if (!stop) h.textContent = `Adding ${many(n)}: ${done} done`; return; }
       const bytes = new Uint8Array(await f.arrayBuffer()), when = taken(bytes, f), id = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].slice(0, 3).map(x => x.toString(16).padStart(2, '0')).join(''), small = await shrink(f, bytes);
       pics[i].src = URL.createObjectURL(small); if (stop) return;
       const name = `${when.slice(0, 3).join('-')}-${when.slice(3).join('')}-${id}`, img = `media/photos/${name}.${small.type === 'image/webp' ? 'webp' : 'jpg'}`, { sha } = await api('blobs', { content: await b64(small), encoding: 'base64' });
       made[i] = [{ path: img, mode: '100644', type: 'blob', sha }, { path: `content/photos/${name}.toml`, mode: '100644', type: 'blob', content: `image = ["/${img}"]\ntitle = ""\ndate = ${when.slice(0, 3).join('-')}\nhidden = false\nkind = "Photograph"\nadded = "${new Date().toISOString().slice(0, 19)}"\n` }]; pics[i].className = 'ok';
-    } catch (e) { if (e.status || /connection/.test(e.message)) throw e; lost.push(f.name); pics[i].className = 'bad'; console.warn(f.name, e); }
+    } catch (e) { if (e.status || /connection/.test(e.message)) throw e; lost.push(e.why ? `${f.name} (${e.why})` : f.name); pics[i].className = 'bad'; console.warn(f.name, e); }
     bar.style.width = `${++done / n * 95}%`; if (!stop) h.textContent = `Adding ${many(n)}: ${done} done`;
   };
   try {
     let at = 0; await Promise.all([0, 1, 2].map(async () => { while (at < n && !stop) await one(at++); })); if (stop) return;
-    const tree = [...new Map(made.filter(Boolean).flat().map(t => [t.path, t])).values()], k = tree.length / 2; if (!k) throw Error('None of those files could be opened as photos.');
-    btn.hidden = true; await commit(tree, `Add ${many(k)}`); ok = true; bar.style.width = '100%'; h.textContent = `${many(k)} added`; p.textContent = `On your site in about 3 minutes.${lost.length ? ` These couldn't be opened: ${lost.join(', ')}.` : ''}`; btn.textContent = 'Done';
-  } catch (e) { h.textContent = 'Nothing was added'; p.textContent = `${e.message} Your photos are safe on your device.`; btn.textContent = 'Close'; }
+    const tree = [...new Map(made.filter(Boolean).flat().map(t => [t.path, t])).values()], k = tree.filter(t => t.path.endsWith('.toml')).length; if (!k) throw Error(lost.length ? `These couldn't be added: ${lost.join(', ')}.` : 'None of those files could be opened.');
+    btn.hidden = true; await commit(tree, `Add ${many(k)}`); ok = true; bar.style.width = '100%'; h.textContent = `${many(k)} added`; p.textContent = `On your site in about 3 minutes.${lost.length ? ` These couldn't be added: ${lost.join(', ')}.` : ''}`; btn.textContent = 'Done';
+  } catch (e) { h.textContent = 'Nothing was added'; p.textContent = `${e.message} Your files are safe on your device.`; btn.textContent = 'Close'; }
   finally { busy = false; removeEventListener('beforeunload', warn); lock?.release?.(); btn.hidden = false; btn.className = ''; btn.onclick = () => ok ? location.reload() : d.remove(); }
 };
 })();

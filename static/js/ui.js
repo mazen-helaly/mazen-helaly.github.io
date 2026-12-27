@@ -61,7 +61,7 @@ const heart = b => {
   b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; show(on); b.classList.toggle('beat', on); buzz(on ? [10, 60, 14] : 6); try { localStorage.setItem('liked', JSON.stringify(on ? [...liked(), id] : liked().filter(x => x !== id))); } catch { /* private window */ } });
 };
 
-// The Photos page: what to show, in what order and how it's laid out. The visitor's last choice is kept in their own browser.
+// The gallery page: what to show, in what order and how it's laid out. The visitor's last choice is kept in their own browser.
 const gallery = bar => {
   const box = $(document, '.photos'), sort = $(bar, 'select'), kinds = $$(bar, '[data-kind]'), lays = $$(bar, '.lay button'), figs = $$(box, 'figure'); let kept = {}; try { kept = JSON.parse(localStorage.getItem('gallery') || '{}'); } catch { /* private window */ }
   const now = { lay: kept.lay || bar.dataset.lay, sort: kept.sort || bar.dataset.sort, kind: '' }; if (!lays.some(b => b.dataset.lay === now.lay)) now.lay = 'columns'; if (![...sort.options].some(o => o.value === now.sort)) now.sort = 'new';
@@ -99,8 +99,10 @@ const lamp = b => {
   const again = () => { let t; try { t = localStorage.getItem('tone') || sessionStorage.getItem('tone'); } catch { /* private window */ } set(t ? t === 'dark' : h.classList.contains('unlit')); try { if (!document.prerendering && h.classList.contains('unlit')) sessionStorage.setItem('tone', 'dark'); } catch { /* private window */ } }; again(); addEventListener('pageshow', again); document.addEventListener('prerenderingchange', again);
   // A piece of writing has a big one by its title. The one in the bar waits until that has scrolled away, so there are never two. The big one gives a small glow until someone has tried it.
   if (b.classList.contains('big')) { const spare = $(document, '.lamp.spare'); new IntersectionObserver(([e]) => spare.classList.toggle('needed', !e.isIntersecting), { rootMargin: '-64px 0px 0px' }).observe(b); try { if (!localStorage.getItem('tone')) b.classList.add('lure'); } catch { /* private window */ } }
+  // Two quick taps would zoom the page in. While the circle spreads, a tap lands on the page itself instead of the button, so for a moment neither one zooms. Pinching always works.
+  const steady = () => { h.classList.add('tapping'); clearTimeout(steady.t); steady.t = setTimeout(() => h.classList.remove('tapping'), 1200); }; b.addEventListener('pointerdown', steady);
   b.addEventListener('click', async () => {
-    $(document, '.lure')?.classList.remove('lure'); buzz(); want = !(want ?? h.classList.contains('unlit')); from = b; try { localStorage.setItem('tone', want ? 'dark' : 'light'); } catch { /* private window */ }
+    steady(); $(document, '.lure')?.classList.remove('lure'); buzz(); want = !(want ?? h.classList.contains('unlit')); from = b; try { localStorage.setItem('tone', want ? 'dark' : 'light'); } catch { /* private window */ }
     if (hurry) { hurry(); return; } while (want !== h.classList.contains('unlit')) await spread(want, set); want = null;
   });
 };
@@ -153,38 +155,72 @@ const menu = b => {
 // Outlines around links and buttons are for the keyboard. Safari also draws them after a tap opens or closes a photo, so they stay off until a key is pressed.
 addEventListener('pointerdown', () => document.documentElement.classList.add('byhand'), { capture: true, passive: true }); addEventListener('keydown', () => document.documentElement.classList.remove('byhand'), true);
 
+// Videos open in the same viewer. The still does all the growing, sliding and shrinking, and the real video fades in on top of it once it's playing.
+const isFilm = a => a?.dataset.video !== undefined, reel = () => $(dlg(), '.vid'), vid = () => $(dlg(), 'video');
+// Phones only allow sound straight after a tap, so the video is started and stopped at once in the tap itself, ready for when the still has finished moving.
+// On a bad connection the light copy plays instead: straight away if the browser says so, otherwise as soon as the full one has kept someone waiting.
+let poor = (n => !!n && (n.saveData || n.effectiveType !== '4g' || n.downlink < 4))(navigator.connection), late = 0;
+const lighten = () => { const v = vid(), a = list[at], t = v.currentTime; if (!dlg()?.open || !a?.dataset.light || v.dataset.light || v.paused) return; poor = true; v.dataset.light = 1; v.src = a.dataset.light; v.addEventListener('loadedmetadata', () => { v.currentTime = t; }, { once: true }); v.play().catch(() => {}); };
+const warm = a => { if (!isFilm(a)) return; const v = vid(), thin = poor && a.dataset.light; if (thin) v.dataset.light = 1; else delete v.dataset.light; v.src = thin || a.href; v.muted = false; v.play().catch(() => {}); v.pause(); };
+const wait = ms => { clearTimeout(late); late = setTimeout(lighten, ms); reel().classList.add('slow'); };
+const roll = async a => {
+  if (!isFilm(a) || list[at] !== a || busy) return; const v = vid(), box = reel(); box.style.transform = ''; box.hidden = false; box.fit(); $(box, '[data-do=play]').focus({ preventScroll: true }); if (v.readyState < 3) wait(4000);
+  try { await v.play(); } catch (e) { if (e.name !== 'NotAllowedError') return; v.muted = true; v.play().catch(() => {}); }
+};
+// Before it moves again: stop, and leave the frame it stopped on as the still.
+const hold = async () => {
+  const v = vid(), box = reel(), im = pic(); clearTimeout(late); if (box.hidden) return; v.pause();
+  if (box.classList.contains('on') && v.videoWidth) try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); im.src = c.toDataURL('image/jpeg', .85); await im.decode(); } catch { /* the first still is fine */ }
+  box.hidden = true; box.classList.remove('on', 'slow'); v.removeAttribute('src'); v.load();
+};
+const doing = {
+  play: () => { const v = vid(); buzz(); if (v.paused) v.play().catch(() => {}); else v.pause(); }, sound: () => { buzz(); vid().muted = !vid().muted; },
+  full: () => { const v = vid(); buzz(); if (v.requestFullscreen) v.requestFullscreen().catch(() => {}); else v.webkitEnterFullscreen?.(); },
+};
+const player = box => {
+  const v = $(box, 'video'), bar = $(box, 'input'), time = $(box, '.time'), im = pic(), mm = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; let raf = 0;
+  box.fit = () => { if (!box.hidden) Object.assign(box.style, { width: im.offsetWidth + 'px', height: im.offsetHeight + 'px' }); }; new ResizeObserver(box.fit).observe(im);
+  const show = () => { const d = v.duration || 0; if (!bar.matches('.held,:active')) { bar.value = d ? v.currentTime / d * 1000 : 0; bar.style.setProperty('--v', bar.value / 10 + '%'); } time.textContent = d ? `${mm(v.currentTime)} / ${mm(d)}` : '0:00'; };
+  const run = () => { show(); raf = v.paused ? 0 : requestAnimationFrame(run); }, state = () => { const b = $(box, '[data-do=play]'); b.dataset.on = !v.paused; b.setAttribute('aria-label', v.paused ? 'Play' : 'Pause'); if (!raf) run(); };
+  for (const e of ['play', 'pause', 'ended']) v.addEventListener(e, state); for (const e of ['loadedmetadata', 'seeked', 'emptied']) v.addEventListener(e, show);
+  v.addEventListener('playing', () => { clearTimeout(late); if (!box.hidden) box.classList.add('on'); box.classList.remove('slow'); }); v.addEventListener('waiting', () => { if (box.classList.contains('on')) wait(2500); });
+  v.addEventListener('volumechange', () => { const b = $(box, '[data-do=sound]'); b.dataset.on = v.muted; b.setAttribute('aria-label', v.muted ? 'Turn the sound on' : 'Mute'); });
+  bar.addEventListener('input', () => { if (v.duration) v.currentTime = Math.min(bar.value / 1000 * v.duration, v.duration - .05); }); document.addEventListener('fullscreenchange', () => { v.controls = document.fullscreenElement === v; });
+};
+
 // Photos grow out of the one you pressed and shrink back into it. On a phone: swipe sideways for the next, or down to close.
 let list = [], at = 0, busy = false; const dlg = () => $(document, '#photo'), pic = () => $(dlg(), 'img');
-const load = async n => { const a = list[(n + list.length) % list.length], i = new Image(); i.src = a.href; await i.decode().catch(() => {}); return a; };
-const put = a => { at = list.indexOf(a); const im = pic(); im.src = a.href; im.alt = $(a, 'img').alt; im.style.transform = im.style.opacity = ''; const cap = $(dlg(), 'p'); cap.textContent = a.dataset.caption || ''; if (a.dataset.tag) { const t = document.createElement('em'); t.className = 'st kind'; t.dataset.k = a.dataset.tag; t.textContent = a.dataset.tag; cap.prepend(t); } for (const b of $$(dlg(), '.nx')) b.hidden = list.length < 2; if (list.length > 1) { load(at + 1); load(at - 1); } };
+const still = a => a.dataset.still || a.href;
+const load = async n => { const a = list[(n + list.length) % list.length], i = new Image(); i.src = still(a); await i.decode().catch(() => {}); return a; };
+const put = a => { at = list.indexOf(a); const im = pic(); im.src = still(a); dlg().classList.toggle('film', isFilm(a)); im.alt = $(a, 'img').alt; im.style.transform = im.style.opacity = ''; const cap = $(dlg(), 'p'); cap.textContent = a.dataset.caption || ''; if (a.dataset.tag) { const t = document.createElement('em'); t.className = 'st kind'; t.dataset.k = a.dataset.tag; t.textContent = a.dataset.tag; cap.prepend(t); } for (const b of $$(dlg(), '.nx')) b.hidden = list.length < 2; if (list.length > 1) { load(at + 1); load(at - 1); } };
 const open = async a => {
-  if (busy) return; busy = true; const box = a.closest('.photos,.strip,.fig') || document; list = $$(box, 'a[data-photo]').filter(x => x.offsetWidth); put(await load(list.indexOf(a))); const d = dlg(), im = pic(), th = $(a, 'img'); d.style.setProperty('--dim', 1);
-  await grow(d, th, im, true); busy = false;
+  if (busy) return; busy = true; warm(a); const box = a.closest('.photos,.strip,.fig') || document; list = $$(box, 'a[data-photo]').filter(x => x.offsetWidth); put(await load(list.indexOf(a))); const d = dlg(), im = pic(), th = $(a, 'img'); d.style.setProperty('--dim', 1);
+  await grow(d, th, im, true); busy = false; roll(a);
 };
 const shut = async () => {
-  const d = dlg(); if (busy || !d.open) return; busy = true; const im = pic(), th = list[at] && $(list[at], 'img'), r = th?.getBoundingClientRect(), seen = r && r.bottom > 0 && r.top < innerHeight;
+  const d = dlg(); if (busy || !d.open) return; busy = true; await hold(); const im = pic(), th = list[at] && $(list[at], 'img'), r = th?.getBoundingClientRect(), seen = r && r.bottom > 0 && r.top < innerHeight;
   await grow(d, seen && th, im, false); im.style.transform = ''; busy = false; list[at]?.focus({ preventScroll: true });
 };
 const step = async (n, from = 0) => {
-  if (busy || list.length < 2) return; busy = true; const im = pic(), w = calm ? 0 : from ? innerWidth : 46, k = { duration: calm ? 1 : from ? 210 : 150, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' }, next = load(at + n);
-  const out = im.animate([{ transform: `translateX(${from}px)`, opacity: 1 }, { transform: `translateX(${-n * w}px)`, opacity: from ? 1 : 0, filter: from ? 'none' : 'blur(6px)' }], k); await out.finished; const was = $(list[at], 'img'); put(await next); lift(was, $(list[at], 'img')); out.cancel();
-  await im.animate([{ transform: `translateX(${n * w}px)`, opacity: from ? 1 : 0, filter: from ? 'none' : 'blur(6px)' }, { transform: 'none', opacity: 1, filter: 'none' }], { ...k, duration: k.duration + 70, fill: 'none' }).finished; busy = false;
+  if (busy || list.length < 2) return; busy = true; await hold(); warm(list[(at + n + list.length) % list.length]); const im = pic(), w = calm ? 0 : from ? innerWidth : 46, k = { duration: calm ? 1 : from ? 210 : 150, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' }, next = load(at + n);
+  im.style.transform = ''; const out = im.animate([{ transform: `translateX(${from}px)`, opacity: 1 }, { transform: `translateX(${-n * w}px)`, opacity: from ? 1 : 0, filter: from ? 'none' : 'blur(6px)' }], k); await out.finished; const was = $(list[at], 'img'); put(await next); lift(was, $(list[at], 'img')); out.cancel();
+  await im.animate([{ transform: `translateX(${n * w}px)`, opacity: from ? 1 : 0, filter: from ? 'none' : 'blur(6px)' }, { transform: 'none', opacity: 1, filter: 'none' }], { ...k, duration: k.duration + 70, fill: 'none' }).finished; busy = false; roll(list[at]);
 };
 document.addEventListener('click', e => {
   const a = e.target.closest?.('a[data-photo]'), d = dlg(); if (a) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); open(a); return; } if (!d?.open) return;
-  const s = e.target.closest?.('[data-step]'); if (s) step(+s.dataset.step); else if (e.target.closest?.('[data-close]') || (e.target.closest?.('.pic') && !drag.moved && mouse)) shut();
+  const s = e.target.closest?.('[data-step]'); const t = e.target.closest?.('[data-do]'); if (t) doing[t.dataset.do](); else if (e.target.closest?.('.vid')) { if (e.target.tagName === 'VIDEO' && !drag.moved) doing.play(); } else if (s) step(+s.dataset.step); else if (e.target.closest?.('[data-close]') || (e.target.closest?.('.pic') && !drag.moved && mouse)) shut();
 });
-document.addEventListener('keydown', e => { if (!dlg()?.open) return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); if (e.key === 'Escape') { e.preventDefault(); shut(); } });
+document.addEventListener('keydown', e => { if (!dlg()?.open || document.fullscreenElement || e.target.type === 'range' && e.key !== 'Escape') return; if (e.key === ' ' && isFilm(list[at]) && !e.target.closest('button')) { e.preventDefault(); doing.play(); } if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); if (e.key === 'Escape') { e.preventDefault(); shut(); } });
 const drag = {};
 const swipe = d => {
-  const p = $(d, '.pic'), im = $(d, 'img');
-  p.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || busy || !e.isPrimary) return; Object.assign(drag, { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, axis: '', moved: false, dx: 0, dy: 0 }); });
+  const p = $(d, '.pic'), im = $(d, 'img'), shift = t => { im.style.transform = reel().style.transform = t; };
+  p.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || busy || !e.isPrimary || e.target.closest('.ctrl')) return; Object.assign(drag, { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, axis: '', moved: false, dx: 0, dy: 0 }); });
   p.addEventListener('pointermove', e => {
     if (e.pointerId !== drag.id || visualViewport.scale > 1.05) return; drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y; if (!drag.axis) { if (Math.hypot(drag.dx, drag.dy) < 9) return; drag.axis = Math.abs(drag.dx) > Math.abs(drag.dy) ? 'x' : 'y'; drag.moved = true; p.setPointerCapture(e.pointerId); }
-    if (drag.axis === 'x') im.style.transform = `translateX(${list.length > 1 ? drag.dx : drag.dx * .25}px)`; else { const k = Math.min(1, Math.abs(drag.dy) / 420); im.style.transform = `translateY(${drag.dy}px) scale(${1 - k * .16})`; d.style.setProperty('--dim', 1 - k * .75); }
+    if (drag.axis === 'x') shift(`translateX(${list.length > 1 ? drag.dx : drag.dx * .25}px)`); else { const k = Math.min(1, Math.abs(drag.dy) / 420); shift(`translateY(${drag.dy}px) scale(${1 - k * .16})`); d.style.setProperty('--dim', 1 - k * .75); }
   });
   const end = e => { if (e.pointerId !== drag.id) return; const { dx, dy, axis } = drag, v = (axis === 'x' ? dx : dy) / Math.max(1, e.timeStamp - drag.t); drag.id = null;
-    if (e.type === 'pointerup' && axis === 'x' && list.length > 1 && (Math.abs(dx) > 70 || Math.abs(v) > .45)) { im.style.transform = ''; step(dx < 0 ? 1 : -1, dx); } else if (e.type === 'pointerup' && axis === 'y' && (Math.abs(dy) > 90 || Math.abs(v) > .5)) { shut(); } else if (axis) { im.animate([{ transform: im.style.transform }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.3,1.5,.45,1)' }); im.style.transform = ''; d.style.setProperty('--dim', 1); } };
+    if (e.type === 'pointerup' && axis === 'x' && list.length > 1 && (Math.abs(dx) > 70 || Math.abs(v) > .45)) { step(dx < 0 ? 1 : -1, dx); } else if (e.type === 'pointerup' && axis === 'y' && (Math.abs(dy) > 90 || Math.abs(v) > .5)) { shut(); } else if (axis) { for (const m of [im, reel()]) m.animate([{ transform: im.style.transform }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.3,1.5,.45,1)' }); shift(''); d.style.setProperty('--dim', 1); } };
   p.addEventListener('pointerup', end); p.addEventListener('pointercancel', end); d.addEventListener('cancel', e => { e.preventDefault(); shut(); });
 };
 
@@ -210,7 +246,7 @@ const jump = doc => {
 
 export const initUI = (r = document) => {
   const each = (s, f) => $$(r, s).forEach(e => once(e) && f(e));
-  each('.seg', glide); each('.copy', copy); each('.getpdf', pdf); each('.heart', heart); each('.more', more); each('.asof', asof); each('.menu', menu); each('.show', gallery); each('.noted', note); each('.lamp', lamp); each('.printer', till); each('.note-form', form); each('#photo', swipe); each('.written', jump); each('.th img,.strip img,.photos img,.pics img,.duo img,.less img', settle); if (mouse && !calm) each('.soc', magnet);
+  each('.seg', glide); each('.copy', copy); each('.getpdf', pdf); each('.heart', heart); each('.more', more); each('.asof', asof); each('.menu', menu); each('.show', gallery); each('.noted', note); each('.lamp', lamp); each('.printer', till); each('.note-form', form); each('#photo', swipe); each('#photo .vid', player); each('.written', jump); each('.th img,.strip img,.photos img,.pics img,.duo img,.less img', settle); if (mouse && !calm) each('.soc', magnet);
   initSheets(r); last = scrollY; bar();
   // The name and photo reveal themselves once per visit, not on every return to the front page.
   if ($(r, '.intro') && !calm) try { if (!sessionStorage.getItem('seen')) { sessionStorage.setItem('seen', 1); document.body.classList.add('fresh'); setTimeout(() => document.body.classList.remove('fresh'), 1300); } } catch { /* private window */ }

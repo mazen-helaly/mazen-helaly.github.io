@@ -24,7 +24,7 @@
 <link rel="apple-touch-icon" href="{{ root }}static/img/icon.png">
 <link rel="preload" href="{{ root }}static/fonts/stix-two-text-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ root }}static/css/site.css">
-{% block head %}{% endblock %}<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/admin/*"}},{"not":{"href_matches":"/static/*"}},{"not":{"href_matches":"/photos/*.webp"}}]},"eagerness":"moderate"}]}</script>
+{% block head %}{% endblock %}<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/admin/*"}},{"not":{"href_matches":"/static/*"}},{"not":{"href_matches":"/photos/*.webp"}},{"not":{"href_matches":"/photos/clips/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body class="{% block bodyclass %}{% endblock %}">
 <a class="skip" href="#main">Skip to the page</a>
