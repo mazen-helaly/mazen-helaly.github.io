@@ -1,0 +1,6 @@
+home = "about"
+projects = "resume"
+writing = "about"
+photos = "about"
+about = "resume"
+resume = "none"

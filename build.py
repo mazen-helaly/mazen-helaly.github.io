@@ -608,7 +608,7 @@ def build(preview=False, serve=False):
     site["social"] = [s for s in page("links").get("links") or [] if s.get("show", True) and s.get("url")]
     site["youtube"] = next((s["url"] for s in site["social"] if s.get("icon") == "youtube"), "")
     site["linkedin"] = next((s["url"] for s in site["social"] if s.get("icon") == "linkedin"), "")
-    env.globals |= {"preview": preview, "art": lambda n: Markup(drawing(n)), "study": page("beam-tests").get("beams") or [], "small": small,
+    env.globals |= {"preview": preview, "bottom": page("bottom"), "art": lambda n: Markup(drawing(n)), "study": page("beam-tests").get("beams") or [], "small": small,
                     "icon": lambda n: Markup((ROOT / "templates" / "icons" / f"{n}.svg").read_text("utf-8")) if (ROOT / "templates" / "icons" / f"{n}.svg").exists() else Markup((ROOT / "templates/icons/link.svg").read_text("utf-8"))}
     work = home.get("work") or {}
     work = dict(work) if work.get("name") and work.get("show", True) else {}

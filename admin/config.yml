@@ -396,6 +396,17 @@ singletons:
       - { name: intro, label: Words at the top, widget: text }
       - { name: form_key, label: Form key, widget: string, required: false, hint: 'Get a free one at web3forms.com by typing in your email. Paste it here and the form sends straight to your inbox. It is fine for this key to be public. Until then the button opens the visitor''s own email app.' }
       - { name: post, label: Postal address, widget: text, required: false, hint: 'Shows at the bottom of the Contact page. Anyone can see it, so leave it empty unless you want your suburb public.' }
+  - name: bottom
+    label: Buttons at the bottom
+    icon: smart_button
+    file: content/pages/bottom.toml
+    fields:
+      - { name: home, label: 'Front page', widget: select, default: about, options: [{ label: About me, value: about }, { label: Resume, value: resume }, { label: Nothing, value: none }], hint: 'Every page ends with the maroon Contact me button. Here you pick what sits next to it.' }
+      - { name: projects, label: 'Project pages', widget: select, default: resume, options: [{ label: Resume, value: resume }, { label: About me, value: about }, { label: Nothing, value: none }] }
+      - { name: writing, label: 'Writing: the list and every piece', widget: select, default: about, options: [{ label: About me, value: about }, { label: Resume, value: resume }, { label: Nothing, value: none }] }
+      - { name: photos, label: 'Gallery', widget: select, default: about, options: [{ label: About me, value: about }, { label: Resume, value: resume }, { label: Nothing, value: none }] }
+      - { name: about, label: 'About page', widget: select, default: resume, options: [{ label: Resume, value: resume }, { label: Nothing, value: none }] }
+      - { name: resume, label: 'Resume page', widget: select, default: none, options: [{ label: Nothing, value: none }, { label: About me, value: about }] }
   - name: links
     label: Social links and new tabs
     icon: link
