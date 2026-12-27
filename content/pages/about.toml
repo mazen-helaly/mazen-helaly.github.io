@@ -1,4 +1,4 @@
-intro = "Hey, I'm Mazen. The [first poem I ever wrote](/writing/i-hate-when/) was a rant about how much I hate it when people boil our feelings down to chemicals. A month later I started an engineering degree.\n\nThat's probably the quickest way to explain me. I love pulling a problem apart until I know exactly why something works, and I'm still convinced that numbers will never explain all of us.\n\nI grew up consuming all types of media, so I've spent a good chunk of my life in worlds that don't exist. I know it sounds weird, but ever since I was young I've dreamt about the technology that would let you actually step into one, and that's pretty much how I ended up in robotics.\n\nI also do my best work when I'm uncomfortable, which is just as well, because in 2027 I'm off to live in Japan while I'm still learning the language."
+intro = "Hey, I'm Mazen. The [first poem I ever wrote](/writing/i-hate-when/) was a rant about how much I hate it when people boil our feelings down to chemicals. A month later I started an engineering degree.\n\nThat's probably the quickest way to explain me. I love finding and solving problems and understanding how and why things work, and yet, I find true beauty and passion primarily in the arts and humanities.\n\nI grew up consuming all types of media, so I've spent a good chunk of my life in worlds that don't exist. I know it sounds weird, but ever since I was young I've dreamt about the technology that would let you actually step into one, and that's pretty much how I ended up in robotics.\n\nI also do my best work when I'm uncomfortable, which is just as well, because in 2027 I'm off to live in Japan while I'm still learning the language."
 reading = true
 goodreads = "187426761"
 watching = true
@@ -7,17 +7,14 @@ letterboxd = "mazenhelaly"
 [[sections]]
 heading = "Outside of engineering"
 text = "Another one of my ambitions is boxing. I've been boxing for the better part of a decade now, and I have big plans for it: I want to compete professionally, and one day I hope to reach an Olympic level. I train at King's Boxing Gym, where I'm also an assistant coach. Even the game I'm making for my [arcade machine](/work/arcade/) is a boxing one.\n\nVolunteering is a pretty big part of what I do too. I help run fundraisers with Human Appeal, I've led kids' camps with Uni Camp for Kids and taught maths in Kalgoorlie-Boulder with Teach Learn Grow, and I also volunteer with Man Up and Cat Haven.\n\nI write essays and poems on Substack as [Mazen's Archive](/writing/). The [YouTube channel](https://www.youtube.com/@mazen.archive) of the same name is where the films will go, starting with Japan.\n\nI'm also an avid consumer of media. I love reading and watching movies, so below is a live look at whatever book I'm currently reading, and the movies I've most recently reviewed."
-rows = []
 
 [[sections]]
 heading = "Business Law"
 text = "Law is the other half of my degree. The long-term plan is to run my own engineering business, so I want to understand the contracts and commercial law as well as I understand the machines. So far I've done Introduction to Law and Commercial Law, both with High Distinctions, and my semester in Nagoya will be engineering and law together.\n\nI've also done the Blackstone Society's mock trials two years running, and I was a quarter-finalist in 2026. We picked one core message for each case and built the whole defence or prosecution around it before we even thought about witnesses. We cross-examined by listening and adapting instead of running through a script, and spent a lot of time on statutory interpretation and courtroom etiquette. The crossover between engineering problem-solving and legal advocacy still surprises me."
-rows = []
 
 [[sections]]
 heading = "Where I'm heading"
 text = "Virtual reality is really what got me into 'mechatronics' engineering. You put something on your face and you can be anywhere, and that felt like magic to me; not to mention the infinite applications of such technologies in all human industries too. The problem beneath the surface is this: how do a person and a machine actually meet?\n\nMy honours thesis should hopefully sit where VR, digital twins and industrial robots overlap, which is a big part of why I chose Nagoya University for my exchange. My next build is a [VR glove](/work/vr-glove/) that lets you feel what you pick up."
-rows = []
 
 [[sections]]
 heading = "Study"
