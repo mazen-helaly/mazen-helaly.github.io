@@ -16,7 +16,7 @@
 html{background:var(--paper);-webkit-text-size-adjust:100%;scroll-padding-top:84px;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--paper);color:var(--ink);font:19px/1.55 var(--text);overflow-x:clip}
 /* Quick taps on the dark and light button never zoom the page. Pinching still does. */
-.lamp,.menu,.tapping{touch-action:manipulation}
+button,summary,select,label,.tapping{touch-action:manipulation}
 ::selection{background:color-mix(in srgb,var(--accent) 24%,#0000)}
 :focus-visible{outline:3px solid var(--brown);outline-offset:3px;border-radius:4px}.byhand :is(a,button):focus-visible{outline:0}
 a{color:var(--accent);text-decoration:none}main p a,main td a{text-decoration:underline;text-decoration-color:var(--under);text-decoration-thickness:1px;text-underline-offset:.18em;transition:text-decoration-color .2s}main p a:hover,main td a:hover{text-decoration-color:currentColor}
