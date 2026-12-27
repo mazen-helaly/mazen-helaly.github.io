@@ -300,3 +300,8 @@ nav{position:absolute;top:calc(100% - 2px);right:0;left:0;display:grid;grid-temp
 @media (min-width:781px){.reach .ic+div{justify-content:center}}
 @media (min-width:641px) and (max-width:780px){.reach:has(.ic){grid-template-columns:minmax(0,1fr)}.reach .ic{grid-area:auto;grid-template-columns:repeat(8,auto);justify-self:start;margin:0 0 16px}.reach .ic+div{grid-area:auto}}
 @media (max-width:640px){.reach:has(.ic){grid-template-columns:minmax(0,1fr);row-gap:10px}.reach:has(.ic) p{margin-bottom:6px}.reach .ic{order:2;grid-area:auto;grid-template-columns:repeat(5,minmax(0,1fr));place-self:auto;margin:0}.reach .ic+div{display:contents}.reach .mail{order:1}.reach .pair{order:3}.reach .soc i,.reach .more{width:100%}.reach .ic:has(.rest.open){grid-template-columns:repeat(4,minmax(0,1fr))}.reach .rest.open+.more{display:none}}
+/* Everything in the box at the bottom is centred. The words stay on the left only where the icons sit beside them. */
+.reach>div:last-child{justify-content:center}.reach:not(:has(.ic)) p{margin:0 auto 24px;text-align:center;text-wrap:balance}
+@media (max-width:780px){.reach p,.reach:has(.ic) p{margin-inline:auto;text-align:center;text-wrap:balance}}
+@media (min-width:641px) and (max-width:780px){.reach .ic{justify-self:center}}
+@media (max-width:640px){.reach:not(:has(.ic)) p{margin-bottom:16px}.reach .mail{margin-inline:auto;padding-left:15.4px}}
