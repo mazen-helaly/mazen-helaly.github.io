@@ -306,3 +306,5 @@ nav{position:absolute;top:calc(100% - 2px);right:0;left:0;display:grid;grid-temp
 @media (max-width:780px){.reach p,.reach:has(.ic) p{margin-inline:auto;text-align:center;text-wrap:balance}}
 @media (min-width:641px) and (max-width:780px){.reach .ic{justify-self:center}}
 @media (max-width:640px){.reach:not(:has(.ic)) p{margin-bottom:16px}.reach .mail{margin-inline:auto;padding-left:15.4px}}
+/* One faint line under a poem, for anyone who'd rather read something else. */
+.instead{width:min(var(--col),100%);margin:20px auto 0!important;text-align:center;font:13px/1.5 var(--ui)}.instead a{color:var(--grey);text-decoration:none;opacity:.8;transition:opacity .2s}.instead a:is(:hover,:focus-visible){opacity:1}.instead u{text-decoration-thickness:1px;text-underline-offset:.25em}

@@ -681,10 +681,15 @@ def build(preview=False, serve=False):
     gallery.sort(key=lambda x: (x["date"], x["taken"]), reverse=True)
 
     own, about, kit = own_writing(), page("about"), {"name": "Gallery"} | {k: v for k, v in page("films").items() if v}
-    for n, w in enumerate(own):  # what to read next: the one below it on the Writing page that's the same kind
-        rest = [x for x in own[n + 1:] + own[:n] if x["kind"] == w["kind"]]
-        w["next"] = {k: rest[0][k] for k in ("title", "slug", "kind")} if rest else None
+    for w in own:  # what to read next: the one written just before it, of the same kind. The first one ever leads back to the newest.
+        line = sorted((x for x in own if x["kind"] == w["kind"] and x["dated"]), key=lambda x: x["date"], reverse=True)
+        n = line.index(w) + 1 if w in line else 0
+        w["next"] = {k: line[n % len(line)][k] for k in ("title", "slug", "kind")} | {"say": "Older" if 0 < n < len(line) else "Back to the newest"} if len(line) > (w in line) else None
     writing = sorted(own + substack(site, words), key=lambda p: p["date"], reverse=True)
+    # Something different at the end of each piece: an essay or research after a poem, and a poem after anything else. They take turns, but a piece that shares its name with an essay gets that one.
+    for n, w in enumerate(x for x in writing if x["here"]):
+        pool = [x for x in writing if (x["kind"] == "Poem") != (w["kind"] == "Poem")]
+        w["other"] = next((x for x in pool if w["slug"] in x["url"]), pool[n % len(pool)]) if pool else None
     # What the front page shows: the writing picked in the editor first, then the newest, four in all.
     key = lambda w: w.get("slug") or w["url"].rstrip("/").split("/")[-1]
     picked = [w for k in home.get("front_writing") or [] for w in writing if key(w) == k]
