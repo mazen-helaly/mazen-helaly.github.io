@@ -681,10 +681,10 @@ def build(preview=False, serve=False):
     gallery.sort(key=lambda x: (x["date"], x["taken"]), reverse=True)
 
     own, about, kit = own_writing(), page("about"), {"name": "Gallery"} | {k: v for k, v in page("films").items() if v}
-    for w in own:  # what to read next: the one written just before it, of the same kind. The first one ever leads back to the newest.
+    for w in own:  # the ones of the same kind written just before and just after it
         line = sorted((x for x in own if x["kind"] == w["kind"] and x["dated"]), key=lambda x: x["date"], reverse=True)
-        n = line.index(w) + 1 if w in line else 0
-        w["next"] = {k: line[n % len(line)][k] for k in ("title", "slug", "kind")} | {"say": "Older" if 0 < n < len(line) else "Back to the newest"} if len(line) > (w in line) else None
+        n = line.index(w) if w in line else None
+        w["older"], w["newer"] = (line[n + 1] if n + 1 < len(line) else None, line[n - 1] if n else None) if n is not None else (None, None)
     writing = sorted(own + substack(site, words), key=lambda p: p["date"], reverse=True)
     # Something different at the end of each piece: an essay or research after a poem, and a poem after anything else. They take turns, but a piece that shares its name with an essay gets that one.
     for n, w in enumerate(x for x in writing if x["here"]):

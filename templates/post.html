@@ -5,7 +5,7 @@
 {% block main %}
 {% macro tags() %}<p class="tags">{% if p.dated %}<span class="st">{{ p.date | nice }}</span>{% endif %}<span class="st {{ p.kind | lower }}-tag">{{ p.kind }}</span></p>{% endmacro %}
 {% macro on() %}{% set o = p.other %}{% set or = "Or " ~ {"Essay": "an essay", "Research": "some research", "Poem": "a poem"}.get(o.kind, "something else") if o else "" %}{% set to = (root if o.here else "") ~ o.url if o else "" %}
-<div class="onward"><a class="go" href="{{ root }}writing/">All writing</a>{% if p.next %}<a class="then" href="{{ root }}writing/{{ p.next.slug }}/"><small>{{ p.next.say }} {{ p.next.kind | lower }}</small>{{ p.next.title }}</a>{% elif o %}<a class="then" href="{{ to }}"><small>{{ or }}</small>{{ o.title }}</a>{% endif %}</div>{% if p.next and o %}
+{% set both = p.older or p.newer %}<div class="onward{% if both %} both{% endif %}">{% if p.older %}<a class="before" href="{{ root }}{{ p.older.url }}"><small>Older {{ p.kind | lower }}</small>{{ p.older.title }}</a>{% endif %}<a class="go" href="{{ root }}writing/">All writing</a>{% if p.newer %}<a class="then" href="{{ root }}{{ p.newer.url }}"><small>Newer {{ p.kind | lower }}</small>{{ p.newer.title }}</a>{% elif o and not both %}<a class="then" href="{{ to }}"><small>{{ or }}</small>{{ o.title }}</a>{% endif %}</div>{% if both and o %}
 <p class="instead"><a href="{{ to }}">{{ or }}: <u>{{ o.title }}</u></a></p>{% endif %}{% endmacro %}
 {% if p.look == "balloon" %}<div class="sky" aria-hidden="true">{{ art("clouds-left") }}{{ art("clouds-right") }}</div>
 {% endif %}
