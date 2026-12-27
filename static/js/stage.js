@@ -102,7 +102,7 @@ export class Stage {
     this.resize();
     if (this.o.orbit) {
       const k = this.ctl = new OrbitControls(this.cam, r.domElement); k.target.copy(this.target); k.enablePan = false; k.enableZoom = false; k.enableDamping = true; k.dampingFactor = .08; k.maxPolarAngle = this.cfg.floor !== null ? 1.5 : 3; k.update();
-      r.domElement.style.touchAction = 'pan-y'; k.addEventListener('change', () => this.kick()); k.addEventListener('start', () => { this.touched = true; });
+      r.domElement.style.touchAction = 'none'; k.addEventListener('change', () => this.kick()); k.addEventListener('start', () => { this.touched = true; });
     }
     this.ro = new ResizeObserver(() => { this.resize(); this.kick(); }); this.ro.observe(this.host);
     this.io = new IntersectionObserver(e => { this.vis = e[0].isIntersecting; if (this.vis) this.kick(); }); this.io.observe(this.host); this.vis = true;

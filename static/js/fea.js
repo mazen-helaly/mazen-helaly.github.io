@@ -21,7 +21,7 @@ class View {
     const r = this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setClearColor(0, 0); r.shadowMap.enabled = shadows; r.shadowMap.type = THREE.PCFSoftShadowMap; r.domElement.setAttribute('aria-hidden', 'true');
     this.scene = new THREE.Scene(); this.root = new THREE.Group(); this.root.rotation.x = -Math.PI / 2; this.scene.add(this.root, new THREE.HemisphereLight(0xffffff, 0xcfc9c0, 2.5));
     const k = this.key = new THREE.DirectionalLight(0xfff4e6, 1.7), S = size; k.position.copy(this.target).add(new THREE.Vector3(S * .5, S * 1.1, S * .35)); k.target.position.copy(this.target); k.castShadow = shadows; k.shadow.mapSize.set(1536, 1536); k.shadow.radius = 9; k.shadow.intensity = .55; k.shadow.bias = -.0006; k.shadow.normalBias = S * .002; Object.assign(k.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: S * .05, far: S * 3 }); this.scene.add(k, k.target);
-    this.cam = new THREE.PerspectiveCamera(fov, 1, size / 60, size * 20); host.append(r.domElement); r.domElement.style.touchAction = 'pan-y';
+    this.cam = new THREE.PerspectiveCamera(fov, 1, size / 60, size * 20); host.append(r.domElement); r.domElement.style.touchAction = 'none';
     const c = this.ctl = new OrbitControls(this.cam, r.domElement); c.target.copy(this.target); c.enablePan = c.enableZoom = false; c.enableDamping = true; c.dampingFactor = .09; c.maxPolarAngle = polar; c.addEventListener('change', () => this.kick()); c.addEventListener('start', () => { this.held = true; });
     new ResizeObserver(() => { this.fit(); this.kick(); }).observe(host); new IntersectionObserver(e => { this.vis = e[0].isIntersecting; this.kick(); }).observe(host); this.vis = true; this.fit(); this.t0 = performance.now(); this.kick();
   }
