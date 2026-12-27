@@ -51,6 +51,13 @@ def day(value):
         return None
 
 
+def paras(text, n):
+    """The first n paragraphs, then everything after them."""
+    cut = [m.end() for m in re.finditer("</p>", str(text))][:n]
+    at = cut[-1] if cut else len(str(text))
+    return Markup(str(text)[:at]), Markup(str(text)[at:])
+
+
 def md(text):
     """Plain writing to HTML. @@ stands for the top of the site and is filled in by each page."""
     out = markdown.markdown(str(text or "").strip(), extensions=["smarty", "footnotes", "fenced_code", "tables", "sane_lists"], extension_configs={"smarty": {"smart_dashes": False}})
@@ -632,7 +639,7 @@ def build(preview=False, serve=False):
     def linked(text, root):
         """One line that can have a [link](/work/arcade/) in it."""
         return Markup(re.sub(r"^<p>|</p>$", "", str(md(text)).strip()).replace("@@", root))
-    env.filters |= {"named": named, "linked": linked, "nice": lambda d: f"{d.day} {d:%B %Y}", "month": lambda d: f"{d:%B %Y}", "md": md, "root": lambda h, r: Markup(str(h).replace("@@", r))}
+    env.filters |= {"named": named, "linked": linked, "nice": lambda d: f"{d.day} {d:%B %Y}", "month": lambda d: f"{d:%B %Y}", "md": md, "root": lambda h, r: Markup(str(h).replace("@@", r)), "paras": paras}
     folder("photos"), folder("projects"), own_writing(check=True)  # anything unreadable stops here, before the old site is cleared away
     if OUT.exists():
         shutil.rmtree(OUT)

@@ -1,9 +1,10 @@
 {% extends "base.html" %}{% block bodyclass %}plain about{% endblock %}
 {% block main %}
 {% from "bits.html" import elsewhere with context %}
-{% if portrait %}<img class="face" src="{{ root }}{{ portrait.small }}" width="{{ portrait.w }}" height="{{ portrait.h }}" alt="{{ site.name }}">{% endif %}
-<h1>About</h1>
-{% if about_intro %}{{ about_intro | md | root(root) }}{% else %}<p>{{ site.intro }}</p>{% endif %}
+{% set beside, after = (about_intro or site.intro) | md | root(root) | paras(2) %}
+<div class="hello{% if not portrait %} alone{% endif %}">{% if portrait %}<span class="mug"><img class="face" src="{{ root }}{{ portrait.small }}" width="{{ portrait.w }}" height="{{ portrait.h }}" alt="{{ site.name }}"></span>{% endif %}<div><h1>About</h1>
+{{ beside }}</div></div>
+{{ after }}
 {% for s in about %}{% if loop.index == [2, about | length] | min and (shelf.books or shelf.films) %}<div class="shelf{% if shelf.books | length > 2 %} many{% endif %}">{% if shelf.books %}<section class="reads"><h2>Currently reading{% if shelf.books_at %}<time class="asof" datetime="{{ shelf.books_at.isoformat() }}">Updated {{ shelf.books_at | nice }}</time>{% endif %}</h2>{% for b in shelf.books %}<a class="book" href="{{ b.url }}"><span class="cover">{% if b.cover %}<img src="{{ b.cover | root(root) }}" width="{{ b.w }}" height="{{ b.h }}" alt="" loading="lazy">{% endif %}</span><span><b>{{ b.title }}</b><i>{{ b.author }}</i>{% set done = b.percent or ((100 * b.page / b.pages) | round | int if b.pages else 0) %}{% if done %}<span class="how-far" style="--p:{{ done }}%"></span><small>{% if b.pages %}Page {{ b.page }} of {{ b.pages }}{% else %}{{ done }}% through{% endif %}</small>{% endif %}<small class="go">Goodreads</small></span></a>{% endfor %}</section>{% endif %}
 {% if shelf.films %}<section><h2>Recently reviewed{% if shelf.films_at %}<time class="asof" datetime="{{ shelf.films_at.isoformat() }}">Updated {{ shelf.films_at | nice }}</time>{% endif %}</h2><div class="reel">{% for f in shelf.films %}<a href="{{ f.url }}"><span class="cover">{% if f.cover %}<img src="{{ f.cover | root(root) }}" width="{{ f.w }}" height="{{ f.h }}" alt="" loading="lazy">{% endif %}</span><b>{{ f.title }}</b>{% if f.stars %}<i aria-label="{{ f.stars }} out of 5">{{ "★" * (f.stars | int) }}{% if f.stars % 1 %}½{% endif %}</i>{% endif %}</a>{% endfor %}</div></section>{% endif %}</div>
 {% endif %}<h2>{{ s.heading }}</h2>
