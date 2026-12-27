@@ -9,7 +9,7 @@ show = true
 
 [[links]]
 name = "Substack"
-note = "Essays and poems"
+note = "Writing"
 url = "https://mazenh.substack.com"
 icon = "substack"
 show = true
