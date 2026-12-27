@@ -687,7 +687,7 @@ def build(preview=False, serve=False):
     front = dict(writing=(picked + [w for w in writing if w not in picked])[:max(4, len(picked))], mix=how != "newest", photos=shown)
     films = [x | {"id": youtube(x.get("link"))} for x in kit.get("films") or [] if youtube(x.get("link"))]
     portrait = picture(site.get("portrait"))
-    ctx = dict(site=site, projects=projects, writing=writing, front=front, words=words, gallery=gallery, films=films, kit=kit, portrait=portrait, own=own, shelf=shelf(about), about=[x | {"pic": picture(x.get("image") or "")} for x in about.get("sections") or []],
+    ctx = dict(site=site, projects=projects, writing=writing, front=front, words=words, gallery=gallery, films=films, kit=kit, portrait=portrait, own=own, shelf=shelf(about), about_intro=about.get("intro") or "", about=[x | {"pic": picture(x.get("image") or "")} for x in about.get("sections") or []],
                serve=serve, resume=logos(page("resume")), reach=page("contact"),
                pdf=(ROOT / "static/Mazen_Helaly_Portfolio.pdf").exists() and not preview, cv=(ROOT / "static/Mazen_Helaly_Resume.pdf").exists())
     # Tells search engines who the site is about and which other profiles are his.

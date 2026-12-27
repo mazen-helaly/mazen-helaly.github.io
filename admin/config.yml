@@ -324,6 +324,7 @@ singletons:
     media_folder: /media/me
     public_folder: /media/me
     fields:
+      - { name: intro, label: The start of the page, widget: richtext, required: false, buttons: [bold, italic, link], editor_components: [], hint: 'Only shows on this page. If you leave it empty, the introduction from the front page shows here instead.' }
       - { name: reading, label: Show what I'm reading, widget: boolean, default: true, required: false, hint: 'Everything on your Currently Reading shelf on Goodreads, with your page if you log it there. It updates once a day and every time you save something here.' }
       - { name: goodreads, label: Goodreads number, widget: string, required: false, hint: The number in the address of your Goodreads profile. }
       - { name: watching, label: Show the films I've reviewed, widget: boolean, default: true, required: false, hint: Your last four reviews on Letterboxd. }
