@@ -70,7 +70,7 @@ const gallery = bar => {
     box.classList.toggle('wall', now.lay === 'wall'); box.classList.toggle('list', now.lay === 'list'); sort.value = now.sort; box.append(...figs.sort(by[now.sort])); for (const f of figs) f.hidden = !!now.kind && f.dataset.kind !== now.kind;
     lays.forEach(b => b.setAttribute('aria-pressed', b.dataset.lay === now.lay)); kinds.forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === now.kind));
   };
-  const pick = (k, v) => { if (now[k] === v) return; now[k] = v; if (k !== 'kind') try { localStorage.setItem('gallery', JSON.stringify({ lay: now.lay, sort: now.sort })); } catch { /* private window */ } peel(show, hold => document.documentElement.animate({ opacity: [1, 0] }, { duration: 220, fill: 'forwards', pseudoElement: hold }).finished); };
+  const pick = (k, v) => { if (now[k] === v) return; now[k] = v; if (k !== 'kind') try { localStorage.setItem('gallery', JSON.stringify({ lay: now.lay, sort: now.sort })); } catch { /* private window */ } peel(show, (hold, old, draw) => draw(hold, { opacity: [1, 0] }, { duration: 220, fill: 'forwards' }).finished); };
   lays.forEach(b => b.addEventListener('click', () => pick('lay', b.dataset.lay))); kinds.forEach(b => b.addEventListener('click', () => pick('kind', b.dataset.kind))); sort.addEventListener('change', () => { buzz(); pick('sort', sort.value); }); show();
 };
 
@@ -113,9 +113,9 @@ const spread = async (dark, set) => {
   // A press can land in the moment the picture is being taken, when the page can't feel it. This passes it on to what's under the finger.
   const inside = e => { const r = e.getBoundingClientRect(); return p => p.clientX > r.left && p.clientX < r.right && p.clientY > r.top && p.clientY < r.bottom; }, miss = e => e.target === h && (document.elementFromPoint(e.clientX, e.clientY)?.closest('a,button') || $$(document, '.top a,.top button').find(b => b.checkVisibility?.({ visibilityProperty: true }) !== false && inside(b)(e)))?.click(); addEventListener('click', miss);
   let speed = 1, circle, slide, start = scrollY; hurry = () => { speed = 4; circle?.updatePlaybackRate(4); }; const move = () => { if (slide) slide.currentTime = 9999 + scrollY - start; }; addEventListener('scroll', move, { passive: true });
-  await peel(() => { set(dark); start = scrollY; }, async (hold, old) => {
-    slide = h.animate({ transform: ['translateY(9999px)', 'translateY(-9999px)'] }, { duration: 19998, pseudoElement: old }); slide.pause(); move();
-    circle = h.animate({ clipPath: [hole(1), hole(far)] }, { duration: 620, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards', pseudoElement: hold }); circle.playbackRate = speed; await circle.finished;
+  await peel(() => { set(dark); start = scrollY; }, async (hold, old, draw) => {
+    slide = draw(old, { transform: ['translateY(9999px)', 'translateY(-9999px)'] }, { duration: 19998 }); slide.pause(); move();
+    circle = draw(hold, { clipPath: [hole(1), hole(far)] }, { duration: 620, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }); circle.playbackRate = speed; await circle.finished;
   });
   slide?.cancel(); hurry = null; removeEventListener('scroll', move); setTimeout(() => removeEventListener('click', miss), 400);
 };
