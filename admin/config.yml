@@ -62,7 +62,7 @@ collections:
         widget: image
         multiple: true
         required: false
-        hint: Pick one, or select lots at once. They get resized and their hidden location data is removed. For a video, the first photo here is its cover.
+        hint: Pick one, or select lots at once. They get resized and their hidden location data is removed. For a video, the first one here is its thumbnail. The red Choose thumbnail button picks one out of the video.
         media_libraries:
           default:
             config:

@@ -61,12 +61,24 @@ const shrink = async (file, bytes) => {
 // Videos of any size: they're shrunk to 1080p right here before anything is sent, and lose their hidden data on the way. A second, much lighter copy is made for visitors on bad connections. A cover is picked from whichever of eight moments has the most in it.
 const BUNNY = 'https://unpkg.com/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs', BIG = 35, LONG = 240, isFilm = f => /^video\//.test(f.type) || /\.(mp4|mov|m4v)$/i.test(f.name);
 const fault = why => Object.assign(Error(why), { why });
+// Safari's shrunk videos come out with a wrapper that says "full range" and "sRGB" when the picture inside is ordinary video, so black shows as grey. If the picture's own header doesn't claim full range, the wrapper is corrected. The picture isn't touched.
+const relabel = u => {
+  const find = (n, from = 0) => { const k = [...n].map(x => x.charCodeAt(0)); for (let i = u.indexOf(k[0], from); i >= 0; i = u.indexOf(k[0], i + 1)) if (u[i + 1] === k[1] && u[i + 2] === k[2] && u[i + 3] === k[3]) return i; return -1; };
+  const box = find('avcC'), c = find('colr'); if (box < 0 || c < 0 || u[c + 4] !== 110 || !(u[c + 14] & 128)) return false;
+  let at = box + 12, z = 0, bit = 0; const one = () => { if (bit === 0 && z >= 2 && u[at] === 3) { at++; z = 0; } const v = u[at] >> (7 - bit) & 1; if (++bit === 8) { z = u[at] ? 0 : z + 1; at++; bit = 0; } return v; }, n = k => { let v = 0; while (k--) v = v * 2 + one(); return v; }, ue = () => { let k = 0; while (!one()) if (++k > 31) throw Error('odd header'); return 2 ** k - 1 + n(k); };
+  const full = () => { // reads the header as far as the part that says full range or not
+    n(8); const profile = n(8); n(16); ue(); if ([100, 110, 122, 244, 44, 83, 86, 118, 128].includes(profile)) { if (ue() === 3) one(); ue(); ue(); one(); if (one()) return true; }
+    ue(); const order = ue(); if (order === 0) ue(); else if (order === 1) { one(); ue(); ue(); for (let k = ue(); k--;) ue(); } ue(); one(); ue(); ue(); if (!one()) one(); one(); if (one()) for (let k = 4; k--;) ue();
+    if (!one()) return false; if (one() && n(8) === 255) n(32); if (one()) one(); if (!one()) return false; n(3); return !!one();
+  };
+  try { if (full()) return false; } catch { return false; } u[c + 14] &= 127; if (u[c + 11] === 13) u[c + 11] = 1; return true;
+};
 const squash = async (file, long, rate, tell, stopped) => {
   const { Input, Output, Conversion, BlobSource, BufferTarget, Mp4OutputFormat, ALL_FORMATS } = await import(BUNNY), input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   const track = await input.getPrimaryVideoTrack(), w = await track.getDisplayWidth(), h = await track.getDisplayHeight(), k = Math.min(1, long / Math.max(w, h)), even = n => Math.round(n * k / 2) * 2, target = new BufferTarget();
   const job = await Conversion.init({ input, tracks: 'primary', tags: {}, showWarnings: false, output: new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target }), video: { codec: 'avc', width: even(w), height: even(h), fit: 'fill', bitrate: rate, keyFrameInterval: 2, forceTranscode: true, allowTransformationMetadata: false }, audio: { codec: 'aac' } });
   if (!job.isValid || job.discardedTracks.some(t => ['no_encodable_target_codec', 'undecodable_source_codec', 'unknown_source_codec'].includes(t.reason))) throw Error('This browser can\'t convert it.');
-  job.onProgress = p => { if (stopped()) job.cancel(); else tell(p); }; await job.execute(); const made = new Blob([target.buffer], { type: 'video/mp4' }), was = await input.computeDuration(), now = await new Input({ source: new BlobSource(made), formats: ALL_FORMATS }).getPrimaryVideoTrack().then(t => t?.computeDuration());
+  job.onProgress = p => { if (stopped()) job.cancel(); else tell(p); }; await job.execute(); const out = new Uint8Array(target.buffer); relabel(out); const made = new Blob([out], { type: 'video/mp4' }), was = await input.computeDuration(), now = await new Input({ source: new BlobSource(made), formats: ALL_FORMATS }).getPrimaryVideoTrack().then(t => t?.computeDuration());
   if (!now || now < was - 1.5) throw Error('Part of the picture went missing.'); return made; // never put up half a video
 };
 const measure = async file => { const { Input, BlobSource, ALL_FORMATS } = await import(BUNNY), i = new Input({ source: new BlobSource(file), formats: ALL_FORMATS }), t = await i.getPrimaryVideoTrack(), a = await i.getPrimaryAudioTrack(); return { secs: await i.computeDuration(), long: Math.max(await t.getDisplayWidth(), await t.getDisplayHeight()), codec: await t.getCodec(), sound: a ? await a.getCodec() : 'aac' }; };
@@ -75,19 +87,37 @@ const filmed = (text, bytes, file) => {
   const at = text.indexOf('mvhd'), v = new DataView(bytes.buffer), secs = at < 0 ? 0 : bytes[at + 4] ? Number(v.getBigUint64(at + 8)) : v.getUint32(at + 8), d = new Date((secs - 2082844800) * 1000), ok = d.getFullYear() > 1990 && d <= new Date(Date.now() + 864e5) ? d : new Date(file.lastModified || Date.now());
   return [ok.getFullYear(), ...[ok.getMonth() + 1, ok.getDate(), ok.getHours(), ok.getMinutes(), ok.getSeconds()].map(two)].map(String);
 };
+const snap = async v => {
+  const k = Math.min(1, 1800 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  const make = (type, q) => new Promise(f => c.toBlob(f, type, q)), a = await make('image/webp', .88); return a?.type === 'image/webp' ? a : make('image/jpeg', .9); // Safari can't make webp
+};
+// Slide to the moment you want on the cover. Gives back that frame, or nothing if you skip it or the video won't open.
+const choose = (src, at, no = 'Cancel', note = '') => new Promise(done => {
+  const d = document.createElement('dialog'); d.className = 'addd pickd'; d.innerHTML = `<h2>Pick the thumbnail</h2><p></p><video muted playsinline preload="auto"></video><input type="range" min="0" max="1000" step="1" aria-label="Moment in the video" disabled><div class="two"><button type="button" class="quiet"></button><button type="button" disabled>Use this one</button></div>`; document.body.append(d);
+  const [p, v, bar, skip, use] = ['p', 'video', 'input', '.quiet', 'button:not(.quiet)'].map(q => d.querySelector(q)); p.textContent = 'Opening the video...'; skip.textContent = no; v.muted = true; let busy = false, want = null, over = false, last = null, tries = 0;
+  const end = b => { if (over) return; over = true; clearTimeout(slow); v.removeAttribute('src'); v.load(); d.close(); d.remove(); done(b); }, slow = setTimeout(() => end(null), 60000);
+  const go = t => { want = last = t; if (busy) return; busy = true; v.currentTime = want; want = null; }; v.addEventListener('seeked', () => { busy = false; if (want !== null) go(want); }); // one jump at a time, always ending on the last one asked for
+  v.addEventListener('loadeddata', async () => { if (!bar.disabled) { busy = false; go(last); return; } clearTimeout(slow); await Promise.race([v.play().catch(() => {}), new Promise(f => setTimeout(f, 1500))]); v.pause(); const secs = v.duration, t = Math.min(at ?? secs * .3, secs - .05); bar.disabled = use.disabled = false; bar.value = t / secs * 1000; p.textContent = `Slide to the moment you want.${note}`; go(t); });
+  v.addEventListener('error', () => { if (over || !v.getAttribute('src')) return; if (++tries > 3) end(null); else { v.src = src; v.load(); } }); // one hiccup shouldn't close it bar.addEventListener('input', () => go(Math.min(bar.value / 1000 * v.duration, v.duration - .05)));
+  skip.onclick = () => end(null); d.addEventListener('cancel', e => { e.preventDefault(); end(null); });
+  use.onclick = async () => { use.disabled = bar.disabled = true; for (let i = 0; (busy || v.seeking) && i < 60; i++) await new Promise(f => setTimeout(f, 50)); end(await snap(v)); };
+  d.showModal(); requestAnimationFrame(() => { v.src = src; v.load(); }); // Safari only loads a video that's on screen
+  setTimeout(() => { if (!over && bar.disabled) { v.load(); v.play().catch(() => {}); } }, 5000);
+});
 const cover = async file => {
   const v = document.createElement('video'), url = URL.createObjectURL(file), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), on = (e, ms = 8000) => new Promise((f, no) => { const t = setTimeout(() => no(Error('slow')), ms); v.addEventListener(e, () => { clearTimeout(t); f(); }, { once: true }); v.addEventListener('error', () => { clearTimeout(t); no(Error('unreadable')); }, { once: true }); });
-  c.width = c.height = 1; if (!c.toDataURL('image/webp').startsWith('data:image/webp')) return null; // Safari can't save the right kind of picture, so the site makes the cover
   try {
-    v.muted = v.playsInline = true; v.preload = 'auto'; const ready = on('loadeddata', 15000); v.src = url; v.load(); await ready; if (!v.videoWidth) return null;
-    const k = Math.min(1, 1800 / Math.max(v.videoWidth, v.videoHeight)); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); let best = -1, still = null;
+    v.muted = v.playsInline = true; v.preload = 'auto'; v.style.cssText = 'position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none'; (document.querySelector('dialog[open]') || document.body).append(v); const ready = on('loadeddata', 15000); // Safari hands over black frames unless it's on the page
+    v.src = url; v.load(); await ready; if (!v.videoWidth) return null;
+    const k = Math.min(1, 1800 / Math.max(v.videoWidth, v.videoHeight)); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); let best = -1, still = null, when = 0;
     for (let i = 0; i < 8; i++) {
       const there = on('seeked'); v.currentTime = v.duration * (i + .6) / 8; await there; x.drawImage(v, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0, s = 0, q = 0;
-      for (let p = 0; p < d.length; p += 388) { const l = d[p] * .3 + d[p + 1] * .59 + d[p + 2] * .11; n++; s += l; q += l * l; } const spread = q / n - (s / n) ** 2; if (spread > best) { best = spread; still = await new Promise(f => c.toBlob(f, 'image/webp', .86)); }
+      for (let p = 0; p < d.length; p += 388) { const l = d[p] * .3 + d[p + 1] * .59 + d[p + 2] * .11; n++; s += l; q += l * l; } const spread = q / n - (s / n) ** 2; if (spread > best) { best = spread; when = v.currentTime; still = await snap(v); }
     }
-    return best > 40 ? still : null; // some browsers hand over blank frames
-  } catch { return null; } finally { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); }
+    return best > 40 ? { still, when } : null; // some browsers hand over blank frames
+  } catch { return null; } finally { v.removeAttribute('src'); v.load(); v.remove(); URL.revokeObjectURL(url); }
 };
+const tail = async b => `-${[...new Uint8Array(await crypto.subtle.digest('SHA-256', await b.arrayBuffer()))].slice(0, 2).map(x => x.toString(16).padStart(2, '0')).join('')}.${b.type === 'image/webp' ? 'webp' : 'jpg'}`; // a new name each time, so no browser shows an old cover
 let line = Promise.resolve(); // one video at a time, so a phone doesn't run out of memory
 const clip = (...a) => { const go = line.then(() => film1(...a)); line = go.catch(() => {}); return go; };
 const film1 = async (file, pic, stopped, tell) => {
@@ -105,11 +135,12 @@ const film1 = async (file, pic, stopped, tell) => {
   if (main.size > BIG * 1.1e6) throw fault(`still too big after shrinking, so export it under ${BIG} MB`);
   const bytes = new Uint8Array(await main.arrayBuffer());
   for (const m of new TextDecoder('latin1').decode(bytes).matchAll(/[+-]\d\d\.\d{2,}[+-]\d{3}\.\d{2,}([+-]\d+(\.\d+)?)?\//g)) for (let i = 0; i < m[0].length; i++) if (/\d/.test(m[0][i])) bytes[m.index + i] = 48; // where it was filmed
-  const id = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].slice(0, 3).map(x => x.toString(16).padStart(2, '0')).join(''), name = `${when.slice(0, 3).join('-')}-${when.slice(3).join('')}-${id}`, still = await cover(main); if (still) pic.src = URL.createObjectURL(still); if (stopped()) return;
+  const id = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].slice(0, 3).map(x => x.toString(16).padStart(2, '0')).join(''), name = `${when.slice(0, 3).join('-')}-${when.slice(3).join('')}-${id}`, auto = await cover(main), url = URL.createObjectURL(main); if (stopped()) return;
+  const still = await choose(url, auto?.when, 'Pick for me') || auto?.still; URL.revokeObjectURL(url); if (still) pic.src = URL.createObjectURL(still); if (stopped()) return;
   // Without a cover here, or if it couldn't be converted here, the site does that part itself when it builds.
-  const ready = still && (fine || main !== file), at = `media/videos/${name}`, out = [], put = async (path, b) => { try { out.push({ path, mode: '100644', type: 'blob', sha: (await api('blobs', { content: await b64(b), encoding: 'base64' })).sha }); } catch (e) { throw e.status === 413 || e.status === 422 ? fault(`too big for GitHub, so export it under ${BIG} MB`) : e; } };
-  const film = `${at}.${main === file && !fine ? file.name.split('.').pop().toLowerCase() : 'mp4'}`; await put(film, new Blob([bytes])); if (light) await put(`media/videos/light/${name}.mp4`, light); if (ready) await put(`${at}.webp`, still); if (stopped()) return;
-  return [...out, { path: `content/photos/${name}.toml`, mode: '100644', type: 'blob', content: `video = "/${film}"\n${ready ? `image = ["/${at}.webp"]\n` : ''}title = ""\ndate = ${when.slice(0, 3).join('-')}\nhidden = false\nkind = "Video"\nadded = "${new Date().toISOString().slice(0, 19)}"\n` }];
+  const at = `media/videos/${name}`, face = still && `${at}-cover${await tail(still)}`, out = [], put = async (path, b) => { try { out.push({ path, mode: '100644', type: 'blob', sha: (await api('blobs', { content: await b64(b), encoding: 'base64' })).sha }); } catch (e) { throw e.status === 413 || e.status === 422 ? fault(`too big for GitHub, so export it under ${BIG} MB`) : e; } };
+  const film = `${at}.${main === file && !fine ? file.name.split('.').pop().toLowerCase() : 'mp4'}`; await put(film, new Blob([bytes])); if (light) await put(`media/videos/light/${name}.mp4`, light); if (still) await put(face, still); if (stopped()) return;
+  return [...out, { path: `content/photos/${name}.toml`, mode: '100644', type: 'blob', content: `video = "/${film}"\n${still ? `image = ["/${face}"]\n` : ''}title = ""\ndate = ${when.slice(0, 3).join('-')}\nhidden = false\nkind = "Video"\nadded = "${new Date().toISOString().slice(0, 19)}"\n` }];
 };
 const commit = async (tree, message) => {
   for (let go = 0; ; go++) {
@@ -122,10 +153,12 @@ const css = document.createElement('style'); css.textContent = `
 .addp{position:fixed;z-index:50;left:16px;bottom:calc(76px + env(safe-area-inset-bottom));display:none;align-items:center;gap:8px;height:52px;padding:0 22px;border:0;border-radius:26px;background:#8b1d2a;color:#fff;font:600 16px/1 system-ui,sans-serif;box-shadow:0 4px 14px #0004;cursor:pointer}
 .addp.on{display:flex}.addp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media (min-width:768px){.addp{left:auto;right:28px;bottom:28px}}
-.addd{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);padding:22px;border:0;border-radius:18px;background:#fff;color:#1c1614;font:16px/1.45 system-ui,sans-serif;overflow:auto}
+.addd{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);padding:22px;border:0;border-radius:18px;background:#fff;color:#1c1614;font:16px/1.45 system-ui,sans-serif;overflow:auto}
 .addd::backdrop{background:#0009}.addd h2{margin:0 0 4px;font-size:20px}.addd p{margin:0 0 14px;color:#5a504a}.addd .bar{height:8px;border-radius:4px;background:#eee;overflow:hidden;margin-bottom:14px}.addd .bar i{display:block;height:100%;width:0;background:#8b1d2a;transition:width .3s}
 .addd .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin-bottom:16px}.addd .g img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;opacity:.4;transition:opacity .3s;background:#eee}.addd .g img.ok{opacity:1}.addd .g img.bad{outline:3px solid #c0392b;outline-offset:-3px}
 .addd button{position:sticky;bottom:0;box-shadow:0 0 0 8px #fff;width:100%;height:48px;border:0;border-radius:12px;background:#8b1d2a;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer}.addd button.quiet{background:#eee;color:#1c1614}
+/* Pick a thumbnail */
+.pickd{width:min(720px,calc(100vw - 24px))}.pickd video{display:block;width:100%;max-height:56dvh;border-radius:10px;background:#111;object-fit:contain}.pickd input{display:block;width:100%;height:44px;margin:8px 0 10px;accent-color:#8b1d2a}.pickd .two{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}.pickd button{box-shadow:none}.pickd button:disabled{opacity:.45}.facep svg{stroke-linejoin:round}
 /* Tag a batch: this bar appears once some photos are ticked. The name of each photo's file rides along in the list, out of sight. */
 [role=row] code,[role=option] code,[role=gridcell] code{display:none}
 .tagp{position:fixed;z-index:51;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:8px;max-width:calc(100vw - 20px);padding:8px 8px 8px 18px;border-radius:18px;background:#1c1614;color:#fff;font:500 15px/1.2 system-ui,sans-serif;box-shadow:0 10px 30px -8px #0008;white-space:nowrap}.tagp.on{display:flex}.tagp button{height:44px;padding:0 16px;border:0;border-radius:12px;background:#fff;color:#1c1614;font:600 15px system-ui,sans-serif;cursor:pointer}.tagp[data-busy] button{opacity:.5;pointer-events:none}.tagp.on~.addp{display:none}
@@ -158,6 +191,22 @@ tag.onclick = async e => {
     }));
     await commit(tree, `Tag ${names.length} photo${names.length === 1 ? '' : 's'} as ${kind.toLowerCase()}`); label.textContent = 'Done. On your site in about 3 minutes.'; setTimeout(() => location.reload(), 1600);
   } catch (err) { label.textContent = `Nothing changed. ${err.message}`; setTimeout(() => { delete tag.dataset.busy; }, 5000); }
+};
+// On a video's own page: a button to pick its thumbnail.
+const face = Object.assign(document.createElement('button'), { className: 'addp facep', type: 'button', innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/></svg>Choose thumbnail' }); document.body.append(face);
+const known = {}, raw = async (path, blob) => { const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}`, { cache: 'no-store', headers: { Authorization: `Bearer ${token()}`, Accept: 'application/vnd.github.raw+json' } }); if (!r.ok) throw Error(`GitHub said ${r.status}.`); return blob ? r.blob() : r.text(); };
+const here = () => location.hash.match(/^#\/collections\/photos\/entries\/([^/?]+)/)?.[1];
+setInterval(() => { const n = here(); if (n && token() && known[n] === undefined) { known[n] = ''; raw(`content/photos/${n}.toml`).then(t => { known[n] = /^video\s*=\s*"([^"]+)"/m.exec(t)?.[1] || ''; }).catch(() => { setTimeout(() => delete known[n], 5000); }); } face.classList.toggle('on', !!n && !!known[n] && !document.querySelector('dialog[open]')); }, 400);
+face.onclick = async () => {
+  const n = here(), film = known[n], stem = film.split('/').pop().replace(/\.\w+$/, ''), label = face.lastChild, was = label.textContent, note = ' Save any other changes on this page first.'; if (face.dataset.busy) return; face.dataset.busy = 1; label.textContent = 'Opening...';
+  try {
+    // The copy on the site opens straight away. If the site doesn't have it yet, it comes from GitHub.
+    const live = `../photos/clips/${stem.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.mp4`, up = await fetch(live, { method: 'HEAD' }).then(r => r.ok, () => false), src = up ? live : URL.createObjectURL(await raw(film.replace(/^\//, ''), true)), b = await choose(src, undefined, 'Cancel', note); if (!b) return; label.textContent = 'Saving...';
+    const path = `media/videos/${stem}-cover${await tail(b)}`, toml = `content/photos/${n}.toml`, old = await raw(toml), line = `image = ["/${path}"]`, block = /^image\s*=\s*(\[[^\]]*\]|"[^"]*").*$/m, before = [...(block.exec(old)?.[1] || '').matchAll(/"\/(media\/videos\/[^"]+)"/g)].map(m => m[1]).filter(x => x.startsWith(`media/videos/${stem}`) && x !== path);
+    const { sha } = await api('blobs', { content: await b64(b), encoding: 'base64' });
+    await commit([{ path, mode: '100644', type: 'blob', sha }, ...before.map(x => ({ path: x, mode: '100644', type: 'blob', sha: null })), { path: toml, mode: '100644', type: 'blob', content: block.test(old) ? old.replace(block, line) : `${line}\n${old}` }], 'Pick a thumbnail');
+    label.textContent = 'Done. On your site in about 3 minutes.'; await new Promise(f => setTimeout(f, 1800)); location.reload();
+  } catch (e) { label.textContent = `Nothing changed. ${e.message}`; await new Promise(f => setTimeout(f, 5000)); } finally { delete face.dataset.busy; label.textContent = was; }
 };
 // Shown once you're signed in, and hidden while you're writing or a box is open.
 setInterval(() => add.classList.toggle('on', !!token() && !/\/(new|entries)\b/.test(location.hash) && !document.querySelector('dialog[open]')), 400);
