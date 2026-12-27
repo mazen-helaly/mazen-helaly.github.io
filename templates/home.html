@@ -6,7 +6,7 @@
 <p>{{ site.looking }} {{ site.where }}</p>
 <div class="act">{% if pdf %}{{ pdfbtn(root) }}{% endif %}<a class="btn{% if not pdf %} main{% endif %}" href="{{ root }}resume/">Resume</a>{{ mail() }}</div>{% if site.work %}
 <p class="now">{{ ((site.work.role ~ " at ") if site.work.role else "") ~ site.work.name | string | named(root) }}</p>{% endif %}</div>
-<aside>{% if portrait %}<img class="face" src="{{ root }}{{ portrait.small }}" width="{{ portrait.w }}" height="{{ portrait.h }}" alt="{{ site.name }}" fetchpriority="high">{% endif %}{{ icons(4) }}</aside></div>
+<aside>{% if portrait %}<img class="face" src="{{ root }}{{ portrait.small }}" width="{{ portrait.w }}" height="{{ portrait.h }}" alt="{{ site.name }}" fetchpriority="high">{% endif %}{{ icons(4, false) }}</aside></div>
 <h2 id="projects">Projects</h2>
 <ul class="grid">
 {% for p in projects if not p.later %}<li>{{ thumb(p, root, true) }}<div><a href="{{ root }}{{ p.url }}" style="view-transition-name:name-{{ p.slug }}">{{ p.title }}</a>{% if p.stage %} <span class="st">{{ p.stage }}</span>{% endif %}<p>{{ p.line }}</p></div></li>
