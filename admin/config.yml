@@ -317,6 +317,7 @@ singletons:
           - { name: role, label: Your role, widget: string, required: false }
           - { name: link, label: Link, widget: string, required: false }
           - { name: logo, label: Logo, widget: image, required: false, hint: A small square one with a see-through background works best. }
+          - { name: logo_dark, label: Logo for dark mode, widget: image, required: false, hint: Only if the normal one is hard to see on black. Leave empty to use the same one. }
   - name: about
     label: About page
     icon: person

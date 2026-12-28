@@ -626,7 +626,7 @@ def build(preview=False, serve=False):
         t = html.escape(str(text or ""), quote=False)
         if work and not paper:
             n = html.escape(work["name"], quote=False)
-            logo = f'<img src="{root}{work["pic"]["small"]}" width="{work["pic"]["w"]}" height="{work["pic"]["h"]}" alt="">' if work["pic"] else ""
+            logo = "".join(f'<img{c} src="{root}{p["small"]}" width="{p["w"]}" height="{p["h"]}" alt="">' for p, c in ((work["pic"], ' class="by-day"' if work["night"] else ""), (work["night"], ' class="by-night"')) if p)
             t = t.replace(n, f'<a class="firm" href="{html.escape(work.get("link") or "")}">{logo}{n}</a>' if work.get("link") else f'<span class="firm">{logo}{n}</span>', 1)
         return Markup(t)
 
@@ -646,6 +646,7 @@ def build(preview=False, serve=False):
     shutil.copytree(ROOT / "static", OUT / "static")
     if work:
         work["pic"] = picture(work.get("logo") or "", (96,))
+        work["night"] = work["pic"] and picture(work.get("logo_dark") or "", (96,))
 
     projects = []
     for f, d in folder("projects"):
