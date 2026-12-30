@@ -1,7 +1,8 @@
+image = [ "/media/videos/2026-12-30-032053-f3359b-cover-74f1.jpg" ]
 video = "/media/videos/2026-12-30-032053-f3359b.mp4"
-image = ["/media/videos/2026-12-30-032053-f3359b-cover-74f1.jpg"]
-title = ""
+kind = "Video"
+title = "Bring your camera to work day."
 date = 2026-12-30
 hidden = false
-kind = "Video"
+front = false
 added = "2026-12-30T14:29:33"
